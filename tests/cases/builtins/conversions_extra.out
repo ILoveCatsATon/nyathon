@@ -1,0 +1,15 @@
+2.5 5 3 1295
+Can't turn "1_0" into a float.
+Can't turn "0x10" into a float.
+int() takes at most 2 arguments but got 3.
+int() can only use a base with a str, got int.
+int() base must be between 2 and 36.
+That number is too big to be an int.
+Can't turn nan into an int.
+That number is too big to be an int.
+Can't turn a list into an int.
+dict() needs pairs like [key, value], got int.
+dict() needs pairs with exactly 2 items, got 3.
+unhashable type: 'list'
+Can't loop over int.
+Range bounds must be whole numbers, got str.

@@ -1,0 +1,43 @@
+clan Vector:
+    cat x: int
+    cat y: int
+    think operator +(o):
+        bring_back Vector(myself.x + o.x, myself.y + o.y)
+    think operator -(o) => Vector(myself.x - o.x, myself.y - o.y)
+    think operator -() => Vector(-myself.x, -myself.y)
+    think operator *(k) => Vector(myself.x * k, myself.y * k)
+    think operator ==(o) => myself.x == o.x and myself.y == o.y
+    think operator <(o) => myself.x * myself.x + myself.y * myself.y < o.x * o.x + o.y * o.y
+    think operator [](i):
+        if i == 0:
+            bring_back myself.x
+        bring_back myself.y
+    think operator []=(i, v):
+        if i == 0:
+            myself.x = v
+        else:
+            myself.y = v
+    think hash() => myself.x * 31 + myself.y
+
+cat v = Vector(1, 2)
+cat w = Vector(3, 4)
+purr(Vector(1, 2) + Vector(3, 4))
+purr(v - w)
+purr(-Vector(1, 2), Vector(1, 2) * 3)
+purr(v[0], v?[1])
+v[1] = 9
+purr(v)
+purr(v != w, v > w, v <= w, v >= w)
+purr(v == Vector(1, 9), v < w, w < v)
+v += w
+purr(v)
+purr([v, w].index(w), Vector(1, 1) in [Vector(1, 1)])
+purr(len({Vector(1, 1), Vector(1, 1)}))
+cat d = {Vector(1, 1): "a"}
+purr(d[Vector(1, 1)])
+purr(v is v, v is Vector(4, 13))
+purr(sorted([w, v, Vector(0, 1)]))
+purr(Vector(1, 1) == Vector(1, 1), Vector(1, 1) == Vector(1, 2))
+cat l = [Vector(1, 1), Vector(2, 2)]
+l.remove(Vector(2, 2))
+purr(len(l))

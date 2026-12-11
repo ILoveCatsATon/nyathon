@@ -1,0 +1,6 @@
+breed Shape:
+    Circle(radius)
+
+match Shape.Circle(1):
+    case Shape.Circle(radiu: r):
+        purr(r)

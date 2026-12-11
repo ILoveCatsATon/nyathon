@@ -1,0 +1,6 @@
+adopt filesystem
+filesystem.write_text("nya_test_tmp_cs.txt", "keep")
+investigate:
+    filesystem.copy("nya_test_tmp_cs.txt", "nya_test_tmp_cs.txt")
+catch FileError as e:
+    purr(e.message, filesystem.read_text("nya_test_tmp_cs.txt"))

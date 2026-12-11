@@ -1,0 +1,7 @@
+NameError: 'nmae' was never declared.
+NameError: 'colr' was never declared.
+NameError: 'sise' was never declared.
+  Line: 4
+  Line: 5
+  Line: 6
+3 problems found.

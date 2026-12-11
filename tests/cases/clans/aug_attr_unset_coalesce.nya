@@ -1,0 +1,8 @@
+clan C:
+    cat t: int
+    think born():
+        nap
+cat c = C()
+c.t ??= 5
+c.t ??= 9
+purr(c.t)

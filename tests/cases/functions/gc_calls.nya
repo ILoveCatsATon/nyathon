@@ -1,0 +1,12 @@
+think make(n):
+    think f(x) => "{n}:{x}" + "!"
+    bring_back f
+
+cat total = 0
+for i in 0..300:
+    cat g = make(i)
+    total += 1
+    cat s = g(i)
+    if i == 299:
+        purr(s)
+purr(total)

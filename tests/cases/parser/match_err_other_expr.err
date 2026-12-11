@@ -1,0 +1,1 @@
+This can't be a case pattern. Patterns are literals, names, _, ranges, [lists], {dicts} and Clan(...) forms.

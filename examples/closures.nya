@@ -1,0 +1,29 @@
+# Closures: functions that remember
+think make_counter(start):
+    cat n = start
+    think step():
+        outer n
+        n += 1
+        bring_back n
+    bring_back step
+
+cat a = make_counter(0)
+cat b = make_counter(100)
+purr(a(), a(), a())
+purr(b(), b())
+
+think adder(k) => kitten(x): x + k
+cat add5 = adder(5)
+purr(add5(10))
+
+think safe_divide(x, y):
+    investigate:
+        bring_back x / y
+    catch ZeroDivisionError as e:
+        purr("hiss caught:", e)
+        bring_back void
+    always:
+        purr("divide done")
+
+purr(safe_divide(10, 4))
+purr(safe_divide(1, 0))

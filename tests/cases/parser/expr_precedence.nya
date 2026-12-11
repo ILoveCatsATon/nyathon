@@ -1,0 +1,8 @@
+1 + 2 * 3 ** 2
+-2 ** 2
+a + b |> f
+xs |> len == 3
+u?.name ?? "anon" |> upper
+1..n + 1
+not a == b
+x if c else y

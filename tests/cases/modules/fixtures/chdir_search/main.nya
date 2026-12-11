@@ -1,0 +1,10 @@
+adopt filesystem
+filesystem.chdir("tests/cases/modules/fixtures/chdir_search/sub")
+adopt helper
+purr(helper.who)
+adopt pkg.mod
+purr(pkg.mod.who)
+adopt again
+purr(again.who, again.same)
+adopt games.snake
+purr(games.snake.who)

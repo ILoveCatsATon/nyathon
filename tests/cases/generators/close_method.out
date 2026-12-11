@@ -1,0 +1,9 @@
+1
+cleanup
+done
+done
+after c
+A generator can't drop a value while it's being closed.
+gone
+in close
+dead

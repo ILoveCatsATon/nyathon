@@ -1,0 +1,7 @@
+cat double = kitten(x): x * 2
+purr(double(21))
+cat adder = kitten(a): kitten(b): a + b
+purr(adder(3)(4))
+purr(double)
+cat hello = kitten(): "hi"
+purr(hello())

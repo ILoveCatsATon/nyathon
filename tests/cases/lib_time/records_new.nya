@@ -1,0 +1,2 @@
+adopt time
+type(time.utc(0))(1)

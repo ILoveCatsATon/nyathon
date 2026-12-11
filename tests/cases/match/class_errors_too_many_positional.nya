@@ -1,0 +1,7 @@
+clan Point:
+    cat x: int
+    cat y: int
+
+match Point(1, 2):
+    case Point(a, b, c):
+        purr(a)

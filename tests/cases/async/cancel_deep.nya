@@ -1,0 +1,34 @@
+adopt zoomies
+
+think pair(a, b, c):
+    bring_back [a, b, c]
+
+zoom think g():
+    wait_for zoomies.sleep(0.01)
+    bring_back 7
+
+zoom think deep(tag):
+    defer purr("{tag} defer")
+    investigate:
+        purr(pair(1, [wait_for g()], wait_for zoomies.sleep(1)))
+    always:
+        purr("{tag} always")
+
+zoom think early():
+    zoomies.spawn(deep("drained"))
+    wait_for zoomies.sleep(0.03)
+    purr("main returns early")
+    bring_back "early done"
+
+zoom think cancelled():
+    cat t = zoomies.spawn(deep("cancelled"))
+    wait_for zoomies.sleep(0.03)
+    t.cancel()
+    investigate:
+        wait_for t
+    catch CancelledError as e:
+        purr(e)
+    bring_back "cancelled done"
+
+purr(zoomies.run(early()))
+purr(zoomies.run(cancelled()))

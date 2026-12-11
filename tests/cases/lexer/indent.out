@@ -1,0 +1,11 @@
+1:1 IF 'if'
+1:4 NAME 'x'
+1:5 COLON ':'
+1:6 NEWLINE
+2:5 INDENT
+2:5 NAP 'nap'
+2:8 NEWLINE
+3:1 DEDENT
+3:1 NAP 'nap'
+3:4 NEWLINE
+4:1 EOF

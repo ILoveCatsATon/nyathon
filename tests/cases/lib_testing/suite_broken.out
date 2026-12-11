@@ -1,0 +1,4 @@
+== tests/cases/lib_testing/fixtures/broken/test_x.nya
+before
+ERROR ValueError: bad setup
+Total: 1 file, 1 test: 0 passed, 1 failed

@@ -1,0 +1,30 @@
+cat it = iter([10, 20])
+purr(next(it), next(it))
+investigate:
+    next(it)
+catch StopIteration:
+    purr("done")
+purr(next(it, "dflt"))
+cat s = iter("hé!")
+purr(next(s), next(s), next(s), next(s, void))
+cat d = iter({"a": 1, "b": 2})
+purr(next(d), next(d), next(d, "end"))
+cat r = iter(range(2))
+for x in r:
+    purr("r", x)
+purr(next(r, "empty"))
+cat t = iter((1, 2))
+purr(next(t))
+for x in t:
+    purr("rest", x)
+cat st = iter({7})
+purr(next(st))
+purr(type(it))
+investigate:
+    next([1])
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    iter(5)
+catch TypeError as e:
+    purr(e.message)

@@ -1,0 +1,2 @@
+adopt math
+purr(math.abs(-3), math.min(4, 2), math.max(4, 2), math.round(2.5), math.abs is abs)

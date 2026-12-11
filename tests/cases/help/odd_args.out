@@ -1,0 +1,42 @@
+-- help(help)
+help(x)
+
+Shows help for x: a function, a type, a module, a value, or a word in
+quotes such as "for". With no argument it shows a short welcome.
+
+nya> help("zzz")
+No help for 'zzz'. Try help("keywords").
+-- breed
+breed Color
+
+Variants:
+  RED
+  GREEN
+  RGB(r, g, b)
+-- variant
+breed Color
+
+Variants:
+  RED
+  GREEN
+  RGB(r, g, b)
+-- payload variant
+breed Color
+
+Variants:
+  RED
+  GREEN
+  RGB(r, g, b)
+-- bound method
+think hello(name: str)
+
+Waves at name.
+-- lambda
+kitten(x, y)
+-- no note, no methods
+clan Plain
+
+(No help note yet. Add a """string""" as the first line of the clan.)
+-- empty string
+No help for ''. Try help("keywords").
+-- last

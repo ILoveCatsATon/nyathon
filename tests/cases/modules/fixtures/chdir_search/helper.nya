@@ -1,0 +1,3 @@
+adopt sibling
+purr("loading helper next to main")
+cat who = "helper next to main, " + sibling.who

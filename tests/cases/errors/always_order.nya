@@ -1,0 +1,32 @@
+think f():
+    investigate:
+        purr("body")
+        bring_back "value"
+    always:
+        purr("always in f")
+
+purr(f())
+
+for i in 1..4:
+    investigate:
+        purr("loop {i}")
+        if i == 2:
+            scratch
+    always:
+        purr("always {i}")
+
+for i in 1..4:
+    investigate:
+        if i == 2:
+            leap
+        purr("keep {i}")
+    always:
+        purr("always {i}")
+
+investigate:
+    investigate:
+        hiss ValueError("boom")
+    always:
+        purr("always on error")
+catch ValueError as e:
+    purr("caught {e.message}")

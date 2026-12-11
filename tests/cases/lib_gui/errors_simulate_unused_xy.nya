@@ -1,0 +1,3 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.simulate("key_up", key="a", y=3)

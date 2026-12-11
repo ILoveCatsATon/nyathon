@@ -1,0 +1,3 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.clear("oragne")

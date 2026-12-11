@@ -1,0 +1,306 @@
+/* Golden-test runner: runner <exe> <cases_dir> [filter]
+ * See the golden test convention in the plan; each .nya case runs twice
+ * (normal, then with --gc-stress). */
+#ifndef _WIN32
+#define _POSIX_C_SOURCE 200809L
+#endif
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+#include "runner_util.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <dirent.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#endif
+
+#define TMP_OUT "nya_test_tmp_out.txt"
+#define TMP_ERR "nya_test_tmp_err.txt"
+#define TMP_IN "nya_test_tmp_in.txt"
+#define TMP_PREFIX "nya_test_tmp"
+
+#define quiet runner_quiet /* suppress detail output for pending cases */
+#define say(...) do { if (!quiet) printf(__VA_ARGS__); } while (0)
+
+#ifdef _WIN32
+/* Removes every nya_test_tmp* entry of the working folder, folders recursively (wide API, so
+ * non-ASCII names go too). */
+static void cleanup_tmp(void) {
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileW(L"nya_test_tmp*", &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        if (wcsncmp(fd.cFileName, L"nya_test_tmp", 12) != 0) continue; /* a short-name match */
+        bool dir = (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+        bool link = (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0;
+        if (dir && link) RemoveDirectoryW(fd.cFileName);
+        else if (dir) remove_tree_w(fd.cFileName);
+        else {
+            SetFileAttributesW(fd.cFileName, FILE_ATTRIBUTE_NORMAL);
+            DeleteFileW(fd.cFileName);
+        }
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+}
+#else
+static void cleanup_tmp(void) {
+    StrList l = {0};
+    if (list_dir(".", &l)) {
+        for (int i = 0; i < l.count; i++)
+            if (strncmp(l.items[i], TMP_PREFIX, strlen(TMP_PREFIX)) == 0) remove_tree_p(l.items[i]);
+    }
+    list_free(&l);
+}
+#endif
+
+/* Runs one program; returns its exit code (or -1 on launch failure). */
+static int run_program(const char *exe, int stress, const char *args, int add_file,
+                       const char *nya_path, int has_in, const char *in_path) {
+    if (!has_in) {
+        FILE *f = fopen(TMP_IN, "wb");
+        if (f) fclose(f);
+        in_path = TMP_IN;
+    }
+    char cmd[4096];
+    int n = snprintf(cmd, sizeof cmd, "\"%s\"%s%s%s%s%s%s < \"%s\" > \"" TMP_OUT "\" 2> \"" TMP_ERR "\"",
+                     exe, stress ? " --gc-stress" : "", args[0] ? " " : "", args,
+                     add_file ? " \"" : "", add_file ? nya_path : "", add_file ? "\"" : "", in_path);
+    if (n < 0 || (size_t)n >= sizeof cmd) return -1;
+#ifdef _WIN32
+    /* cmd.exe /c strips the outer quotes when a command starts with one. */
+    char wrapped[4200];
+    snprintf(wrapped, sizeof wrapped, "\"%s\"", cmd);
+    int rc = system(wrapped);
+    return rc;
+#else
+    int rc = system(cmd);
+    if (rc == -1) return -1;
+    if (WIFEXITED(rc)) return WEXITSTATUS(rc);
+    return 128;
+#endif
+}
+
+static int passed = 0, failed = 0, pending = 0, skipped = 0;
+
+/* Returns 1 if the run passed. */
+static int check_run(const char *name, const char *exe, int stress, const char *base,
+                     const char *nya_path) {
+    char path[2200];
+    snprintf(path, sizeof path, "%s.args", base);
+    char *args = read_file(path);
+    int add_file = 1;
+    char *args_text = args ? args : strdup("");
+    if (!args_text) { fprintf(stderr, "runner: out of memory\n"); exit(2); }
+    {
+        char *nl = strchr(args_text, '\n');
+        if (nl) *nl = '\0';
+        rtrim(args_text);
+        if (args_text[0] == '!') {
+            add_file = 0;
+            memmove(args_text, args_text + 1, strlen(args_text));
+        }
+    }
+
+    snprintf(path, sizeof path, "%s.in", base);
+    int has_in = file_exists(path);
+    char in_path[2200];
+    snprintf(in_path, sizeof in_path, "%s", path);
+
+    int code = run_program(exe, stress, args_text, add_file, nya_path, has_in, in_path);
+    free(args_text);
+
+    char *got_out = read_file(TMP_OUT);
+    char *got_err = read_file(TMP_ERR);
+    if (!got_out) got_out = strdup("");
+    if (!got_err) got_err = strdup("");
+    normalize(got_out);
+    normalize(got_err);
+
+    snprintf(path, sizeof path, "%s.out", base);
+    char *exp_out = read_file(path);
+    if (!exp_out) exp_out = strdup("");
+    normalize(exp_out);
+
+    snprintf(path, sizeof path, "%s.code", base);
+    char *code_text = read_file(path);
+    int exp_code = code_text ? atoi(code_text) : 0;
+    free(code_text);
+
+    snprintf(path, sizeof path, "%s.err", base);
+    char *exp_err = read_file(path);
+
+    int ok = 1;
+
+    if (code != exp_code) {
+        ok = 0;
+        say("FAIL %s%s\n    exit code: expected %d, got %d\n", name, stress ? " [stress]" : "",
+               exp_code, code);
+    }
+    if (strcmp(exp_out, got_out) != 0) {
+        if (ok) say("FAIL %s%s\n", name, stress ? " [stress]" : "");
+        ok = 0;
+        diff_hint("stdout", exp_out, got_out);
+    }
+    if (exp_err) {
+        normalize(exp_err);
+        char *line = exp_err;
+        while (*line) {
+            char *nl = strchr(line, '\n');
+            if (nl) *nl = '\0';
+            if (line[0] != '\0' && strstr(got_err, line) == NULL) {
+                if (ok) say("FAIL %s%s\n", name, stress ? " [stress]" : "");
+                ok = 0;
+                say("    stderr is missing: %s\n    stderr was: %s\n", line,
+                       got_err[0] ? got_err : "(empty)");
+            }
+            if (!nl) break;
+            line = nl + 1;
+        }
+    }
+    if (ok) say("PASS %s%s\n", name, stress ? " [stress]" : "");
+
+    free(got_out);
+    free(got_err);
+    free(exp_out);
+    free(exp_err);
+    cleanup_tmp();
+    return ok;
+}
+
+/* 1 if the case needs the gui module: NAME.needs holds the word "gui" (spaces, \r, \n ignored), or
+ * (only when nya_path is given, i.e. NYA_TEST_NO_GUI=1) a line of its source starts with "adopt gui";
+ * -1 if NAME.needs holds anything else; else 0. */
+static int needs_gui(const char *base, const char *nya_path) {
+    char path[2200];
+    snprintf(path, sizeof path, "%s.needs", base);
+    char *nd = read_file(path);
+    if (nd) {
+        char *w = nd;
+        while (*w == ' ' || *w == '\t' || *w == '\r' || *w == '\n') w++;
+        char *e = w + strlen(w);
+        while (e > w && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\r' || e[-1] == '\n')) e--;
+        *e = '\0';
+        int ok = strcmp(w, "gui") == 0;
+        free(nd);
+        return ok ? 1 : -1;
+    }
+    if (!nya_path) return 0;
+    char *src = read_file(nya_path);
+    if (!src) return 0;
+    int found = source_adopts_gui(src);
+    free(src);
+    return found;
+}
+
+int main(int argc, char **argv) {
+    if (argc < 3) {
+        fprintf(stderr, "usage: runner <exe> <cases_dir> [filter]\n");
+        return 2;
+    }
+    if (strcmp(argv[2], "--docs") == 0) {
+        if (argc < 4 || argc > 5) {
+            fprintf(stderr, "usage: runner <exe> --docs <docs_dir> [<reference_dir>]\n");
+            return 2;
+        }
+        return docs_main(argv[1], argv[3], argc > 4 ? argv[4] : NULL);
+    }
+    const char *exe = argv[1], *dir = argv[2], *filter = argc > 3 ? argv[3] : NULL;
+    const char *ng = getenv("NYA_TEST_NO_GUI");
+    int no_gui = ng && strcmp(ng, "1") == 0;
+
+    StrList areas = {0};
+    if (!list_dir(dir, &areas)) {
+        fprintf(stderr, "runner: cannot read '%s'\n", dir);
+        return 2;
+    }
+    for (int a = 0; a < areas.count; a++) {
+        char area_dir[1024];
+        snprintf(area_dir, sizeof area_dir, "%s/%s", dir, areas.items[a]);
+        StrList files = {0};
+        if (!list_dir(area_dir, &files)) continue; /* a stray file, not an area */
+        for (int i = 0; i < files.count; i++) {
+            const char *fn = files.items[i];
+            if (!has_suffix(fn, ".nya")) continue;
+            char stem[256];
+            snprintf(stem, sizeof stem, "%.*s", (int)(strlen(fn) - 4), fn);
+            char name[600], base[2048], nya_path[2100];
+            snprintf(name, sizeof name, "%s/%s", areas.items[a], stem);
+            if (filter && strstr(name, filter) == NULL) continue;
+            snprintf(base, sizeof base, "%s/%s", area_dir, stem);
+            snprintf(nya_path, sizeof nya_path, "%s.nya", base);
+
+            /* NAME.only: one word, "windows" or "posix"; other platforms skip the case. */
+            char only_path[2100];
+            snprintf(only_path, sizeof only_path, "%s.only", base);
+            char *only = read_file(only_path);
+            if (only) {
+                char *w = only;
+                while (*w == ' ' || *w == '\t' || *w == '\r' || *w == '\n') w++;
+                char *e = w + strlen(w);
+                while (e > w && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\r' || e[-1] == '\n')) e--;
+                *e = '\0';
+#ifdef _WIN32
+                const char *here = "windows", *other = "posix";
+#else
+                const char *here = "posix", *other = "windows";
+#endif
+                int verdict = 0; /* 0 run, 1 skip, 2 bad */
+                if (strcmp(w, other) == 0) verdict = 1;
+                else if (strcmp(w, here) != 0) verdict = 2;
+                if (verdict == 1) {
+                    printf("SKIPPED %s (%s only)\n", name, w);
+                    skipped++;
+                } else if (verdict == 2) {
+                    printf("BAD-ONLY %s: '%s'\n", name, w);
+                    failed++;
+                }
+                free(only);
+                if (verdict) continue;
+            }
+
+            /* Cases that need the gui module: the source adopts gui, or NAME.needs holds "gui". When
+             * NYA_TEST_NO_GUI=1 (make test on a build without X11) they are skipped. */
+            int needs = needs_gui(base, no_gui ? nya_path : NULL);
+            if (needs < 0) {
+                printf("BAD-NEEDS %s\n", name);
+                failed++;
+                continue;
+            }
+            if (needs && no_gui) {
+                printf("SKIPPED %s (needs gui)\n", name);
+                skipped++;
+                continue;
+            }
+
+            char pend[2100];
+            snprintf(pend, sizeof pend, "%s.pending", base);
+            if (file_exists(pend)) {
+                quiet = 1;
+                int now_passes = check_run(name, exe, 0, base, nya_path);
+                quiet = 0;
+                if (now_passes) {
+                    printf("PENDING-NOW-PASSES %s\n", name);
+                } else {
+                    printf("PENDING %s\n", name);
+                }
+                pending++;
+                continue;
+            }
+            for (int stress = 0; stress < 2; stress++) {
+                if (check_run(name, exe, stress, base, nya_path)) passed++;
+                else failed++;
+            }
+        }
+        list_free(&files);
+    }
+    list_free(&areas);
+    cleanup_tmp();
+    printf("%d passed, %d failed, %d pending, %d skipped\n", passed, failed, pending, skipped);
+    return failed ? 1 : 0;
+}

@@ -1,0 +1,7 @@
+purr(str.upper("mochi"))
+cat up = str.upper
+purr(up("cat"), list.join(["a", "b"], "+"))
+cat f = "x".upper
+purr(f())
+purr([1, 2, 3].map(str.upper) if asleep else "skip")
+purr(["a", "b"].map(str.upper))

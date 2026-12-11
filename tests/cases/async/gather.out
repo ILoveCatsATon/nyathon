@@ -1,0 +1,23 @@
+c starts
+a starts
+b starts
+a ends
+b ends
+c ends
+[3, 1, 2]
+[]
+t starts
+m starts
+t ends
+m ends
+["x", "spawned", "m"]
+awake
+["spawned", "spawned"]
+<waiter gather>
+<type waiter>
+[1]
+ValueError: This waiter was already waited for.
+ValueError: The zoom call 'instant' was already waited for.
+7
+[[1, 2], [1]]
+main done

@@ -1,0 +1,10 @@
+adopt os
+
+investigate:
+    purr(os.env("HOME"))
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    os.set_env("NYA_FUZZ_PROBE", "1")
+catch ValueError as e:
+    purr(e.message)

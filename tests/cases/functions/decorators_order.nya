@@ -1,0 +1,10 @@
+think tag(label):
+    think deco(fn):
+        think inner(x) => "{label}({fn(x)})"
+        bring_back inner
+    bring_back deco
+
+@tag("a")
+@tag("b")
+think f(x) => x
+purr(f(1))

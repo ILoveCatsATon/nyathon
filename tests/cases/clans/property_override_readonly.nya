@@ -1,0 +1,18 @@
+clan Cat:
+    cat store = 0
+    @property
+    think n() => myself.store
+    @n.setter
+    think n(v):
+        myself.store = v
+
+clan Lion(Cat):
+    @property
+    think n() => myself.store + 100
+
+cat c = Cat()
+c.n = 4
+purr(c.n)
+cat l = Lion()
+purr(l.n)
+l.n = 5

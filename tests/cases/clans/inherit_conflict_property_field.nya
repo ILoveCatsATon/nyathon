@@ -1,0 +1,5 @@
+clan Cat:
+    cat lives: int = 9
+clan Lion(Cat):
+    @property
+    think lives() => 1

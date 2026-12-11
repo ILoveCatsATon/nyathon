@@ -1,0 +1,1 @@
+ValueError: math.clamp() needs lo <= hi, got lo 5 and hi 1.

@@ -1,0 +1,3 @@
+clan A:
+    zoom think operator +(other):
+        bring_back 1

@@ -1,0 +1,2 @@
+adopt math
+purr(math.pi, math.e, math.tau, math.inf, math.is_nan(math.nan))

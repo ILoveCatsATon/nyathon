@@ -1,0 +1,12 @@
+# Helpers for cat_journal.nya: a journal entry clan and a note shortener.
+adopt string
+
+clan Entry:
+    think born(day, mood, naps, note):
+        myself.day = day
+        myself.mood = mood
+        myself.naps = naps
+        myself.note = note
+    think to_string() => "{myself.day}: {myself.mood}"
+
+think short_note(entry) => string.truncate(entry.note, 12)

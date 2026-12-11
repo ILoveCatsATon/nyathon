@@ -1,0 +1,1 @@
+ValueError: w.rect() argument 'x' must be a finite number, got inf.

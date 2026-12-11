@@ -1,0 +1,6 @@
+Program
+  Func g
+    Block
+      Drop from
+        List
+          Int 1

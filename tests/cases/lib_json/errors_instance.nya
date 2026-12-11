@@ -1,0 +1,4 @@
+adopt json
+clan Cat:
+    cat x = 1
+json.stringify([Cat()])

@@ -1,0 +1,5 @@
+breed Mood:
+    HAPPY
+    GRUMPY
+    SLEEPY = "zzz"
+purr(len(Mood))

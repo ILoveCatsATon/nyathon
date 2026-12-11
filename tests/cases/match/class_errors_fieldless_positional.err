@@ -1,0 +1,1 @@
+TypeError: Cat has no declared fields, so its pattern needs names, like Cat(name: n).

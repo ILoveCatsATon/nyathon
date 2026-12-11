@@ -1,0 +1,5 @@
+cat y
+y = 4
+purr(y)
+cat z
+purr(z)

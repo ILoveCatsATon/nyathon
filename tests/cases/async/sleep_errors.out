@@ -1,0 +1,10 @@
+TypeError: zoomies.sleep() needs a number of seconds, got str.
+ValueError: zoomies.sleep() needs 0 or more seconds, got -1.
+TypeError: zoomies.sleep() needs a number of seconds, got bool.
+ValueError: zoomies.sleep() needs a finite number of seconds, got inf.
+ValueError: zoomies.sleep() needs a finite number of seconds, got nan.
+<waiter sleep>
+<type waiter>
+ValueError: This waiter was already waited for.
+TypeError: wait_for needs a zoom call, a task or a waiter, got int.
+slept

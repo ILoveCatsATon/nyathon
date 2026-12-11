@@ -1,0 +1,11 @@
+adopt gui
+cat w = gui.window("t", 100, 50, hidden=awake)
+w.button(2, 2, "A", kitten(): purr("never"))
+cat n = 0
+think frame(dt):
+    pride n
+    n += 1
+    purr(n, w.pixel(3, 3))
+    if n == 3:
+        w.close()
+gui.run(w, frame)

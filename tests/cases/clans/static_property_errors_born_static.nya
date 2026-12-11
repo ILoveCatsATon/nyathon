@@ -1,0 +1,3 @@
+clan A:
+    @static
+    think born(x): nap

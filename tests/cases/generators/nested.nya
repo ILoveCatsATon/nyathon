@@ -1,0 +1,15 @@
+think evens(n):
+    for i in range(n):
+        if i % 2 == 0:
+            drop i
+
+think squares(n):
+    for e in evens(n):
+        drop e * e
+
+think plus_one(n):
+    for s in squares(n):
+        drop s + 1
+
+for v in plus_one(12):
+    purr(v)

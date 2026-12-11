@@ -1,0 +1,7 @@
+round 2
+box 1x2
+happy
+not happy: GRUMPY
+not happy: SLEEPY
+tall 5
+rect Shape.Rect(w=2, h=5)

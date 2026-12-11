@@ -1,0 +1,3 @@
+adopt filesystem
+filesystem.make_dir("nya_test_tmp_cf")
+filesystem.copy("nya_test_tmp_cf", "nya_test_tmp_cf2")

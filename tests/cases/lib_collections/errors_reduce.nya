@@ -1,0 +1,2 @@
+adopt collections
+collections.reduce([], kitten(a, b): a + b)

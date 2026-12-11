@@ -1,0 +1,8 @@
+clan Adder:
+    cat total = 0
+    think call(*args, **kw):
+        for a in args:
+            myself.total += a
+        bring_back myself.total + len(kw)
+cat add = Adder()
+purr(add(1, 2), add(10, k=1), add.total)

@@ -1,0 +1,26 @@
+a starts
+b starts
+a cleanup
+b cleanup
+caught ValueError: boom
+x starts
+y starts
+x cleanup
+y cleanup
+caught CancelledError: The task 'inner' was cancelled.
+w starts
+w cleanup
+caught CancelledError: The task 'slow' was cancelled.
+awake
+caught ValueError: boom
+p starts
+q starts
+p finished
+p cleanup
+q finished
+q cleanup
+["p", "q"]
+TypeError: zoomies.gather() needs zoom calls or tasks, got int.
+TypeError: zoomies.gather() needs zoom calls or tasks, got str.
+TypeError: zoomies.gather() needs zoom calls or tasks, got waiter.
+TypeError: zoomies.gather() needs zoom calls or tasks, got function.

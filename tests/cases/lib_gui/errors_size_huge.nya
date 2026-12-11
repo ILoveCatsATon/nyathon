@@ -1,0 +1,2 @@
+adopt gui
+gui.window("t", 1e9, 5, hidden=awake)

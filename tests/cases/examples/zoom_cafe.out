@@ -1,0 +1,18 @@
+-- three cats, one barista --
+Tom: the barista starts the milk
+Cookie: the barista starts the tea
+Mochi: the barista starts the latte
+Tom: the milk is ready
+Cookie: the tea is ready
+Mochi: the latte is ready
+served: ["milk for Tom", "tea for Cookie", "latte for Mochi"]
+-- Whiskers runs out of patience --
+Whiskers: orders a very slow tea
+Whiskers: tidies the table
+timeout: TimeoutError: slow_tea didn't finish within 0.03 seconds.
+-- Biscuit naps, then the cafe closes --
+Biscuit: curls up for a nap
+cancelled: awake
+Biscuit: wakes up and stretches
+CancelledError: The task 'doze' was cancelled.
+closed

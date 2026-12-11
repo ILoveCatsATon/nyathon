@@ -1,0 +1,58 @@
+Program
+  If
+    Name a
+    Block
+      ExprStmt
+        Call
+          Name purr
+          args:
+            Int 1
+  If unless
+    Name b
+    Block
+      Scratch
+  If unless
+    Name valid
+    Block
+      Return
+        Void
+  Decl
+    targets:
+      Name mood
+    value:
+      Ternary
+        Name fed
+        String "happy"
+        String "grumpy"
+  ExprStmt
+    Ternary
+      Name c
+      Call
+        Name purr
+        args:
+          Int 2
+      Call
+        Name purr
+        args:
+          Int 3
+  If
+    Compare <
+      Name x
+      Int 0
+    Block
+      Leap label=rows
+  If
+    Name y
+    Block
+      AugAssign +=
+        Name x
+        Int 1
+  Nap
+  If unless
+    Name z
+    Block
+      ExprStmt
+        Call
+          Name purr
+          args:
+            Int 6

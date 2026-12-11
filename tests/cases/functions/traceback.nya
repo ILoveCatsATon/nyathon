@@ -1,0 +1,7 @@
+think a():
+    b()
+think b():
+    c()
+think c():
+    cat x = 1 / 0
+a()

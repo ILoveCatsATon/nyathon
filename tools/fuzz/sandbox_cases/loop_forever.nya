@@ -1,0 +1,3 @@
+purr("start")
+while awake:
+    nap

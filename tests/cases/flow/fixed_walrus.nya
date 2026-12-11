@@ -1,0 +1,2 @@
+fixed c = 1
+cat d = (c := 2)

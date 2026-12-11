@@ -1,0 +1,2 @@
+cat pet = {"name": "Mochi", "age": 3}
+purr(pet["nmae"])

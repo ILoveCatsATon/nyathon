@@ -1,0 +1,6 @@
+adopt testing
+
+think check(a, b):
+    testing.expect_equal(a, b)
+testing.test("fine", kitten(): check(2, 2))
+testing.test("divides", kitten(): testing.expect_equal(3, 4))

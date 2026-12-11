@@ -1,0 +1,10 @@
+clan Box:
+    think iterate():
+        drop 1
+        drop 2
+        drop 3
+cat b = Box()
+purr(list(map(kitten(x): x * 2, b)))
+purr(list(zip(b, "ab")))
+purr(list(enumerate(b, 1)))
+purr(list(filter(kitten(x): x > 1, b)))

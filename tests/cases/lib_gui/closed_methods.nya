@@ -1,0 +1,6 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.simulate("key", key="a")
+w.close()
+purr(w.is_open, len(list(w.events())))
+w.simulate("key", key="b")

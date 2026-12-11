@@ -1,0 +1,12 @@
+adopt zoomies
+
+zoom think job():
+    bring_back 1
+
+zoom think main():
+    investigate:
+        wait_for zoomies.gather(job(), x=1)
+    catch TypeError as e:
+        purr(e)
+
+zoomies.run(main())

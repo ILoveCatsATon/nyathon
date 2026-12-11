@@ -1,0 +1,13 @@
+42-cat 3 9 42 cat ("42", "cat") {"word": "cat"} <Match "42-cat" at 3..9>
+void ab
+["1", "22", "333"]
+["", "aa", ""]
+-b--
+y@x z@w
+a<1>$b<2>$
+a2b4
+["a", "b", "c"]
+["", "a", "b", ""]
+a\.b\*c
+3 <Regex "cat"> 1
+z 1

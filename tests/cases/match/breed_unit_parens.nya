@@ -1,0 +1,6 @@
+breed Mood:
+    HAPPY
+
+match Mood.HAPPY:
+    case Mood.HAPPY():
+        purr("happy")

@@ -1,0 +1,1 @@
+ValueError: w.circle() radius must be >= 0, got -1.

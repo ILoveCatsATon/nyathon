@@ -1,0 +1,2 @@
+SyntaxError
+Nyathon uses 'adopt' instead of 'import', like: from math adopt sqrt.

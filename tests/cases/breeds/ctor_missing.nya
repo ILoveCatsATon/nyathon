@@ -1,0 +1,3 @@
+breed Shape:
+    Rect(w, h)
+Shape.Rect(w=1)

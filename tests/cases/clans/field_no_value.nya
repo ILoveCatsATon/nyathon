@@ -1,0 +1,6 @@
+clan Box:
+    cat v: int
+    think born():
+        nap
+
+purr(Box().v)

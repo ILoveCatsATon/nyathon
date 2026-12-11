@@ -1,0 +1,6 @@
+adopt filesystem
+
+investigate:
+    filesystem.write_text("y.txt", "hi")
+catch ValueError as e:
+    purr(e.message)

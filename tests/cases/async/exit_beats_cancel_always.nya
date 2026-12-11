@@ -1,0 +1,15 @@
+adopt zoomies
+adopt os
+zoom think quitter():
+    investigate:
+        os.exit(3)
+    always:
+        purr("cleanup start")
+        wait_for zoomies.sleep(0.2)
+        purr("cleanup end")
+zoom think main():
+    zoomies.spawn(quitter())
+    wait_for zoomies.sleep(0.05)
+    purr("main done")
+zoomies.run(main())
+purr("after run")

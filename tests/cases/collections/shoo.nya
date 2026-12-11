@@ -1,0 +1,21 @@
+cat a = 1
+cat b = 2
+shoo a
+purr(b)
+think f():
+    cat t = 5
+    shoo t
+    cat t2 = 6
+    bring_back t2
+purr(f())
+cat d = {"x": 1, "y": 2}
+shoo d["x"]
+purr(d)
+cat xs = [1, 2, 3]
+shoo xs[-1]
+purr(xs)
+cat p, q = 1, 2
+shoo p, q
+cat a = "back"
+purr(a)
+purr(a)

@@ -1,0 +1,1 @@
+purr(r"{a} {b}".format({"a": 1}))

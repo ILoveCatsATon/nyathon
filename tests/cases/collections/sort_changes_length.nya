@@ -1,0 +1,9 @@
+cat xs = [3, 1, 2]
+think grow(n):
+    xs.append(9)
+    bring_back n
+investigate:
+    xs.sort(key=grow)
+catch ValueError as e:
+    purr(e.message)
+purr(len(xs))

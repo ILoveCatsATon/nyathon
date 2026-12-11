@@ -1,0 +1,21 @@
+adopt gui
+cat w = gui.window("t", 200, 100, hidden=awake)
+cat b = w.button(10, 20, "OK", kitten(): purr("never"))
+cat l = w.label(1, 2, "hi")
+cat t = w.textbox(3, 4, 64)
+w.close()
+purr(b.x, b.y, b.text, l.text, t.text, b, l, t)
+l.text = "bye"
+t.x = 9
+purr(l.text, t.x)
+investigate:
+    w.button(0, 0, "x", kitten(): 1)
+catch ValueError as e:
+    purr(e.message)
+b.remove()
+b.remove()
+investigate:
+    purr(b.x)
+catch ValueError as e:
+    purr(e.message)
+purr(b)

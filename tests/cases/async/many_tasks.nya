@@ -1,0 +1,14 @@
+adopt zoomies
+
+zoom think snooze(i):
+    wait_for zoomies.sleep(0.01)
+    bring_back i
+
+zoom think main():
+    cat results = wait_for zoomies.gather(*[snooze(i) for i in range(2000)])
+    purr(len(results))
+    purr(results[0])
+    purr(results[1999])
+    purr(sum(results))
+
+zoomies.run(main())

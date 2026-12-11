@@ -1,0 +1,2 @@
+think f():
+    return -1

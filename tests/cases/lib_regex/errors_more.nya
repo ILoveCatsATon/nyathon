@@ -1,0 +1,26 @@
+adopt regex
+think attempt(f):
+    investigate:
+        f()
+    catch Error as e:
+        purr(e.type + ": " + e.message)
+attempt(kitten(): regex.search(5, "a"))
+attempt(kitten(): regex.search("a", 5))
+attempt(kitten(): regex.search("a", "a", 8))
+attempt(kitten(): regex.search("a", "a", "x"))
+attempt(kitten(): regex.replace("(a)", "a", "$2"))
+attempt(kitten(): regex.replace("(a)", "a", "$\{zz\}"))
+attempt(kitten(): regex.replace("a", "a", 5))
+attempt(kitten(): regex.search("a", "a").group(-1))
+attempt(kitten(): regex.search("a", "a").group(1.5))
+attempt(kitten(): regex.search("(a", "a"))
+attempt(kitten(): regex.search("a{{3,2}}", "a"))
+attempt(kitten(): regex.compile("a").search("a", "b"))
+attempt(kitten(): regex.compile("a").search())
+attempt(kitten(): setattr(regex.search("a", "a"), "start", 3))
+attempt(kitten(): regex.Regex)
+attempt(kitten(): type(regex.compile("a"))())
+attempt(kitten(): regex.compile("(a+)+$").search("a" * 30 + "b"))
+attempt(kitten(): regex.find_all("(a*)*b", "a" * 100000))
+attempt(kitten(): type(regex.compile("a")).search(5, "a"))
+attempt(kitten(): type(regex.search("a", "a")).group(5))

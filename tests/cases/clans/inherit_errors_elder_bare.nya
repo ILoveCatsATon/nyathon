@@ -1,0 +1,5 @@
+clan A:
+    nap
+clan B(A):
+    think go():
+        bring_back elder

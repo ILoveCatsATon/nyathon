@@ -1,0 +1,3 @@
+adopt filesystem
+filesystem.make_dir("nya_test_tmp_df")
+filesystem.delete("nya_test_tmp_df")

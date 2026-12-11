@@ -1,0 +1,6 @@
+FAIL tests/cases/cli/repl_check_fail.nya: nya> 1 + 1
+  expected:
+    3
+  got:
+    2
+1 examples, 1 failed

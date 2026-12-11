@@ -1,0 +1,23 @@
+Program
+  ExprStmt
+    Call
+      Call
+        Name f
+        args:
+          Name a
+      args:
+        Name x
+  ExprStmt
+    Call
+      Call
+        Name f
+        args:
+          Name y
+      args:
+        Name x
+  ExprStmt
+    Call
+      Name f
+      args:
+        Name x
+        Name a

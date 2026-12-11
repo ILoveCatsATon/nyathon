@@ -1,0 +1,6 @@
+adopt filesystem
+
+investigate:
+    filesystem.remove_dir(".", recursive=awake)
+catch ValueError as e:
+    purr(e.message)

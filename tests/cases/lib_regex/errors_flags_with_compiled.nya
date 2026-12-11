@@ -1,0 +1,2 @@
+adopt regex
+regex.search(regex.compile("a"), "a", regex.IGNORE_CASE)

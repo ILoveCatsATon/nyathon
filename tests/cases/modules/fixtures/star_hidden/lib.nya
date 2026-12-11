@@ -1,0 +1,3 @@
+cat a = 1
+cat _hidden = 2
+think f() => a + 1

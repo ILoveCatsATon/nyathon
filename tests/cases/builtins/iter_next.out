@@ -1,0 +1,14 @@
+10 20
+done
+dflt
+h é ! void
+a b end
+r 0
+r 1
+empty
+1
+rest 2
+7
+<type iterator>
+next() needs an iterator made by iter(), got list.
+Can't loop over int.

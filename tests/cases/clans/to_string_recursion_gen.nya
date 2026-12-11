@@ -1,0 +1,6 @@
+clan Loop:
+    think to_string() => "{myself}"
+think g():
+    drop str(Loop())
+for x in g():
+    purr(x)

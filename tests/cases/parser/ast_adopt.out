@@ -1,0 +1,7 @@
+Program
+  Adopt time
+  Adopt games.snake as s
+  From math
+    ImportName sqrt
+    ImportName pi as p
+  From helpers *

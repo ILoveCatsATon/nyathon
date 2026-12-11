@@ -1,0 +1,12 @@
+"a\nb\nc"
+["a", "b", "c"]
+6
+["size", "modified", "created", "is_dir", "is_file"]
+6 asleep awake <type float> awake
+awake
+["f.txt", "sub"]
+awake
+asleep awake awake
+[] 0
+awake
+asleep

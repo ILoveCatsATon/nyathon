@@ -1,0 +1,8 @@
+click 1
+A widget callback can't call w.show(), w.events() or gui.run(); do that after it returns.
+A widget callback can't call w.show(), w.events() or gui.run(); do that after it returns.
+a 1
+click 2
+A widget callback can't call w.show(), w.events() or gui.run(); do that after it returns.
+A widget callback can't call w.show(), w.events() or gui.run(); do that after it returns.
+b 2

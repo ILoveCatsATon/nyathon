@@ -1,0 +1,8 @@
+cat a: int | str = 3
+a = "s"
+cat b: str? = void
+b = "ok"
+cat c: float = 1
+cat d: any = [1]
+cat e: list[int] = [1, 2]
+purr(a, b, c, d, e)

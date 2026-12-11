@@ -1,0 +1,8 @@
+think f(n):
+    bring_back f(n + 1) + 1
+
+investigate:
+    purr(f(0))
+catch:
+    purr("caught")
+purr("after")

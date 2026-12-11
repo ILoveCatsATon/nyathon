@@ -1,0 +1,23 @@
+adopt filesystem
+adopt os
+adopt path
+cat base = path.join(os.temp_dir(), "nya_test_tmp_mv")
+cat fake = path.join(base, "home")
+cat proj = path.join(fake, "proj")
+filesystem.make_dir(proj)
+os.set_env("USERPROFILE", fake)
+os.set_env("HOME", fake)
+investigate:
+    filesystem.move(fake, path.join(base, "moved"))
+catch FileError as e:
+    purr(e.message.starts_with("filesystem.move() won't move"), filesystem.is_dir(proj))
+investigate:
+    filesystem.move(base, path.join(os.temp_dir(), "nya_test_tmp_mv2"))
+catch FileError as e:
+    purr(e.message.ends_with("it contains your home folder."), filesystem.is_dir(proj))
+filesystem.move(proj, path.join(base, "proj2"))
+purr(filesystem.is_dir(path.join(base, "proj2")))
+os.set_env("USERPROFILE", void)
+os.set_env("HOME", void)
+filesystem.remove_dir(base, recursive=awake)
+purr(filesystem.exists(base))

@@ -1,0 +1,8 @@
+cat a, b = 1, 2
+a, b = b, a
+purr(a, b)
+cat x = 5
+x += 2
+x *= 3
+fixed K = 10
+purr(x, K)

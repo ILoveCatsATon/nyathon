@@ -1,0 +1,5 @@
+adopt os
+adopt path
+os.set_env("NYATHON_PATH", path.absolute("tests/cases/lib_os/fixtures"))
+adopt nya_os_envmod
+purr(nya_os_envmod.answer)

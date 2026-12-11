@@ -1,0 +1,5 @@
+adopt string
+purr(string.truncate("Mochi the cat", 8))
+purr(string.truncate("short", 10))
+purr(string.truncate("héllo wörld", 7, suffix="…"))
+purr(string.truncate("abc", 3))

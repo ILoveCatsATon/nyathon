@@ -1,0 +1,8 @@
+purr("start")
+while awake:
+    investigate:
+        while awake:
+            nap
+    catch:
+        nap
+purr("not reached")

@@ -1,0 +1,1 @@
+TypeError: w.rect() argument 'x' must be a number, got str.

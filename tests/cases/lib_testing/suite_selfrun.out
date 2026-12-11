@@ -1,0 +1,8 @@
+== tests/cases/lib_testing/fixtures/selfrun/test_s.nya
+PASS a
+1 test: 1 passed, 0 failed
+FAIL b
+    expect failed.
+    tests/cases/lib_testing/fixtures/selfrun/test_s.nya:4
+1 test: 0 passed, 1 failed
+Total: 1 file, 2 tests: 1 passed, 1 failed

@@ -1,0 +1,57 @@
+think g1():
+    defer purr("cleanup")
+    drop 1
+    drop 2
+
+cat a = g1()
+purr(next(a))
+a.close()
+purr(next(a, "done"))
+
+think never():
+    purr("ran")
+    drop 1
+
+cat b = never()
+b.close()
+purr(next(b, "done"))
+
+think swallow():
+    investigate:
+        drop 1
+    catch:
+        purr("caught")
+
+cat c = swallow()
+next(c)
+c.close()
+purr("after c")
+
+think stubborn():
+    investigate:
+        drop 1
+    always:
+        drop 2
+        purr("always finished")
+
+cat d = stubborn()
+next(d)
+investigate:
+    d.close()
+catch ValueError as err:
+    purr(err.message)
+purr(next(d, "gone"))
+
+think angry():
+    investigate:
+        drop 1
+    always:
+        hiss ValueError("in close")
+
+cat e = angry()
+next(e)
+investigate:
+    e.close()
+catch ValueError as err:
+    purr(err.message)
+purr(next(e, "dead"))

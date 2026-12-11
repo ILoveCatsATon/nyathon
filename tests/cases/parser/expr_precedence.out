@@ -1,0 +1,54 @@
+Program
+  ExprStmt
+    Binary +
+      Int 1
+      Binary *
+        Int 2
+        Binary **
+          Int 3
+          Int 2
+  ExprStmt
+    Unary -
+      Binary **
+        Int 2
+        Int 2
+  ExprStmt
+    Call
+      Name f
+      args:
+        Binary +
+          Name a
+          Name b
+  ExprStmt
+    Compare ==
+      Call
+        Name len
+        args:
+          Name xs
+      Int 3
+  ExprStmt
+    Call
+      Name upper
+      args:
+        Coalesce
+          OptAttr name
+            Name u
+          String "anon"
+  ExprStmt
+    Range
+      start:
+        Int 1
+      end:
+        Binary +
+          Name n
+          Int 1
+  ExprStmt
+    Not
+      Compare ==
+        Name a
+        Name b
+  ExprStmt
+    Ternary
+      Name c
+      Name x
+      Name y

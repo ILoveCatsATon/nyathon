@@ -1,0 +1,6 @@
+clan A:
+    nap
+clan B:
+    nap
+clan C(A, B):
+    nap

@@ -1,0 +1,7 @@
+think gen():
+    drop 1
+    drop next(g)
+
+cat g = gen()
+purr(next(g))
+purr(next(g))

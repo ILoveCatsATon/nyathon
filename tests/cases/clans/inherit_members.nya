@@ -1,0 +1,24 @@
+clan Base:
+    fixed LIMIT = 3
+    cat tag = "base"
+    cat n: int = 1
+    think describe():
+        bring_back "{myself.tag}:{myself.n}"
+    think twice():
+        bring_back myself.describe() + myself.describe()
+
+clan Mid(Base):
+    cat extra: str = "m"
+
+clan Leaf(Mid):
+    think describe():
+        bring_back "leaf/" + elder.describe()
+
+cat l = Leaf()
+purr(l.describe())
+purr(l.twice())
+purr(l.LIMIT, Leaf.LIMIT, Leaf.tag, l.extra)
+Leaf.tag = "changed"
+purr(l.describe(), Base.tag)
+l.n = 5
+purr(l.describe())

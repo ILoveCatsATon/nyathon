@@ -1,0 +1,39 @@
+adopt zoomies
+
+zoom think job(name, secs, value):
+    purr("{name} starts")
+    wait_for zoomies.sleep(secs)
+    purr("{name} ends")
+    bring_back value
+
+zoom think instant(v):
+    bring_back v
+
+zoom think main():
+    purr(wait_for zoomies.gather(job("c", 0.03, 3), job("a", 0.01, 1), job("b", 0.02, 2)))
+    purr(wait_for zoomies.gather())
+    cat t = zoomies.spawn(job("t", 0.01, "spawned"))
+    cat mixed = wait_for zoomies.gather(instant("x"), t, job("m", 0.02, "m"))
+    purr(mixed)
+    purr(t.done())
+    purr(wait_for zoomies.gather(t, t))
+    cat g = zoomies.gather(instant(1))
+    purr(g)
+    purr(type(g))
+    purr(wait_for g)
+    investigate:
+        wait_for g
+    catch ValueError as e:
+        purr(e)
+    cat z = instant(7)
+    investigate:
+        wait_for zoomies.gather(z, z)
+    catch ValueError as e:
+        purr(e)
+    purr(wait_for z)
+    cat first = wait_for zoomies.gather(instant([1]), instant([1]))
+    first[0].append(2)
+    purr(first)
+    bring_back "main done"
+
+purr(zoomies.run(main()))

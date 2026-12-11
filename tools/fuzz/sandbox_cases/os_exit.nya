@@ -1,0 +1,8 @@
+adopt os
+
+purr("before")
+investigate:
+    os.exit(3)
+catch:
+    purr("caught the exit")
+purr("after")

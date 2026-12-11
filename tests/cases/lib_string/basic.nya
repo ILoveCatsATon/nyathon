@@ -1,0 +1,10 @@
+adopt string
+purr(string.upper("mochi"))
+purr(string.split("a,b,,c", ","))
+purr(string.split("a b  c"))
+purr(string.split("a,b,c", sep=",", max=1))
+purr(string.join(["a", "b"], "-"))
+purr(string.replace("aaa", "a", "b", count=2))
+purr(string.pad_left("7", 3, fill="0"))
+purr(string.format(r"{name} has {n} lives", {"name": "Mochi", "n": 9}))
+purr(string.reverse("héllo"))

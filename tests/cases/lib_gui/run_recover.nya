@@ -1,0 +1,12 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+think bad(dt):
+    purr(1 // 0)
+think good(dt):
+    purr("good")
+    w.close()
+investigate:
+    gui.run(w, bad)
+catch ZeroDivisionError:
+    purr("caught")
+gui.run(w, good)

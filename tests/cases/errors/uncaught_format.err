@@ -1,0 +1,7 @@
+HISS! ValueError: bad
+File:
+Line: 2
+Column:
+Traceback (most recent call last):
+in <main>
+in boom()

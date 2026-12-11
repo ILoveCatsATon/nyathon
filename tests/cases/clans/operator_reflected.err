@@ -1,0 +1,2 @@
+Can't use '*' with int and Vector.
+Only the left value's 'operator *' is used. Try putting the Vector first.

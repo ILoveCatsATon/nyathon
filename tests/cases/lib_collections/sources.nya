@@ -1,0 +1,8 @@
+adopt collections
+cat s = collections.Stack(1..3)
+purr(type(s), s, collections.Queue("ab"))
+purr(collections.flatten(["ab", (1, 2), 1..2]))
+think gen():
+    drop 1
+    drop 2
+purr(collections.map(gen(), kitten(x): x + 1))

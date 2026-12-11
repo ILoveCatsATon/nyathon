@@ -1,0 +1,2 @@
+adopt collections
+collections.chunk([1], 0)

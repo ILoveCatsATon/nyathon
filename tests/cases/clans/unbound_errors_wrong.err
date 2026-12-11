@@ -1,0 +1,1 @@
+TypeError: Counter.bump() needs a Counter as its first argument, got int 5.

@@ -1,0 +1,8 @@
+adopt filesystem
+adopt path
+filesystem.make_dir("nya_test_tmp_cd")
+filesystem.chdir("nya_test_tmp_cd")
+purr(path.basename(filesystem.cwd()))
+filesystem.chdir("..")
+filesystem.remove_dir("nya_test_tmp_cd")
+purr(filesystem.exists("nya_test_tmp_cd"))

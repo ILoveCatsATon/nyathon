@@ -1,0 +1,4 @@
+adopt collections
+cat xs = [1, 2, 3]
+cat r = collections.map(xs, kitten(x): xs.append(x) or x)
+purr(len(r), len(xs))

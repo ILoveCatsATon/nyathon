@@ -1,0 +1,11 @@
+think greet(name):
+    """
+    Greets {name}.
+
+      Indented line.
+    Last line.
+    """
+    bring_back name
+
+think only_note():
+    "Just a note."

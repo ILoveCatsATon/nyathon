@@ -1,0 +1,4 @@
+zoom think f():
+    think inner():
+        bring_back wait_for g()
+    bring_back inner

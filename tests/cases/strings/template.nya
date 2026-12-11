@@ -1,0 +1,5 @@
+cat name = "Mochi"
+cat price = 3.14159
+purr("Hi {name}! {price:.2f} {name=} {{x}} {1 + 2}")
+purr(r"C:\new\{x}")
+purr("{42:>5}|{42:<5}|{0.5:%}|{255:x}")

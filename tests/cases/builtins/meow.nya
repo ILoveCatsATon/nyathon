@@ -1,0 +1,3 @@
+cat n = meow("Name? ")
+purr("Hi {n}")
+purr(meow())

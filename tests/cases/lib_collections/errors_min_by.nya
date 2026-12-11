@@ -1,0 +1,2 @@
+adopt collections
+collections.min_by([], len)

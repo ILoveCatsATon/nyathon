@@ -1,0 +1,12 @@
+clan C:
+    cat n = 10
+    cat flags = 5
+cat c = C()
+c.n -= 4
+c.flags |= 2
+purr(c.n, c.flags)
+c.flags <<= 2
+purr(c.flags)
+c.n //= 4
+c.n **= 3
+purr(c.n)

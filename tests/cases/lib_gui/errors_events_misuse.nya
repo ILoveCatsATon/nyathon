@@ -1,0 +1,4 @@
+adopt gui
+cat w = gui.window("t", 4, 4, hidden=awake)
+for e in type(w).events(5):
+    purr(e)

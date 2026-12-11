@@ -1,0 +1,4 @@
+breed Mood:
+    HAPPY
+    GRUMPY
+purr(Mood.HAPY)

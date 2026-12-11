@@ -1,0 +1,12 @@
+cat d = {}
+cat n = [0]
+clan K:
+    cat id: int
+    think hash() => 7
+    think operator ==(o):
+        n[0] += 1
+        d["extra{n[0]}"] = n[0]
+        bring_back myself.id == o.id
+cat k1 = K(1)
+d[k1] = "a"
+purr(d[K(1)])

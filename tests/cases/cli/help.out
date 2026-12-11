@@ -1,0 +1,14 @@
+Usage: nyathon [options] [file.nya] [args...]
+
+  nyathon                       start the interactive prompt (REPL)
+  nyathon program.nya [args...] run a program (args become os.args)
+  nyathon --version | --help
+  nyathon --pause-on-exit prog.nya  wait for Enter at the end if the window would close
+  nyathon --debug program.nya   GC stats and run time on stderr
+  nyathon --tokens program.nya  dump tokens
+  nyathon --ast program.nya     dump AST
+  nyathon --check program.nya   syntax + static checks, no run (lists every problem)
+  nyathon --check - [--stdin-name NAME]  check code read from stdin
+  nyathon --test file_or_dir    run `testing` tests
+  nyathon -c "purr(1 + 2)"      run a snippet
+  dev flags: --gc-stress  --max-depth N  --error-format=machine|json  --help-json  --repl-check FILE  --help-markdown DIR

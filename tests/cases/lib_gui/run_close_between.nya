@@ -1,0 +1,11 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+cat n = 0
+think frame(dt):
+    pride n
+    n += 1
+    purr("frame", n)
+    w.clear("red")
+w.simulate("close")
+gui.run(w, frame)
+purr("after", w.is_open, [e.kind for e in w.events()])

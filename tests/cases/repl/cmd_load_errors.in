@@ -1,0 +1,5 @@
+:load nope.nya
+:load
+:load tests/cases/repl/load_dir/boom.nya
+before
+"still here"

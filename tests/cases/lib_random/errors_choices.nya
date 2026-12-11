@@ -1,0 +1,2 @@
+adopt random
+random.choices([1], -1)

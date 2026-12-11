@@ -1,0 +1,8 @@
+cat first, *rest = [1, 2, 3, 4]
+purr(first, rest)
+cat (m, n), o = (1, 2), 3
+purr(m, n, o)
+cat a, *mid, z = "hello"
+purr(a, mid, z)
+cat p, q = 1..2
+purr(p, q)

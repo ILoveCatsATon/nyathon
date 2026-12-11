@@ -1,0 +1,10 @@
+think upto(n):
+    cat i = 0
+    repeat:
+        if i >= n:
+            bring_back
+        drop i
+        i += 1
+
+purr(list(upto(4)))
+purr(list(upto(0)))

@@ -1,0 +1,12 @@
+Program
+  ExprStmt
+    Call
+      Name sum
+      args:
+        GenExp
+          Name x
+          fors:
+            CompFor
+              targets:
+                Name x
+              Name xs

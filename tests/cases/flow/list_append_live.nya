@@ -1,0 +1,14 @@
+cat xs = [1]
+for x in xs:
+    purr(x)
+    if x < 5:
+        xs.append(x + 1)
+purr(xs)
+cat ys = [1, 2, 3]
+for y in ys:
+    if y == 1:
+        ys.append(10)
+    if y == 10:
+        scratch
+    purr(y)
+purr(ys)

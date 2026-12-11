@@ -1,0 +1,7 @@
+cat re = {"match": 1}
+cat m = re["match"]
+think case_of(match) => match + 1
+purr(case_of(m))
+cat xs = [1, 2]
+cat match = xs
+purr(len(match))

@@ -1,0 +1,10 @@
+adopt gui
+cat w = gui.window("t", 4, 4, hidden=awake)
+w.clear("#F90")
+purr(w.pixel(0, 0))
+w.clear("#FF9900")
+purr(w.pixel(1, 1))
+w.clear("GREY")
+purr(w.pixel(2, 2))
+w.clear((0, 128, 255))
+purr(w.pixel(3, 3))

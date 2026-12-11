@@ -1,0 +1,5 @@
+purr(int(-9223372036854775808.0))
+investigate:
+    int(9223372036854775808.0)
+catch OverflowError as e:
+    purr(e.message)

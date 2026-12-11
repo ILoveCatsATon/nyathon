@@ -1,0 +1,7 @@
+clan Base:
+    think items():
+        bring_back [1, 2, 3]
+clan Kid(Base):
+    think items():
+        bring_back [x * 2 for x in elder.items()]
+purr(Kid().items())

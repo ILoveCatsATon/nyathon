@@ -1,0 +1,2 @@
+adopt time
+purr(time.parse("é-1x", "é-%Y"))

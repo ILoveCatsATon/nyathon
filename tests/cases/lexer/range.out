@@ -1,0 +1,10 @@
+1:1 INT '1'
+1:2 DOTDOT '..'
+1:4 INT '5'
+1:6 INT '0'
+1:7 DOTDOT_LESS '..<'
+1:10 NAME 'n'
+1:12 FLOAT '1.5'
+1:16 FLOAT '.5'
+1:18 NEWLINE
+2:1 EOF

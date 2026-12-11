@@ -1,0 +1,4 @@
+breed Mood:
+    A
+    B
+purr(Mood.A < Mood.B)

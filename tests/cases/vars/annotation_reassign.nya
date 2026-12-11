@@ -1,0 +1,2 @@
+cat n: int | str? = void
+n = 2.5

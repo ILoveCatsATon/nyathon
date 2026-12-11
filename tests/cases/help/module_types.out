@@ -1,0 +1,29 @@
+module time
+
+The time module: the clock, waiting, dates and stopwatches.
+
+A time is a number of seconds since 1 January 1970 (UTC), called a
+timestamp. time.now() gives the current one, time.local() and
+time.utc() turn one into year, month, day and so on, and time.format()
+and time.parse() turn it into text and back.
+
+nya> adopt time
+nya> time.utc(0).year
+1970
+nya> time.format("%Y-%m-%d", 0, awake)
+"1970-01-01"
+
+Contents:
+  Stopwatch  A stopwatch made by time.stopwatch(): it counts seconds from the moment it starts.
+  TimeParts  A date and time split into parts, as given by time.local() and time.utc().
+  elapsed(start)  Gives how many seconds have passed since the timestamp start.
+  format(fmt, t=void, utc=asleep)  Writes a timestamp as text, following the pattern fmt.
+  local(t=void)  Turns a timestamp t into the date and time on your computer's clock.
+  monotonic()  Gives a clock reading in seconds that only ever goes forward.
+  now()  Gives the current time as a float number of seconds since 1 January 1970.
+  now_ms()  Gives the current time as a whole number of milliseconds since 1 January 1970.
+  parse(text, fmt, utc=asleep)  Reads a date out of text following the pattern fmt, and gives a timestamp.
+  perf_counter()  Gives a clock reading in seconds for timing things; it works like time.monotonic().
+  sleep(seconds)  Waits for the given number of seconds, then carries on.
+  stopwatch()  Starts a Stopwatch that measures how long things take.
+  utc(t=void)  Turns a timestamp t into the date and time in UTC, the same everywhere.

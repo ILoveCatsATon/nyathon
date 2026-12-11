@@ -1,0 +1,56 @@
+adopt zoomies
+
+zoom think noop():
+    bring_back 1
+
+investigate:
+    zoomies.spawn(noop())
+catch ValueError as e:
+    purr(e)
+
+zoom think boom():
+    wait_for zoomies.sleep(0.01)
+    hiss ValueError("boom")
+
+zoom think slow():
+    wait_for zoomies.sleep(0.05)
+    bring_back 1
+
+zoom think main():
+    investigate:
+        zoomies.spawn(5)
+    catch TypeError as e:
+        purr(e)
+    cat t = zoomies.spawn(slow())
+    investigate:
+        t.result()
+    catch ValueError as e:
+        purr(e)
+    cat b = zoomies.spawn(boom())
+    investigate:
+        wait_for b
+    catch ValueError as e:
+        purr("waiter got {e}")
+    purr(b.done())
+    investigate:
+        b.result()
+    catch ValueError as e:
+        purr("result again {e}")
+    investigate:
+        wait_for b
+    catch ValueError as e:
+        purr("wait again {e}")
+    purr(wait_for t)
+    cat z = slow()
+    cat t2 = zoomies.spawn(z)
+    investigate:
+        zoomies.spawn(z)
+    catch ValueError as e:
+        purr(e)
+    investigate:
+        wait_for z
+    catch ValueError as e:
+        purr(e)
+    purr(wait_for t2)
+
+zoomies.run(main())

@@ -1,0 +1,17 @@
+for i in 1..5:
+    purr(i)
+for i in 0..<3:
+    purr(i)
+for i in 10..0 by -3:
+    purr(i)
+for ch in "aé!":
+    purr(ch)
+for a, b in [(1, 2), (3, 4)]:
+    purr(a, b)
+for x in (7, 8):
+    purr(x)
+cat l = [1, 2]
+for x in l:
+    purr(x)
+for i in 5..1 by 1:
+    purr("never")

@@ -1,0 +1,5 @@
+think loud(f) => f
+clan Cat:
+    @loud
+    @property
+    think lives() => 9

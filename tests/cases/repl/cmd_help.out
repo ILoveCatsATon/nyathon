@@ -1,0 +1,7 @@
+Commands:
+  :help          show this list
+  :vars          list your variables
+  :load FILE     run a .nya file here, keeping its names
+  :clear         forget all your variables
+  :quit          leave (or Ctrl+Z then Enter on Windows, Ctrl+D on Linux)
+Type help() to learn about Nyathon, or help(something) to learn about one thing.

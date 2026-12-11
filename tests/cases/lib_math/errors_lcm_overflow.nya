@@ -1,0 +1,2 @@
+adopt math
+purr(math.lcm(4611686018427387904, 3))

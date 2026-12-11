@@ -1,0 +1,3 @@
+fixed greet = 1
+think greet() => 2
+purr("no")

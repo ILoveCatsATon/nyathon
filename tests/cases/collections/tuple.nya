@@ -1,0 +1,14 @@
+cat p = (3, 4)
+cat single = (1,)
+cat t = (1, 2, 2, 3)
+purr(p, single, (), t)
+purr(p[0], p[-1], t[1:3], t[::-1])
+purr(t.count(2), t.index(3))
+purr(p == (3, 4), (1, 2) < (1, 3))
+cat (x, y) = p
+purr(x, y)
+purr(2 in t, 9 in t)
+cat nested = ((1, 2), (3, 4))
+purr(nested[1][0])
+for item in t:
+    purr(item)

@@ -1,0 +1,3 @@
+cat y = match x:
+    case 0: "zero"
+    case _ => "many"

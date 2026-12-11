@@ -1,0 +1,13 @@
+think gen(tag):
+    defer purr("end", tag)
+    drop 1
+    drop 2
+
+cat a = gen("a")
+cat b = gen("b")
+purr(next(a))
+purr(next(b))
+purr(next(a))
+purr(next(b))
+purr(next(a, "x"))
+purr(next(b, "x"))

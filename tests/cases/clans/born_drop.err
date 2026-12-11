@@ -1,0 +1,2 @@
+SyntaxError
+'born' can't use 'drop' (a constructor can't be a generator).

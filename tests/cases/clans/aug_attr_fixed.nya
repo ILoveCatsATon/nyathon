@@ -1,0 +1,4 @@
+clan C:
+    fixed LIVES = 9
+cat c = C()
+c.LIVES += 1

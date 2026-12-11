@@ -1,0 +1,3 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.line(0, 0, 1, 1, "red", thick=0.4)

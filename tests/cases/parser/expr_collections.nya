@@ -1,0 +1,18 @@
+[1, 2, 3,]
+[]
+(1,)
+()
+(1, 2)
+(1)
+{"a": 1, "b": 2}
+{1, 2}
+{}
+[*a, 4]
+{**d, "lives": 9}
+[x * x for x in xs if x > 0]
+[x for t in it if c for u in it2]
+[(a, b) for a, b in pairs if a if b]
+{k: v for k, v in pairs}
+{x % 3 for x in nums}
+[x for [a, *b] in rows]
+[x for {name, age} in pets]

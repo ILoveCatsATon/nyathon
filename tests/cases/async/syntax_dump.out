@@ -1,0 +1,11 @@
+Program
+  Func f zoom
+    params:
+      Param x
+    Block
+      Return
+        WaitFor
+          Call
+            Name g
+            args:
+              Name x

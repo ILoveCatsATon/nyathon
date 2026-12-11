@@ -1,0 +1,7 @@
+total: 32
+MOCHI THE CAT
+[1, 4, 9, 16, 25, 36, 49, 64]
+[4, 16, 36, 64]
+{"purr": 4, "meow": 4, "hiss": 4}
+the-quick-brown-cat
+the ["quick", "brown", "cat"]

@@ -1,0 +1,1 @@
+ValueError: collections.reduce() of an empty collection needs a start value.

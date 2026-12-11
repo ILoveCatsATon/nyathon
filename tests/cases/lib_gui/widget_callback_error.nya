@@ -1,0 +1,7 @@
+adopt gui
+cat w = gui.window("t", 200, 100, hidden=awake)
+cat b = w.button(10, 10, "OK", kitten(): 1 // 0)
+w.simulate("mouse_down", x=20, y=20, button="left")
+w.simulate("mouse_up", x=20, y=20, button="left")
+w.show()
+purr("not reached")

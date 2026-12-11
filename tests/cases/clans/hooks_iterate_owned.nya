@@ -1,0 +1,12 @@
+clan Box:
+    think iterate():
+        investigate:
+            drop 1
+            drop 2
+        always:
+            purr("cleanup")
+cat b = Box()
+for x in b:
+    purr(x)
+    scratch
+purr("after")

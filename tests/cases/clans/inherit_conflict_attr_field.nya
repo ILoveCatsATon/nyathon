@@ -1,0 +1,4 @@
+clan Cat:
+    cat lives: int = 9
+clan Lion(Cat):
+    cat lives = 1

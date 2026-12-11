@@ -1,0 +1,11 @@
+isinstance() needs a type (or a tuple of types) as its second argument.
+isinstance() needs a type (or a tuple of types) as its second argument.
+catch needs an error type, like catch ValueError.
+abs() needs a number, got str.
+chr() needs a number from 0 to 1114111 that isn't a surrogate.
+chr() needs a number from 0 to 1114111 that isn't a surrogate.
+ord() needs a str with exactly one character, got 2 characters.
+hex() needs a whole number, got str.
+str has no attribute 'nope'.
+Can't set an attribute on a value of type int.
+unhashable type: 'list'

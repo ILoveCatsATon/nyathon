@@ -1,0 +1,10 @@
+adopt json
+purr(json.stringify({"a": [1, 2.5, awake, void], "b": "x\ny", "t": (1, 2)}))
+purr(json.stringify({"b": 1, "a": {}}, indent=2, sort_keys=awake))
+purr(json.stringify("é\u{1}"))
+purr(json.stringify(1.0))
+purr(json.stringify([]), json.stringify({}), json.stringify([[], {}], indent=2))
+purr(json.stringify("q\"\\\r\t\u{8}\u{c}\u{1f}"))
+purr(json.stringify([1, [2]], indent=0))
+purr(json.stringify({"b": 1, "a": 2}))
+purr(json.stringify(asleep), json.stringify(void), json.stringify(-3), json.stringify(1e100))

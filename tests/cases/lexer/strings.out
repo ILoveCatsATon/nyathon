@@ -1,0 +1,16 @@
+1:1 STRING '"hi"'
+1:6 STRING ''yo''
+1:11 STRING 'r"a\nb"'
+1:19 STRING 'r'c\d''
+1:26 STRING '"""one\ntwo"""'
+2:8 STRING ''''x''''
+2:16 STRING '""'
+2:18 NEWLINE
+3:1 STRING '"a\n{x}{{y}}"'
+3:15 STRING '"{d["k"]}"'
+3:26 STRING 'r"""raw\n\n"""'
+4:6 NEWLINE
+5:1 STRING '"héllo"'
+5:9 INT '1'
+5:10 NEWLINE
+6:1 EOF

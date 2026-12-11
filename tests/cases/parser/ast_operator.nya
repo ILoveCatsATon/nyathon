@@ -1,0 +1,4 @@
+clan V:
+    cat x: int
+    think operator +(o) => V(1)
+    think operator -() => V(2)

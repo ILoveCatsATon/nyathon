@@ -1,0 +1,2 @@
+cat xs = [3, "a", 1]
+xs.sort()

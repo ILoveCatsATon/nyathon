@@ -1,0 +1,5 @@
+Program
+  Func g
+    Block
+      Drop
+        Int 1

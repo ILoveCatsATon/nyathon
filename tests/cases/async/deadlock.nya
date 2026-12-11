@@ -1,0 +1,33 @@
+adopt zoomies
+
+cat box = []
+
+zoom think selfish():
+    wait_for zoomies.sleep(0.01)
+    investigate:
+        wait_for box[0]
+    catch ValueError as e:
+        purr(e)
+    bring_back "selfish done"
+
+zoom think left():
+    wait_for zoomies.sleep(0.03)
+    purr("left waits for right")
+    bring_back wait_for box[2]
+
+zoom think right():
+    wait_for zoomies.sleep(0.05)
+    investigate:
+        wait_for box[1]
+    catch ValueError as e:
+        purr(e)
+    bring_back "right done"
+
+zoom think main():
+    box.append(zoomies.spawn(selfish()))
+    box.append(zoomies.spawn(left()))
+    box.append(zoomies.spawn(right()))
+    purr(wait_for box[0])
+    purr(wait_for box[1])
+
+zoomies.run(main())

@@ -1,0 +1,2 @@
+adopt json
+json.parse("\{\"a\" 1\}")

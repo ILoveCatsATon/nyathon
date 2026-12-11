@@ -1,0 +1,4 @@
+cat total = 10
+think f(a = myself):
+    purr(a)
+bring_back total

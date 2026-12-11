@@ -1,0 +1,8 @@
+1:1 CAT 'cat'
+1:5 NAME 'x'
+1:7 EQUAL '='
+1:9 INT '1_000'
+1:15 PLUS '+'
+1:17 INT '0xFF'
+1:21 NEWLINE
+2:1 EOF

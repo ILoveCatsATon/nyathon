@@ -1,0 +1,20 @@
+think naturals():
+    cat n = 0
+    repeat:
+        drop n
+        n += 1
+
+think countdown(n):
+    cat i = n
+    until i == 0:
+        drop i
+        i -= 1
+
+cat m = map(kitten(x): x * 10, naturals())
+purr(next(m), next(m))
+purr(map(kitten(x): x * 10, [1, 2]))
+purr(list(zip("ab", naturals())))
+for i, x in enumerate(countdown(2), 1):
+    purr(i, x)
+purr(next(filter(void, (x % 3 for x in 1..9))))
+purr(type(m))

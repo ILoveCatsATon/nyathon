@@ -1,0 +1,3 @@
+cat a = 1
+shoo a
+purr(a)

@@ -1,0 +1,14 @@
+1:1 NAME 'xs'
+2:5 PIPE_GREATER '|>'
+2:8 NAME 'f'
+3:5 DOT '.'
+3:6 NAME 'map'
+3:9 LPAREN '('
+3:10 NAME 'g'
+3:11 RPAREN ')'
+4:5 DOT '.'
+4:6 NAME 'h'
+4:7 NEWLINE
+5:1 NAME 'y'
+5:2 NEWLINE
+6:1 EOF

@@ -1,0 +1,16 @@
+clan Cat:
+    cat species = "Felis catus"
+
+    think born(name, lives = 9):
+        myself.name = name
+        myself.lives = lives
+
+    think speak() => "{myself.name} says meow"
+
+cat c = Cat("Mochi")
+purr(c.speak())
+purr(c.lives)
+purr(Cat.species, c.species)
+c.species = "x"
+purr(c.species, Cat.species)
+purr(type(c), isinstance(c, Cat), c)

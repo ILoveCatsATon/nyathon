@@ -1,0 +1,15 @@
+adopt random
+random.seed(7)
+cat s = random.sample(0..<4611686018427387904, 3)
+purr(len(s))
+for x in s:
+    purr(x >= 0 and x < 4611686018427387904)
+investigate:
+    random.sample(0..<4611686018427387904, 4611686018427387903)
+catch OverflowError as e:
+    purr(e)
+investigate:
+    random.choices([1, 2], 4611686018427387904)
+catch OverflowError as e:
+    purr(e)
+purr(len(random.choices([1, 2], 5)))

@@ -1,0 +1,22 @@
+investigate:
+    open("nya_test_tmp_x.txt", "rb")
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    open("nya_test_tmp_x.txt", "x")
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    open(5)
+catch TypeError as e:
+    purr(e.message)
+with open("nya_test_tmp_e.txt", "w") as f:
+    investigate:
+        f.read()
+    catch ValueError as e:
+        purr(e.message)
+with open("nya_test_tmp_e.txt", "r") as f:
+    investigate:
+        f.write("x")
+    catch ValueError as e:
+        purr(e.message)

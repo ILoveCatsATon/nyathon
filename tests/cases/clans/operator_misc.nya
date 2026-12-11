@@ -1,0 +1,21 @@
+clan Num:
+    cat n: int
+    think operator ==(o) => myself.n == o
+    think hash() => myself.n
+    think operator <(o) => myself.n < o
+clan Big(Num):
+    think operator +(o) => Big(myself.n + o)
+cat a = Num(5)
+purr(5 == a, a == 5, a != 5, a > 4, a >= 5, a <= 4)
+cat b = Big(1)
+cat b2 = b + 2
+purr(b2, b2 == 3)
+b2 += 1
+purr(b2.n)
+cat u = [Num(3), Num(4)]
+purr(3 in u, u.index(4), u.count(9))
+cat try_neg = kitten(): -a
+investigate:
+    try_neg()
+catch TypeError as e:
+    purr(e.message)

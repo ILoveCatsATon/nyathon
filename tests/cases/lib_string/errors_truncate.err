@@ -1,0 +1,1 @@
+ValueError: string.truncate() width 2 is shorter than the suffix "...".

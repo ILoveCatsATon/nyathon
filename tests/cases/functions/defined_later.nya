@@ -1,0 +1,3 @@
+purr("start")
+cat x = helper()
+think helper() => 1

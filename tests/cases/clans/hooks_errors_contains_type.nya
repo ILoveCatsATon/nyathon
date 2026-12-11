@@ -1,0 +1,3 @@
+clan Cat:
+    think contains(x) => 1
+purr(2 in Cat())

@@ -1,0 +1,7 @@
+adopt gui
+cat i = 0
+while i < 200:
+    cat w = gui.window("w\"" + str(i), 50, 50, hidden=awake)
+    w.rect(0, 0, 5, 5, "red")
+    i += 1
+purr(w)

@@ -1,0 +1,1 @@
+TypeError: isinstance() needs a type (or a tuple of types) as its second argument.

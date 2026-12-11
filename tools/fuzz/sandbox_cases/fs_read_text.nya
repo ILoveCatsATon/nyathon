@@ -1,0 +1,6 @@
+adopt filesystem
+
+investigate:
+    purr(filesystem.read_text("helper.nya"))
+catch ValueError as e:
+    purr(e.message)

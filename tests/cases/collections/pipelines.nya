@@ -1,0 +1,7 @@
+think double(x) => x * 2
+cat total = [3, -1, 4]
+    |> filter(kitten(n): n > 0, _)
+    |> map(double, _)
+    |> sum
+purr(total)
+purr("mochi" |> str.upper)

@@ -1,0 +1,17 @@
+cat d = {"x": 1, "y": 2, "z": 3}
+for k in d:
+    purr(k, d[k])
+for k in d.keys():
+    d[k] = d[k] * 10
+purr(d)
+for k, v in d.items():
+    purr(k, v)
+cat total = 0
+for v in d.values():
+    total += v
+purr(total)
+for k in d:
+    d[k] += 1
+purr(d)
+for k in {1: "a", 2: "b"}:
+    purr(k)

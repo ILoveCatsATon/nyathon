@@ -1,0 +1,6 @@
+Program
+  Breed Shape
+    Variant Circle radius
+    Variant Rect w h
+    Variant SLEEPY
+      String "zzz"

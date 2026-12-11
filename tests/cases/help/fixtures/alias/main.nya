@@ -1,0 +1,4 @@
+adopt tiny as t
+help(t)
+purr("--")
+help(t.shout)

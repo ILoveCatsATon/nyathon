@@ -1,0 +1,15 @@
+adopt testing
+think boom():
+    hiss ValueError("x")
+testing.test("e1", kitten(): testing.expect(asleep))
+testing.test("e2", kitten(): testing.expect(1 > 2, "math is broken"))
+testing.test("ne", kitten(): testing.expect_not_equal("a", "a"))
+testing.test("cl", kitten(): testing.expect_close(1, 2, 0.5))
+testing.test("cl2", kitten(): testing.expect_close(1.5, 1, tol=0.75))
+testing.test("other", kitten(): testing.expect_hiss(ValueError, kitten(): 1 // 0))
+testing.test("brought", kitten(): testing.expect_equal(testing.expect_hiss(ValueError, boom).message, "x"))
+testing.test("parent", kitten(): testing.expect_hiss(Error, boom))
+purr(testing.run())
+purr(testing.run())
+testing.test("late", kitten(): testing.expect(awake))
+purr(testing.run())

@@ -1,0 +1,32 @@
+cat pet = {"name": "Mochi", "age": 3}
+pet["lives"] = 9
+pet["age"] += 1
+purr(pet)
+purr(pet["name"], pet.get("age"), pet.get("zzz"), pet.get("zzz", 0))
+purr(pet.keys(), pet.values())
+for k, v in pet.items():
+    purr(k, "=>", v)
+for k in pet:
+    purr(k)
+purr(pet.pop("lives"), pet.pop("nope", "none"), pet)
+pet.update({"age": 10, "color": "orange"})
+purr(pet)
+purr(pet.setdefault("age", 0), pet.setdefault("toy", "ball"), pet)
+cat copy = pet.copy()
+copy["name"] = "Cookie"
+purr(pet["name"], copy["name"])
+shoo pet["toy"]
+purr("toy" in pet, "name" in pet, "mochi" not in pet)
+pet.clear()
+purr(pet, {})
+cat mixed = {1: "int", 2.5: "float", (1, 2): "tuple", awake: "bool", "s": [1, 2]}
+purr(mixed)
+purr(mixed[1], mixed[(1, 2)], mixed[awake])
+cat d = {"a": 1, "b": 2}
+d["c"] = d["a"] + d["b"]
+purr(d, {"a": 1} == {"a": 1}, {"a": 1} == {"a": 2})
+cat big = {}
+for i in 0..99:
+    big[i] = i * i
+purr(big[99], big.keys().sorted(reverse=awake)[0])
+purr(d.items())

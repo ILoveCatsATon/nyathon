@@ -1,0 +1,12 @@
+# abandoned paused generators must not pile up stacks forever
+think naturals():
+    cat n = 0
+    repeat:
+        drop n
+        n += 1
+
+cat total = 0
+for i in range(3000):
+    cat g = naturals()
+    total += next(g) + next(g)
+purr(total)

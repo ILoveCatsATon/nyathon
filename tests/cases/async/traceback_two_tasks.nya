@@ -1,0 +1,18 @@
+adopt zoomies
+
+zoom think nested():
+    defer purr("bystander cleanup")
+    wait_for zoomies.sleep(0.05)
+
+zoom think bystander():
+    wait_for nested()
+
+zoom think fail():
+    hiss ValueError("main fails")
+
+zoom think main():
+    zoomies.spawn(bystander())
+    wait_for zoomies.sleep(0.01)
+    wait_for fail()
+
+zoomies.run(main())

@@ -1,0 +1,9 @@
+clan Hairball(Error):
+    think to_string() => "custom {myself.message}"
+clan Plain(Error):
+    cat x = 1
+purr(Hairball("fur"), Plain("p"))
+investigate:
+    hiss Hairball("x")
+catch Hairball as e:
+    purr(str(e), repr(e), [e])

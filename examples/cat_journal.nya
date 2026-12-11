@@ -1,0 +1,38 @@
+# Cat journal: your own module, JSON, collections, statistics, regex, time and path.
+adopt cat_journal_lib as lib
+adopt json
+adopt collections
+adopt statistics
+adopt regex
+adopt time
+adopt path
+from math adopt sqrt
+
+cat raw = "".join([
+    r'[{"day": "Mon", "mood": "sleepy", "naps": 3, "note": "Napped at 09:15 and again at 13:40"},',
+    r' {"day": "Tue", "mood": "grumpy", "naps": 1, "note": "No tuna today, hissed at 07:05"},',
+    r' {"day": "Wed", "mood": "sleepy", "naps": 4, "note": "Sunbeam from 10:30 until 16:45, bliss"},',
+    r' {"day": "Thu", "mood": "playful", "naps": 2, "note": "Chased the red dot all afternoon"},',
+    r' {"day": "Fri", "mood": "grumpy", "naps": 2, "note": "Vet visit at 08:00. Betrayal."}]'
+])
+
+cat entries = [lib.Entry(d["day"], d["mood"], d["naps"], d["note"]) for d in json.parse(raw)]
+purr("Read {len(entries)} entries, first is {entries[0]}")
+
+cat by_mood = collections.group_by(entries, kitten(e): e.mood)
+for mood in sorted(by_mood.keys()):
+    cat group = by_mood[mood]
+    cat avg = statistics.mean([e.naps for e in group])
+    purr("{mood}: {len(group)} days, {avg} naps a day")
+
+cat spread = sqrt(statistics.variance([e.naps for e in entries], population=awake))
+purr("Nap spread: {round(spread, 2)}")
+
+cat times = regex.find_all(r"\d\d:\d\d", " ".join([e.note for e in entries]))
+purr("Times: {times}")
+purr("Earliest: {min(times)}")
+purr("Short note: {lib.short_note(entries[3])}")
+purr(time.format("Written on %A %d %B %Y at %H:%M", 1795516200, utc=awake))
+
+if is_main:
+    purr("Closed {path.stem("journals/whiskers.txt")}'s journal")

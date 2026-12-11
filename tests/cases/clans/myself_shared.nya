@@ -1,0 +1,15 @@
+clan Counter:
+    cat n: int = 0
+    think bump():
+        myself.n += 1
+        bring_back myself.n
+    think getter() => kitten(): myself.n
+cat a = Counter()
+cat b = a
+cat bump = a.bump
+a = Counter()
+purr(bump(), bump(), b.n, a.n)
+cat g = b.getter()
+b.bump()
+purr(g())
+purr(Counter.bump(b))

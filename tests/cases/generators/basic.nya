@@ -1,0 +1,14 @@
+think countdown(n):
+    while n > 0:
+        drop n
+        n -= 1
+
+for x in countdown(3):
+    purr(x)
+cat g = countdown(2)
+purr(next(g))
+purr(next(g))
+purr(next(g, "done"))
+purr(g)
+purr(type(g))
+purr(list(countdown(3)), sum(countdown(4)))

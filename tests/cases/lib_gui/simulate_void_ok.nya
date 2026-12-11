@@ -1,0 +1,4 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.simulate("close", key=void, x=void)
+purr([e.kind for e in w.events()])

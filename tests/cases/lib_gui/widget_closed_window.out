@@ -1,0 +1,5 @@
+10 20 OK hi  <Button "OK"> <Label "hi"> <TextBox "">
+bye 9
+The window is closed.
+This widget was removed.
+<Button "OK" removed>

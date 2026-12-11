@@ -1,0 +1,21 @@
+clan Circle:
+    cat radius: float
+
+clan Rect:
+    cat w: float
+    cat h: float
+
+for shape in [Circle(2), Rect(2, 3), {"type": "dot"}, 5, -5, 2.5, [1, 2]]:
+    match shape:
+        case Circle(radius: r):
+            purr(3 * r ** 2)
+        case Rect(w, h):
+            purr(w * h)
+        case {"type": "dot"}:
+            purr(0)
+        case int(n) if n > 0:
+            purr("positive int")
+        case 1..9:
+            purr("digit")
+        case [x, y] as pair:
+            purr(pair)

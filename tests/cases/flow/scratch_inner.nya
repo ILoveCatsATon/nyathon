@@ -1,0 +1,8 @@
+for i in 0..<2 named a:
+    for j in 0..<2:
+        scratch
+    purr(i)
+for n in 1..3:
+    for m in 1..3:
+        purr(n, m)
+        scratch

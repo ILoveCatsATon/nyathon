@@ -1,0 +1,2 @@
+purr("flaky running")
+purr(1 // 0)

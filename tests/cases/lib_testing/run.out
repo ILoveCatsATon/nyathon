@@ -1,0 +1,12 @@
+PASS adds
+PASS joins
+FAIL bad
+    expect_equal failed: got 3, want 4.
+    tests/cases/lib_testing/run.nya:6
+PASS close
+PASS hiss
+FAIL boom
+    IndexError: Index 1 is out of range for a list of length 0.
+    tests/cases/lib_testing/run.nya:9
+6 tests: 4 passed, 2 failed
+asleep

@@ -1,0 +1,10 @@
+1:1 CAT 'cat'
+1:5 NAME 'a'
+1:7 EQUAL '='
+1:9 STRING 'r"\""'
+1:15 PLUS '+'
+1:17 STRING 'r'\\''
+1:23 PLUS '+'
+1:25 INT '1'
+1:26 NEWLINE
+2:1 EOF

@@ -1,0 +1,5 @@
+think g(a: int):
+    drop a
+
+purr(next(g(1)))
+g("x")

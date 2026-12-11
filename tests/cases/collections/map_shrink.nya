@@ -1,0 +1,4 @@
+cat xs = [1, 2, 3]
+purr(xs.map(kitten(x): xs.pop()), xs)
+cat ys = [1, 2, 3, 4]
+purr(ys.filter(kitten(x): ys.pop() or awake), ys)

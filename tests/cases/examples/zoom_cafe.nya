@@ -1,0 +1,46 @@
+# Zoom Cafe: three cats are served at once with zoom, wait_for and zoomies.
+# Golden twin of examples/zoom_cafe.nya: the same story, with short sleeps.
+adopt zoomies
+
+zoom think brew(cat_name, drink, seconds):
+    purr("{cat_name}: the barista starts the {drink}")
+    wait_for zoomies.sleep(seconds)
+    purr("{cat_name}: the {drink} is ready")
+    bring_back "{drink} for {cat_name}"
+
+zoom think slow_tea():
+    defer purr("Whiskers: tidies the table")
+    purr("Whiskers: orders a very slow tea")
+    wait_for zoomies.sleep(5)
+    purr("this line is never reached")
+
+zoom think doze(name):
+    investigate:
+        purr("{name}: curls up for a nap")
+        wait_for zoomies.sleep(5)
+        purr("this line is never reached")
+    always:
+        purr("{name}: wakes up and stretches")
+
+zoom think main():
+    purr("-- three cats, one barista --")
+    cat served = wait_for zoomies.gather(brew("Tom", "milk", 0.01), brew("Cookie", "tea", 0.03), brew("Mochi", "latte", 0.05))
+    purr("served: {served}")
+
+    purr("-- Whiskers runs out of patience --")
+    investigate:
+        wait_for zoomies.timeout(slow_tea(), 0.03)
+    catch TimeoutError as e:
+        purr("timeout: {e}")
+
+    purr("-- Biscuit naps, then the cafe closes --")
+    cat sleeper = zoomies.spawn(doze("Biscuit"))
+    wait_for zoomies.sleep(0.02)
+    purr("cancelled: {sleeper.cancel()}")
+    investigate:
+        wait_for sleeper
+    catch CancelledError as e:
+        purr("{e}")
+    bring_back "closed"
+
+purr(zoomies.run(main()))

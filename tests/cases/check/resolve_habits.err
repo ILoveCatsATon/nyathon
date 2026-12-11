@@ -1,0 +1,7 @@
+NameError: Nyathon uses 'awake' instead of 'True'.
+NameError: Nyathon uses 'void' instead of 'None'.
+NameError: Nyathon uses 'myself' instead of 'self'.
+  Line: 1
+  Line: 2
+  Line: 4
+3 problems found.

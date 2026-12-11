@@ -1,0 +1,1 @@
+NameError: 'count' belongs to an outer function. Write 'outer count' first.

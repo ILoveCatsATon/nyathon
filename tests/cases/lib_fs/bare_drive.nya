@@ -1,0 +1,9 @@
+adopt filesystem
+investigate:
+    filesystem.move("nya_test_tmp_missing", "C:")
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    filesystem.copy("nya_test_tmp_missing", "C:")
+catch ValueError as e:
+    purr(e.message)

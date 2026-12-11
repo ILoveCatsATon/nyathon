@@ -1,0 +1,1 @@
+tests/cases/cli/machine_errors.nya:1:6: error: NameError: Undefined variable 'nam'.

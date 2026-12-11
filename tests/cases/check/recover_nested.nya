@@ -1,0 +1,20 @@
+think walk(items):
+    for i in items:
+        if i:
+            cat a = 
+
+clan Box:
+    think open():
+        cat b = 
+
+think pick(v):
+    match v:
+        case 1:
+            cat c = 
+        case 2:
+            cat d = 
+
+investigate:
+    cat e = 
+catch err:
+    cat f = 

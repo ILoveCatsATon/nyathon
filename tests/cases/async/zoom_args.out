@@ -1,0 +1,7 @@
+3
+6
+8
+5
+7
+5
+TypeError: bad() should bring back int but brought back str "text".

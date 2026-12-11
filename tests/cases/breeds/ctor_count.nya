@@ -1,0 +1,3 @@
+breed Shape:
+    Circle(radius)
+Shape.Circle(1, 2)

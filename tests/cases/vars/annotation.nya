@@ -1,0 +1,2 @@
+cat age: int = 3
+age = "three"

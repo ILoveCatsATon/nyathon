@@ -1,0 +1,10 @@
+adopt testing
+testing.test("adds", kitten(): testing.expect_equal(1 + 1, 2))
+@testing.test
+think joins():
+    testing.expect("a" + "b" == "ab", "concat")
+testing.test("bad", kitten(): testing.expect_equal(len("abc"), 4))
+testing.test("close", kitten(): testing.expect_close(0.1 + 0.2, 0.3))
+testing.test("hiss", kitten(): testing.expect_hiss(ZeroDivisionError, kitten(): 1 // 0))
+testing.test("boom", kitten(): [][1])
+purr(testing.run())

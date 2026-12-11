@@ -1,0 +1,6 @@
+zoom think f(n):
+    bring_back n
+
+purr("before")
+cat z = f(1, 2)
+purr("after")

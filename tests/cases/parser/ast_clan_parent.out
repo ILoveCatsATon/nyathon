@@ -1,0 +1,18 @@
+Program
+  Clan Lion
+    parent:
+      Name Cat
+    members:
+      Func born method
+        params:
+          Param name
+        Block
+          ExprStmt
+            Call
+              Elder born
+              args:
+                Name name
+  Clan Cub
+    parent:
+      Attr Cat
+        Name animals

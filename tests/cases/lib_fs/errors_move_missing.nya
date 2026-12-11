@@ -1,0 +1,2 @@
+adopt filesystem
+filesystem.move("nya_test_tmp_nm1", "nya_test_tmp_nm2")

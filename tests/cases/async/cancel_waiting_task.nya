@@ -1,0 +1,27 @@
+adopt zoomies
+
+zoom think inner():
+    wait_for zoomies.sleep(0.03)
+    purr("inner finishes")
+    bring_back 10
+
+zoom think holder(target):
+    defer purr("holder defer")
+    investigate:
+        purr(wait_for target)
+    always:
+        purr("holder cleanup")
+
+zoom think main():
+    cat i = zoomies.spawn(inner())
+    cat o = zoomies.spawn(holder(i))
+    wait_for zoomies.sleep(0.01)
+    purr(o.cancel())
+    investigate:
+        wait_for o
+    catch CancelledError as e:
+        purr(e)
+    purr(i.done())
+    purr(wait_for i)
+
+zoomies.run(main())

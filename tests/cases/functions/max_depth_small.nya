@@ -1,0 +1,6 @@
+think down(n):
+    if n == 0:
+        bring_back 0
+    bring_back 1 + down(n - 1)
+
+purr(down(10))

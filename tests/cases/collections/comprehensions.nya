@@ -1,0 +1,25 @@
+think sum_of(xs):
+    cat t = 0
+    for x in xs:
+        t += x
+    bring_back t
+purr([x * x for x in 1..10 if x % 2 == 0])
+purr({x: x * 2 for x in [1, 2, 3]})
+purr({x % 3 for x in 1..10})
+purr([(a, b) for a in 1..3 for b in "xy"])
+purr([x for x in 1..20 if x % 2 == 0 if x % 3 == 0])
+purr([[y for y in 1..x] for x in 1..3])
+purr({k: v for k, v in {"a": 1, "b": 2}.items() if v > 1})
+purr([x for x in []])
+cat n = 10
+purr([x + n for x in 1..3])
+cat fs = [kitten(): i * 2 for i in 1..3]
+purr(fs[0](), fs[2]())
+think f(limit):
+    bring_back [i for i in 0..<limit]
+purr(f(4))
+purr([c.upper() for c in "abc"])
+purr(sum_of([x for x in 1..5]))
+purr([(i, j) for i in 1..3 for j in 1..i])
+cat x = "outer"
+purr([x for x in 1..2], x)

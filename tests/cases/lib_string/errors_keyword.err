@@ -1,0 +1,1 @@
+TypeError: string.upper() takes 's' by position, like string.upper("abc").

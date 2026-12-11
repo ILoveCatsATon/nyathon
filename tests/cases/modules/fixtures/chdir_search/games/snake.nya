@@ -1,0 +1,2 @@
+adopt games.food
+cat who = "snake, " + games.food.who

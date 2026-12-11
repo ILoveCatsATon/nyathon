@@ -1,0 +1,85 @@
+Program
+  Func f
+    params:
+      Param n
+    Block
+      Assign
+        targets:
+          Name x
+        Match expr
+          Name n
+          cases:
+            Case =>
+              PatValue
+                Int 1
+              String "a"
+            Case =>
+              PatWild
+              String "b"
+      If
+        Name x
+        Block
+          ExprStmt
+            Call
+              Name purr
+              args:
+                Name x
+      Return
+        Match expr
+          Name x
+          cases:
+            Case =>
+              PatValue
+                String "a"
+              Int 1
+            Case =>
+              PatWild
+              Int 2
+  Func g
+    params:
+      Param n
+    Match expr
+      Name n
+      cases:
+        Case =>
+          PatValue
+            Int 0
+          String "z"
+        Case =>
+          PatWild
+          String "nz"
+  Match
+    Range
+      start:
+        Int 1
+      end:
+        Int 3
+    cases:
+      Case =>
+        PatRange
+          Range exclusive
+            start:
+              Int 1
+            end:
+              Int 3
+            step:
+              Int 2
+        Call
+          Name purr
+          args:
+            String "odd"
+      Case =>
+        PatRange
+          Range
+            start:
+              Attr low
+                Name Limits
+            end:
+              Attr high
+                Name Limits
+            step:
+              Int 2
+        Call
+          Name purr
+          args:
+            Name a

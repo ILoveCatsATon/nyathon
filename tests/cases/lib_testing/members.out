@@ -1,0 +1,25 @@
+FAIL e1
+    expect failed.
+    tests/cases/lib_testing/members.nya:4
+FAIL e2
+    expect failed: math is broken
+    tests/cases/lib_testing/members.nya:5
+FAIL ne
+    expect_not_equal failed: both are "a".
+    tests/cases/lib_testing/members.nya:6
+FAIL cl
+    expect_close failed: 1 and 2 differ by 1.0 (more than 0.5).
+    tests/cases/lib_testing/members.nya:7
+PASS cl2
+FAIL other
+    ZeroDivisionError: Division by zero.
+    tests/cases/lib_testing/members.nya:9
+PASS brought
+PASS parent
+8 tests: 3 passed, 5 failed
+asleep
+0 tests: 0 passed, 0 failed
+awake
+PASS late
+1 test: 1 passed, 0 failed
+awake

@@ -1,0 +1,62 @@
+adopt zoomies
+
+zoom think slow(name, secs):
+    investigate:
+        purr("{name} starts")
+        wait_for zoomies.sleep(secs)
+        purr("{name} finished")
+        bring_back name
+    always:
+        purr("{name} cleanup")
+
+zoom think boom(secs):
+    wait_for zoomies.sleep(secs)
+    hiss ValueError("boom")
+
+zoom think inner():
+    wait_for zoomies.gather(slow("x", 5), slow("y", 5))
+
+zoom think main():
+    investigate:
+        wait_for zoomies.gather(slow("a", 5), boom(0.02), slow("b", 5))
+    catch ValueError as e:
+        purr("caught {e}")
+    cat t = zoomies.spawn(inner())
+    wait_for zoomies.sleep(0.02)
+    t.cancel()
+    investigate:
+        wait_for t
+    catch CancelledError as e:
+        purr("caught {e}")
+    cat z = zoomies.spawn(slow("z", 5))
+    z.cancel()
+    investigate:
+        wait_for zoomies.gather(z, slow("w", 5))
+    catch CancelledError as e:
+        purr("caught {e}")
+    cat bad = zoomies.spawn(boom(0.01))
+    wait_for zoomies.sleep(0.03)
+    purr(bad.done())
+    investigate:
+        wait_for zoomies.gather(slow("late", 5), bad)
+    catch ValueError as e:
+        purr("caught {e}")
+    purr(wait_for zoomies.gather(slow("p", 0.01), slow("q", 0.01)))
+
+zoomies.run(main())
+investigate:
+    zoomies.gather(1)
+catch TypeError as e:
+    purr(e)
+investigate:
+    zoomies.gather(slow("s", 1), "text")
+catch TypeError as e:
+    purr(e)
+investigate:
+    zoomies.gather(zoomies.sleep(1))
+catch TypeError as e:
+    purr(e)
+investigate:
+    zoomies.gather(slow)
+catch TypeError as e:
+    purr(e)

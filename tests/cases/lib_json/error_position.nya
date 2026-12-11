@@ -1,0 +1,5 @@
+adopt json
+investigate:
+    json.parse("\{\n  \"a\": 1\n  \"b\": 2}")
+catch JSONError as e:
+    purr(e.message, e.line, e.column)

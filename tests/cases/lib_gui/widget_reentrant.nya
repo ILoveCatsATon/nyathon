@@ -1,0 +1,24 @@
+adopt gui
+cat w = gui.window("t", 200, 100, hidden=awake)
+cat count = 0
+think click():
+    pride count
+    count += 1
+    purr("click", count)
+    investigate:
+        w.show()
+    catch ValueError as e:
+        purr(e.message)
+    investigate:
+        purr(next(w.events()))
+    catch ValueError as e:
+        purr(e.message)
+    w.simulate("mouse_down", x=20, y=20, button="left")
+    w.simulate("mouse_up", x=20, y=20, button="left")
+cat b = w.button(10, 10, "OK", click)
+w.simulate("mouse_down", x=20, y=20, button="left")
+w.simulate("mouse_up", x=20, y=20, button="left")
+w.show()
+purr("a", count)
+w.show()
+purr("b", count)

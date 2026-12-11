@@ -1,0 +1,15 @@
+hiss Hairball("cough")
+hiss
+insist lives >= 0, "lives went negative"
+insist ok
+pride counter, total
+outer n
+shoo d["key"], x
+defer f.close()
+with open("a") as f, open("b", "w") as out:
+    nap
+with a as b, c:
+    nap
+with a, b as c:
+    nap
+nap

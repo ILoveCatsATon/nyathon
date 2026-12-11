@@ -1,0 +1,7 @@
+with on files only in Plan 1
+<file 'nya_test_tmp_a.txt'> <file 'nya_test_tmp_b.txt'>
+AB
+no target
+Can't use a value of type int with 'with': it needs enter() and leave() methods (no enter() found).
+Can't use a value of type int with 'with': it needs enter() and leave() methods (no enter() found).
+first item was left: The file is closed.

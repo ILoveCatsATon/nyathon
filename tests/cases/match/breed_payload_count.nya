@@ -1,0 +1,9 @@
+breed Shape:
+    Circle(radius)
+    Rect(w, h)
+
+match Shape.Rect(1, 2):
+    case Shape.Circle(r, extra):
+        purr("circle")
+    case _:
+        purr("other")

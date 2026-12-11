@@ -1,0 +1,82 @@
+Program
+  Decl
+    targets:
+      Name a
+      Name b
+    value:
+      Tuple
+        Int 1
+        Int 2
+  Decl
+    targets:
+      List
+        Name f
+        Starred
+          Name r
+    value:
+      Name xs
+  Decl
+    targets:
+      DictPatternTarget
+        Name name
+        Name age
+    value:
+      Name d
+  Decl fixed
+    targets:
+      Name MAX
+    value:
+      Int 9
+  Decl
+    targets:
+      Name x
+    type:
+      Binary |
+        Name int
+        Unary ?
+          Name str
+    value:
+      Int 1
+  Decl
+    targets:
+      Tuple
+        Name p
+        Name q
+    value:
+      Name pair
+  Decl
+    targets:
+      Name y
+  Assign
+    targets:
+      Name a
+      Name b
+    Tuple
+      Name b
+      Name a
+  Assign
+    targets:
+      Attr field
+        Name obj
+    Int 3
+  Assign
+    targets:
+      Index
+        Name d
+        String "k"
+    Int 4
+  Assign
+    targets:
+      Starred
+        Name first
+      Name last
+    Name xs
+  AugAssign ??=
+    Name total
+    Int 0
+  Decl
+    targets:
+      Name t
+    value:
+      Tuple
+        Int 1

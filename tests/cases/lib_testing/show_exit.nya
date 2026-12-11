@@ -1,0 +1,13 @@
+adopt os
+adopt testing
+clan Grumpy(Error):
+    think to_string():
+        os.exit(9)
+        bring_back "never"
+testing.test("first", kitten(): testing.expect_equal(1, 1))
+@testing.test
+think grumpy():
+    hiss Grumpy("hmph")
+testing.test("after", kitten(): testing.expect_equal(2, 2))
+purr(testing.run())
+purr("not reached")

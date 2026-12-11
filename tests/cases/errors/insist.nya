@@ -1,0 +1,12 @@
+cat n = 5
+insist n > 0
+purr("fine")
+investigate:
+    insist n > 10
+catch InsistError as e:
+    purr(e)
+investigate:
+    insist n == 3, "n must be three"
+catch InsistError as e:
+    purr(e.message)
+insist 1 > 2

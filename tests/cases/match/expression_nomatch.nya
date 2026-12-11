@@ -1,0 +1,4 @@
+cat label = match 7:
+    case 0 => "none"
+    case 1 => "one"
+purr(label)

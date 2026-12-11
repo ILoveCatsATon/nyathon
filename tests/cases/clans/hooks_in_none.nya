@@ -1,0 +1,3 @@
+clan Cat:
+    cat x = 1
+purr(1 in Cat())

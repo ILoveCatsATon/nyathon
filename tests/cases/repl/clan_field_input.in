@@ -1,0 +1,7 @@
+clan Box:
+    cat n: int = 1 / 0
+
+cat a = 1
+cat b = 2
+cat c = 3
+Box()

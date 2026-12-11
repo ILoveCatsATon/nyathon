@@ -1,0 +1,75 @@
+Program
+  ExprStmt
+    Lambda
+      params:
+        Param a
+        Param b
+          default:
+            Int 2
+      Binary +
+        Name a
+        Name b
+  ExprStmt
+    Lambda
+      String "hi"
+  ExprStmt
+    Lambda
+      params:
+        Param x
+          type:
+            Name int
+        Param rest *
+        Param kw **
+      Name x
+  ExprStmt
+    Lambda
+      params:
+        Param x
+          type:
+            Binary |
+              Index
+                Name list
+                Name int
+              Unary ?
+                Name str
+        Param y
+          type:
+            Attr Pet
+              Name mod
+        Param z
+          type:
+            Index
+              Name dict
+              Tuple
+                Name str
+                Name int
+        Param w
+          type:
+            Void
+      Name x
+  ExprStmt
+    Lambda
+      params:
+        Param *
+        Param key
+          default:
+            Int 1
+      Name key
+  ExprStmt
+    Lambda
+      params:
+        Param x
+      Lambda
+        params:
+          Param y
+        Binary +
+          Name x
+          Name y
+  ExprStmt
+    Lambda
+      params:
+        Param x
+      Ternary
+        Name x
+        Name x
+        Int 0

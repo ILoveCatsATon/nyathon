@@ -1,0 +1,1 @@
+circular import: tests/cases/modules/fixtures/circular_main/main.nya → tests/cases/modules/fixtures/circular_main/a.nya → tests/cases/modules/fixtures/circular_main/main.nya

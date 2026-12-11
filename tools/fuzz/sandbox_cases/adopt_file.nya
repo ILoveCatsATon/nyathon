@@ -1,0 +1,4 @@
+investigate:
+    adopt helper
+catch ValueError as e:
+    purr(e.message)

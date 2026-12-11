@@ -1,0 +1,48 @@
+cat bad_type = 5
+investigate:
+    isinstance(1, 5)
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    isinstance(1, (int, "x"))
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    investigate:
+        hiss ValueError("boom")
+    catch bad_type:
+        purr("no")
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    abs("a")
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    chr(-1)
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    chr(55296)
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    ord("ab")
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    hex("a")
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    getattr("a", "nope")
+catch AttributeError as e:
+    purr(e.message)
+investigate:
+    setattr(5, "x", 1)
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    hash([1])
+catch TypeError as e:
+    purr(e.message)

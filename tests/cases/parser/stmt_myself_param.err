@@ -1,0 +1,3 @@
+SyntaxError
+'myself' can't be a parameter.
+'myself' is always available in methods — remove it from the parameter list.

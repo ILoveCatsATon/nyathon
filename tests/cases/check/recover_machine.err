@@ -1,0 +1,2 @@
+recover_machine.nya:1:8: error: SyntaxError: Expected an expression, found the end of the line.
+recover_machine.nya:3:9: error: SyntaxError: Expected an expression, found ')'.

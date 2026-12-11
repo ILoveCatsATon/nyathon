@@ -1,0 +1,5 @@
+investigate:
+    cat line = meow("name? ")
+    purr(line)
+catch ValueError as e:
+    purr(e.message)

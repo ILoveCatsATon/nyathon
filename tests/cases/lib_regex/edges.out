@@ -1,0 +1,18 @@
+["", "a", "", "a", ""]
+-a-b-c-
+["", "ab", " ", "cd", ""]
+bbaa aaaa
+["a", "b", "c,d"] ["a,b"]
+(void, "b") b void b
+[a][b]
+ax $ $x ${ ${1 ${} $
+["a", "c"] ["a"]
+void a
+b
+2 3 <Match "z" at 2..3>
+["é", "é"] ["a", "b", "c"]
+(?P<x>b+) 0 {"x": "bb"} void bb
+3 <type Regex> <Regex "(?P<x>b+)">
+a\ b\-c_d1 a.b(c)
+!
+! a\b

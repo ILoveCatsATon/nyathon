@@ -1,0 +1,1 @@
+A match expression's cases use '=>', like case 0 => "none".

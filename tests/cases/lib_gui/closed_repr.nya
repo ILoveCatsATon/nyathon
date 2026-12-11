@@ -1,0 +1,6 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.rect(0, 0, 5, 5, "red")
+w.close()
+purr(w, w.width, w.height, w.is_open)
+w.pixel(0, 0)

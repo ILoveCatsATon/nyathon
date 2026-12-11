@@ -1,0 +1,18 @@
+think thrower():
+    hiss ValueError("deep")
+
+think middle():
+    investigate:
+        thrower()
+    catch ValueError as e:
+        purr("middle saw {e.message}")
+        investigate:
+            thrower()
+        catch KeyError:
+            purr("no")
+        hiss
+
+investigate:
+    middle()
+catch Error as e:
+    purr("top saw {e.message}")

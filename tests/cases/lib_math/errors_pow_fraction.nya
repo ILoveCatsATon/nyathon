@@ -1,0 +1,2 @@
+adopt math
+purr(math.pow(-8, 0.5))

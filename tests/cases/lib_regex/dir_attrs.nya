@@ -1,0 +1,4 @@
+adopt regex
+cat r = regex.compile("a(b)")
+purr(dir(r))
+purr(dir(r.search("ab")))

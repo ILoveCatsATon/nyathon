@@ -1,0 +1,10 @@
+think loud(fn):
+    think wrapper(*args) => fn(*args).upper()
+    bring_back wrapper
+
+clan Cat:
+    @loud
+    think speak() => "meow"
+
+purr(Cat.speak)
+purr(Cat().speak())

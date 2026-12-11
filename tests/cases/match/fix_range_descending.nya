@@ -1,0 +1,17 @@
+match 5:
+    case 9..1:
+        purr("inclusive")
+match 5:
+    case 9..<1:
+        purr("exclusive")
+match 1:
+    case 9..1:
+        purr("last")
+match 1:
+    case 9..<1:
+        purr("bad")
+    case _:
+        purr("excluded")
+match 5.5:
+    case 9..1:
+        purr("float")

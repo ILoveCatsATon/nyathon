@@ -1,0 +1,36 @@
+adopt filesystem
+adopt os
+adopt path
+cat base = path.join(os.temp_dir(), "nya_test_tmp_lb")
+cat fake = path.join(base, "home")
+cat proj = path.join(fake, "proj")
+filesystem.make_dir(proj)
+os.set_env("USERPROFILE", fake)
+os.set_env("HOME", fake)
+# The refusal must be the exact text. Only a spelling that can't be reached at all (no admin
+# share) may fail another way instead: then nothing could be reached to delete or move.
+think verdict(e, want, reachable):
+    if e.message == want or (not reachable and e.message.starts_with("Can't")):
+        purr("refused", filesystem.is_dir(proj))
+    else:
+        purr("WRONG REFUSAL TEXT", e.message)
+cat spellings = ["\\\\localhost\\" + fake[0] + "$" + fake[2:], "\\\\127.0.0.1\\" + fake[0] + "$" + fake[2:], "\\\\?\\UNC\\localhost\\" + fake[0] + "$" + fake[2:]]
+cat why = ": it is a drive root or your home folder."
+for s in spellings:
+    cat reachable = filesystem.is_dir(s)
+    investigate:
+        filesystem.remove_dir(s, recursive=awake)
+    catch FileError as e:
+        verdict(e, "Refusing to delete '" + s + "' recursively" + why, reachable)
+    investigate:
+        filesystem.remove_dir(s)
+    catch FileError as e:
+        verdict(e, "Refusing to delete '" + s + "'" + why, reachable)
+    investigate:
+        filesystem.move(s, path.join(base, "moved"))
+    catch FileError as e:
+        verdict(e, "filesystem.move() won't move '" + s + "'" + why, reachable)
+os.set_env("USERPROFILE", void)
+os.set_env("HOME", void)
+filesystem.remove_dir(base, recursive=awake)
+purr(filesystem.exists(base))

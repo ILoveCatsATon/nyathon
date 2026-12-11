@@ -1,0 +1,11 @@
+with open("nya_test_tmp_crlf.txt", "w") as f:
+    f.write("a\r\nb\r\n\r\nc")
+with open("nya_test_tmp_crlf.txt") as f:
+    purr(repr(f.read()))
+with open("nya_test_tmp_crlf.txt") as f:
+    purr(f.lines())
+with open("nya_test_tmp_crlf.txt") as f:
+    purr(next(f), next(f), repr(next(f)), next(f), next(f, "end"))
+cat g = open("nya_test_tmp_crlf.txt")
+purr(len(g.read()))
+g.close()

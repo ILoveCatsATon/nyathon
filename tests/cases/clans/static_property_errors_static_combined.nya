@@ -1,0 +1,5 @@
+think loud(f) => f
+clan Cat:
+    @static
+    @loud
+    think kinds() => 1

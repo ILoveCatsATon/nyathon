@@ -1,0 +1,2 @@
+SyntaxError
+A clan field needs a type or a value, like cat x: int or cat x = 0.

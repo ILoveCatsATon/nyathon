@@ -1,0 +1,2 @@
+adopt math
+purr(math.factorial(-1))

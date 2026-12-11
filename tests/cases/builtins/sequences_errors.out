@@ -1,0 +1,9 @@
+min() of an empty sequence.
+max() needs at least 1 argument but got 0.
+len() needs a str, list, tuple, dict, set or range, got int.
+Can't use '+' with int and str.
+Can't compare str and int with '<'.
+reduce() of an empty sequence needs an initial value.
+sorted() argument 'key' must be a function, got int.
+sorted() got an unexpected argument 'bad'.
+Integer overflow in +.

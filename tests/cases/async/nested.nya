@@ -1,0 +1,32 @@
+adopt zoomies
+
+zoom think leaf(n):
+    wait_for zoomies.sleep(0.01)
+    bring_back n + 1
+
+zoom think middle(n):
+    cat a = wait_for leaf(n)
+    cat b = wait_for leaf(a)
+    bring_back a + b
+
+zoom think top():
+    cat r = wait_for middle(1)
+    purr("middle gave {r}")
+    bring_back r * 10
+
+clan Counter:
+    cat total = 0
+
+    zoom think add(n):
+        wait_for zoomies.sleep(0.01)
+        myself.total += n
+        bring_back myself.total
+
+zoom think count():
+    cat c = Counter()
+    wait_for c.add(2)
+    cat t = wait_for c.add(5)
+    bring_back t
+
+purr(zoomies.run(top()))
+purr(zoomies.run(count()))

@@ -1,0 +1,10 @@
+adopt json
+purr(json.parse("\{\"a\": [1, 2.5, true, null], \"b\": \"x\\ny\", \"c\": \"\\u00e9\\ud83d\\ude00\"\}"))
+purr(json.parse(" 7 "))
+purr(json.parse("\{\"k\": 1, \"k\": 2\}"))
+purr(json.parse("-0.5e1"))
+purr(json.parse("[]"), json.parse("\{\}"), json.parse("\"\""))
+purr(json.parse("[[1], \{\"a\": \{\}\}]"))
+purr(json.parse("9223372036854775807"), json.parse("-9223372036854775808"))
+purr(json.parse("1E2"), json.parse("0"), json.parse("-0"))
+purr(json.parse("\"\\\"\\\\\\/\\b\\f\\n\\r\\t\"") == "\"\\/\u{8}\u{c}\n\r\t")

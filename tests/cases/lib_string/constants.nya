@@ -1,0 +1,2 @@
+adopt string
+purr(len(string.letters), string.digits, len(string.punctuation), repr(string.whitespace))

@@ -1,0 +1,5 @@
+clan Cat:
+    cat lives: int = 9
+    cat species = "cat"
+    think born(name):
+        myself.name = name

@@ -1,0 +1,14 @@
+breed Mood:
+    HAPPY
+    SAD
+    CALM
+clan Box:
+    think iterate() => Mood
+cat b = Box()
+for m in b:
+    purr(m)
+purr(list(b))
+purr(Mood.HAPPY in b)
+cat [x, y, z] = b
+purr(x, y, z)
+purr([*b])

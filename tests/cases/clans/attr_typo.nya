@@ -1,0 +1,5 @@
+clan Cat:
+    think speak() => 1
+
+cat c = Cat()
+purr(c.speek)

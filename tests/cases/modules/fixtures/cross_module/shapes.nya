@@ -1,0 +1,22 @@
+breed Shape:
+    Circle(r)
+    Dot
+
+clan Cat:
+    think born(name):
+        myself.name = name
+    think to_string() => "Cat {myself.name}"
+
+clan Point:
+    cat x: int
+    cat y: int
+
+cat STEP = 2
+think counter(n):
+    for i in 0..<n:
+        drop i * STEP
+
+cat hits = 0
+think hit():
+    pride hits
+    hits += 1

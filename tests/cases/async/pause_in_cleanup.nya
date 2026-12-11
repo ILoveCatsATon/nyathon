@@ -1,0 +1,35 @@
+adopt zoomies
+
+zoom think pause():
+    wait_for zoomies.sleep(0.01)
+
+zoom think main():
+    investigate:
+        investigate:
+            hiss ValueError("a")
+        always:
+            wait_for pause()
+            wait_for zoomies.sleep(0.01)
+            purr("in always")
+    catch ValueError as e:
+        purr("got {e}")
+    investigate:
+        hiss KeyError("b")
+    catch KeyError as e:
+        wait_for zoomies.sleep(0.01)
+        investigate:
+            hiss
+        catch KeyError as again:
+            purr("rethrown {again}")
+    defer purr("deferred after pause")
+    investigate:
+        investigate:
+            hiss IndexError("c")
+        always:
+            defer purr("always defer")
+            wait_for zoomies.sleep(0.01)
+    catch IndexError as e2:
+        purr("outer got {e2}")
+    bring_back "done"
+
+purr(zoomies.run(main()))

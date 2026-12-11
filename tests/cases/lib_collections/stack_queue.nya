@@ -1,0 +1,11 @@
+adopt collections
+cat s = collections.Stack([1, 2])
+s.push(3)
+purr(s.pop(), s.peek(), s.size(), s.is_empty(), s)
+cat q = collections.Queue()
+q.enqueue("a")
+q.enqueue("b")
+purr(q.dequeue(), q.size(), q)
+purr(isinstance(s, collections.Stack), isinstance(q, collections.Stack))
+cat s2 = collections.Stack()
+purr(s2.is_empty(), s2)

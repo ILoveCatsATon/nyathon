@@ -1,0 +1,23 @@
+think gen():
+    investigate:
+        drop 1
+        drop 2
+    always:
+        purr("closed")
+
+for x in gen():
+    purr(x)
+    scratch
+purr("after")
+
+think first():
+    for x in gen():
+        bring_back x
+
+purr(first())
+
+investigate:
+    for x in gen():
+        hiss ValueError("boom")
+catch ValueError:
+    purr("caught")

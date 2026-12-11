@@ -1,0 +1,7 @@
+purr("start")
+investigate:
+    while awake:
+        nap
+catch:
+    purr("caught the budget")
+purr("not reached")

@@ -1,0 +1,7 @@
+think double(x) => x * 2
+purr("mochi" |> str.upper)
+purr([3, 1, 2] |> list.sorted)
+purr(5 |> double |> double)
+purr([1, 2, 3] |> list.join(_, "-"))
+purr(" a b " |> str.trim |> str.split)
+purr(["x", "y"] |> list.join("+"))

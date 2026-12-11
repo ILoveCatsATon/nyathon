@@ -1,0 +1,3 @@
+clan Cat:
+    think speak(self):
+        nap

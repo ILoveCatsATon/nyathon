@@ -1,0 +1,20 @@
+TypeError: regex.search() argument 'pattern' must be a str or a Regex, got int.
+TypeError: regex.search() argument 'text' must be a str, got int.
+ValueError: regex.search() flags must be made of regex.IGNORE_CASE, regex.MULTILINE and regex.DOTALL, got 8.
+TypeError: regex.search() argument 'flags' must be a whole number, got str.
+IndexError: No group 2; this pattern has 1.
+IndexError: No group named 'zz'.
+TypeError: regex.replace() argument 'repl' must be a str or a function, got int.
+IndexError: No group -1; this pattern has 0.
+TypeError: Match.group() argument 'n' must be an int or a str, got float.
+RegexError: Missing ')' to close the group (position 0).
+RegexError: Bad repeat range '{3,2}' (position 1).
+TypeError: Regex.search() takes 1 argument but got 2.
+TypeError: Regex.search() is missing argument 'text'.
+AttributeError: Match attributes can't be changed.
+AttributeError: Module regex has no attribute 'Regex'.
+TypeError: Can't create a Regex directly; use regex.compile().
+RegexError: The pattern needed more than 1000000 steps on this text; simplify it.
+RegexError: The pattern needed more than 1000000 steps on this text; simplify it.
+TypeError: Regex.search() needs a Regex to work on.
+TypeError: Match.group() needs a Match to work on.

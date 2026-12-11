@@ -1,0 +1,13 @@
+think words(n):
+    for i in range(n):
+        drop "w" + str(i)
+        cat junk = [i, [i], {i: "x" * 20}]
+
+think pairs(n):
+    for w in words(n):
+        drop (w, [w, w])
+
+cat acc = []
+for p in pairs(40):
+    acc.append(p)
+purr(len(acc), acc[39])

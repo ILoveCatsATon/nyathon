@@ -1,0 +1,3 @@
+caught KeyError: from always
+from always
+caught IndexError

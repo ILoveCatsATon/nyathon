@@ -1,0 +1,4 @@
+clan Cat:
+    nap
+
+purr(Cat(1))

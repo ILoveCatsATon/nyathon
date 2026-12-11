@@ -1,0 +1,3 @@
+Stack([Stack(...)])
+[Stack([Stack(...)])]
+Stack([1, [Stack(...)]])

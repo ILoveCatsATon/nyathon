@@ -1,0 +1,85 @@
+clan Point:
+    cat x: int
+    cat y: int
+
+match 5:
+    case x if x > 10:
+        purr("big")
+    case _:
+        purr(x)
+
+match [1, 2, 3, 4]:
+    case [first, *rest]:
+        purr(first, rest)
+purr(first, rest)
+
+match [Point(0, 7), 9]:
+    case [Point(x: 0, y: y), *_]:
+        purr("y is {y}")
+
+match awake:
+    case 1:
+        purr("one")
+    case awake:
+        purr("awake")
+
+match 1.0:
+    case 1:
+        purr("int one matches 1.0")
+
+match 1:
+    case 1.0:
+        purr("1.0 matches int 1")
+
+investigate:
+    hiss ValueError("bad")
+catch ValueError as e:
+    match e:
+        case ValueError(msg):
+            purr(msg)
+
+match [1, [2, 3]]:
+    case [a, [b, c]] as whole:
+        purr(a, b, c, whole)
+
+match {"name": "Mochi", "age": 3, "extra": 1}:
+    case {"name": n, "age": 3}:
+        purr(n)
+
+match (1, 2):
+    case [p, q]:
+        purr("tuple {p} {q}")
+
+match 3:
+    case 1 | 2:
+        purr("low")
+    case 3 | 4 as hi:
+        purr("high {hi}")
+
+match 2.5:
+    case 1..<2:
+        purr("a")
+    case 2..<3:
+        purr("b")
+
+match 5:
+    case 0..10 by 5:
+        purr("five")
+
+match 4:
+    case 0..10 by 5:
+        purr("no")
+    case _:
+        purr("not on the grid")
+
+match awake:
+    case 1..9:
+        purr("bad")
+    case _:
+        purr("bool is not a number")
+
+match "x":
+    case [a]:
+        purr("a str is not a sequence")
+    case _:
+        purr("str")

@@ -1,0 +1,2 @@
+adopt random
+random.gauss(0, -1)

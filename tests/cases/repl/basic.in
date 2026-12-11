@@ -1,0 +1,5 @@
+cat x = 2
+x * 21
+"hi"
+void
+purr("a")

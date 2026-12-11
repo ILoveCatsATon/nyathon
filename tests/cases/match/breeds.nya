@@ -1,0 +1,36 @@
+breed Shape:
+    Circle(radius)
+    Rect(w, h)
+
+breed Mood:
+    HAPPY
+    GRUMPY
+    SLEEPY = "zzz"
+
+for s in [Shape.Circle(2), Shape.Rect(1, 2)]:
+    match s:
+        case Shape.Circle(r):
+            purr("round {r}")
+        case Shape.Rect(w, h):
+            purr("box {w}x{h}")
+
+for m in [Mood.HAPPY, Mood.GRUMPY, Mood.SLEEPY]:
+    match m:
+        case Mood.HAPPY:
+            purr("happy")
+        case Mood.GRUMPY | Mood.SLEEPY:
+            purr("not happy: {m.name}")
+
+match Shape.Rect(1, 5):
+    case Shape.Rect(w: 1, h: h):
+        purr("tall {h}")
+    case _:
+        purr("other")
+
+match Shape.Rect(2, 5):
+    case Shape.Rect(w: 1, h: h):
+        purr("tall {h}")
+    case Shape.Circle(_):
+        purr("circle")
+    case Shape.Rect(_, _) as r:
+        purr("rect {r}")

@@ -1,0 +1,15 @@
+adopt zoomies
+
+zoom think fetch(n):
+    wait_for zoomies.sleep(0.01)
+    bring_back n * 2
+
+zoom think main():
+    cat a = wait_for fetch(1)
+    purr(a)
+    cat b = wait_for fetch(2)
+    purr(b)
+    bring_back a + b
+
+cat r = zoomies.run(main())
+purr(r)

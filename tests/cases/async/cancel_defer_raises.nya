@@ -1,0 +1,21 @@
+adopt zoomies
+
+think boom():
+    hiss KeyError("from defer")
+
+zoom think worker():
+    defer boom()
+    wait_for zoomies.sleep(1)
+    purr("not reached")
+
+zoom think main():
+    cat t = zoomies.spawn(worker())
+    wait_for zoomies.sleep(0.01)
+    t.cancel()
+    investigate:
+        wait_for t
+    catch KeyError as e:
+        purr("caught: {e}")
+    purr(t.done())
+
+zoomies.run(main())

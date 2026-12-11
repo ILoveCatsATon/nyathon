@@ -1,0 +1,9 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+cat n = 0
+think frame(dt):
+    pride n
+    n += 1
+    if n == 2:
+        purr(1 // 0)
+gui.run(w, frame)

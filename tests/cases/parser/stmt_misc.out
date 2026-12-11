@@ -1,0 +1,65 @@
+Program
+  Hiss
+    Call
+      Name Hairball
+      args:
+        String "cough"
+  Hiss
+  Insist
+    Compare >=
+      Name lives
+      Int 0
+    String "lives went negative"
+  Insist
+    Name ok
+  Pride
+    Name counter
+    Name total
+  Outer
+    Name n
+  Shoo
+    Index
+      Name d
+      String "key"
+    Name x
+  Defer
+    Call
+      Attr close
+        Name f
+  With
+    item:
+      Call
+        Name open
+        args:
+          String "a"
+      as:
+        Name f
+    item:
+      Call
+        Name open
+        args:
+          String "b"
+          String "w"
+      as:
+        Name out
+    Block
+      Nap
+  With
+    item:
+      Name a
+      as:
+        Name b
+    item:
+      Name c
+    Block
+      Nap
+  With
+    item:
+      Name a
+    item:
+      Name b
+      as:
+        Name c
+    Block
+      Nap
+  Nap

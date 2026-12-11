@@ -1,0 +1,10 @@
+think f(n):
+    purr("hi {n}")
+
+f(1)
+if 1 < 2:
+    purr("yes")
+else:
+    purr("no")
+
+f(2)

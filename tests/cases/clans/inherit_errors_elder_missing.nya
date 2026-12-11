@@ -1,0 +1,6 @@
+clan Cat:
+    nap
+clan Lion(Cat):
+    think speak():
+        bring_back elder.roar()
+Lion().speak()

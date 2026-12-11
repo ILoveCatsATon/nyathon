@@ -1,0 +1,19 @@
+Program
+  Decl
+    targets:
+      Name label
+    value:
+      Match expr
+        Name n
+        cases:
+          Case =>
+            PatValue
+              Int 0
+            String "none"
+          Case =>
+            PatValue
+              Int 1
+            String "one"
+          Case =>
+            PatWild
+            String "many"

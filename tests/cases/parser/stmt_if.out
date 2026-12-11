@@ -1,0 +1,42 @@
+Program
+  If
+    Name a
+    Block
+      ExprStmt
+        Call
+          Name purr
+          args:
+            Int 1
+    If
+      Name b
+      Block
+        ExprStmt
+          Call
+            Name purr
+            args:
+              Int 2
+      Block
+        ExprStmt
+          Call
+            Name purr
+            args:
+              Int 3
+  If unless
+    Name c
+    Block
+      Nap
+    Block
+      Nap
+  If
+    Name d
+    Block
+      ExprStmt
+        Call
+          Name purr
+          args:
+            Int 4
+      ExprStmt
+        Call
+          Name purr
+          args:
+            Int 5

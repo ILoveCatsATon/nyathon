@@ -1,0 +1,4 @@
+adopt time
+purr(time.format("%Y-%m-%d %H:%M:%S", 1795516200, utc=awake))
+purr(time.format("%a %A %b %B %j %y %I%p %%", 951825600, utc=awake))
+purr(time.format("%I %p", 0, utc=awake))

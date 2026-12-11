@@ -1,0 +1,10 @@
+cat print = 1
+cat def = 2
+def = 3
+break = def + print
+purr(return)
+return(1)
+del[0] = pass
+cat match = regex_result
+match = 3
+purr(match)

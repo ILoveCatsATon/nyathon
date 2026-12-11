@@ -1,0 +1,5 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.simulate("close")
+purr([e.kind for e in w.events()], w.is_open)
+purr(list(w.events()))

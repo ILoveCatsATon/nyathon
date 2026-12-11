@@ -1,0 +1,1 @@
+TypeError: Point() got an unexpected argument 'z'. Did you mean 'x'?

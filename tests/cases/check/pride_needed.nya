@@ -1,0 +1,3 @@
+cat total = 0
+think add(x):
+    total = total + x

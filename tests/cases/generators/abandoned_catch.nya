@@ -1,0 +1,12 @@
+# a generator paused inside a catch block holds a parked error: dropping it must free it
+think gen():
+    investigate:
+        hiss ValueError("kept")
+    catch ValueError:
+        drop 1
+        drop 2
+
+for i in range(200):
+    cat g = gen()
+    next(g)
+purr("done")

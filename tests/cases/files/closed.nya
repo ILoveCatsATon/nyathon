@@ -1,0 +1,4 @@
+cat f = open("nya_test_tmp_closed.txt", "w")
+f.write("x")
+f.close()
+f.write("y")

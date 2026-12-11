@@ -1,0 +1,4 @@
+adopt games.snake
+adopt games.snake as s
+from games.snake adopt speed
+purr(games.snake.speed, s is games.snake, speed, games.title)

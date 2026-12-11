@@ -1,0 +1,25 @@
+with open("nya_test_tmp.txt", "w") as f:
+    f.write("first line\n")
+    f.write("second café line\n")
+with open("nya_test_tmp.txt") as f:
+    cat text = f.read()
+    purr(repr(text))
+with open("nya_test_tmp.txt", "r") as f:
+    purr(f.lines())
+with open("nya_test_tmp.txt") as f:
+    for line in f:
+        purr(line, len(line))
+with open("nya_test_tmp.txt", "a") as f:
+    f.write("third")
+with open("nya_test_tmp.txt") as f:
+    purr(f.read_line())
+    purr(f.read_line())
+    purr(f.read_line())
+    purr(f.read_line())
+    purr(f.read())
+cat g = open("nya_test_tmp.txt")
+purr(g)
+purr(type(g))
+g.close()
+g.close()
+purr("closed twice ok")

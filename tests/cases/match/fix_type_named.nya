@@ -1,0 +1,11 @@
+match "abc":
+    case str(upper: u):
+        purr(u == "abc")
+match "abc":
+    case str(s, upper: u):
+        purr(s, u == s)
+match 5:
+    case int(nothing: n):
+        purr("no")
+    case _:
+        purr("missing attribute")

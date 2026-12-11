@@ -1,0 +1,11 @@
+breed Node:
+    Leaf
+    Branch(items)
+cat items = []
+cat b = Node.Branch(items)
+items.append(b)
+purr(b)
+cat big = []
+repeat 300:
+    big.append(Node.Branch([Node.Leaf, Node.Branch(["x" * 10])]))
+purr(len(big), big[0] == big[299], len({x for x in [Node.Branch(1), Node.Branch(1)]}))

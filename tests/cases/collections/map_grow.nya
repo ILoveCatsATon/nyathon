@@ -1,0 +1,9 @@
+cat xs = [1, 2, 3]
+cat r = xs.map(kitten(x): xs.append(x))
+purr(r, xs)
+cat ys = [1, 2, 3]
+purr(ys.filter(kitten(x): ys.append(x) or awake), ys)
+cat zs = [1, 2, 3]
+purr(zs.reduce(kitten(a, b): zs.append(b) or a + b, 0), zs)
+cat ws = [1, 2, 3]
+purr(ws.find(kitten(x): ws.append(x) and asleep), ws)

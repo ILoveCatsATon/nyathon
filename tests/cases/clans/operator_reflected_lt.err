@@ -1,0 +1,2 @@
+Can't compare int and V with '<'.
+Only the left value's 'operator <' is used. Try putting the V first.

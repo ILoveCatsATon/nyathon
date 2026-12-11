@@ -1,0 +1,57 @@
+adopt zoomies
+
+clan Door:
+    think enter():
+        purr("open")
+        bring_back myself
+    think leave(err):
+        purr("close")
+
+zoom think loud():
+    investigate:
+        wait_for zoomies.sleep(1)
+    always:
+        purr("loud cleanup")
+        hiss KeyError("cleanup")
+
+zoom think doored():
+    with Door() as d:
+        wait_for zoomies.sleep(1)
+        purr("not reached")
+
+zoom think both():
+    with Door() as d:
+        investigate:
+            wait_for zoomies.sleep(1)
+        always:
+            purr("both always")
+            hiss ValueError("from always")
+
+zoom think main():
+    cat a = zoomies.spawn(loud())
+    cat b = zoomies.spawn(doored())
+    cat c = zoomies.spawn(both())
+    wait_for zoomies.sleep(0.01)
+    a.cancel()
+    b.cancel()
+    c.cancel()
+    investigate:
+        wait_for a
+    catch KeyError as e:
+        purr("a: {e}")
+    investigate:
+        a.result()
+    catch KeyError as e:
+        purr("a again: {e}")
+    investigate:
+        wait_for b
+    catch CancelledError as e:
+        purr("b: {e}")
+    investigate:
+        wait_for c
+    catch ValueError as e:
+        purr("c: {e}")
+    purr(a.done())
+    purr(c.done())
+
+zoomies.run(main())

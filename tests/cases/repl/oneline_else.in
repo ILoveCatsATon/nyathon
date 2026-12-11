@@ -1,0 +1,9 @@
+cat x = 0
+if x: purr(1)
+else: purr(2)
+
+if x == 0: purr("zero")
+
+while x < 2: x += 1
+
+purr(x)

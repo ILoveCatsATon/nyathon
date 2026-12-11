@@ -1,0 +1,7 @@
+adopt path
+purr(path.join("a", "C:\\x", "y"), path.join("a", ""), repr(path.join()), path.join("C:\\a", "\\b"))
+purr(path.split("C:\\"), path.split("a\\b\\"), path.split(""), path.split("C:x"), path.split("\\\\h\\s\\f"))
+purr(path.normalize("C:\\..\\a"), path.normalize("C:a\\..\\.."), path.normalize("\\\\h\\s\\a\\.."))
+purr(path.parts("\\\\h\\s\\a"), path.parts("C:x"), path.parts(""), path.parts("a/./../b"))
+purr(path.relative("C:\\A\\b", "c:\\a\\X\\y"), path.relative("C:\\a", "C:\\a"))
+purr(path.is_absolute("C:\\"), path.is_absolute("C:x"), path.is_absolute("\\\\h\\s"))

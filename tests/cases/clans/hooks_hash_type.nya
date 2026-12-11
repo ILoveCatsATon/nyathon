@@ -1,0 +1,3 @@
+clan Key:
+    think hash() => 1.5
+purr(hash(Key()))

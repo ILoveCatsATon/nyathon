@@ -1,0 +1,6 @@
+clan Cat:
+    fixed LIVES = 9
+
+cat c = Cat()
+purr(c.LIVES)
+c.LIVES = 3

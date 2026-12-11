@@ -1,0 +1,8 @@
+adopt os
+clan Bye:
+    think to_string():
+        os.exit(4)
+
+cat b = Bye()
+:vars
+purr("never")

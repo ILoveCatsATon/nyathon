@@ -1,0 +1,5 @@
+clan Vector:
+    cat x: int
+    think operator ==(o) => myself.x == o.x
+purr(Vector(1) == Vector(1))
+cat s = {Vector(1)}

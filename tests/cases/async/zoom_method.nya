@@ -1,0 +1,21 @@
+clan Cat:
+    zoom think meow(n):
+        bring_back n
+
+    @static
+    zoom think hello():
+        bring_back 1
+
+purr(Cat().meow(2))
+purr(Cat.hello())
+cat seen = []
+think spy(fn):
+    seen.append(type(fn))
+    bring_back fn
+
+@spy
+zoom think deco(a):
+    bring_back a
+
+purr(seen)
+purr(deco(1))

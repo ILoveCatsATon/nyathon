@@ -1,0 +1,5 @@
+purr("ab".repeat(3), "x".repeat(0), "".repeat(5))
+purr("".repeat(9999999999999))
+purr("[" + "ab".repeat(2) + "]")
+cat x = {"match": 1, "cat": 2}
+purr(x.keys())

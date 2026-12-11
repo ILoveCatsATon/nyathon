@@ -1,0 +1,7 @@
+"""Module note with {nope} in it."""
+think f():
+    """Note with {undefined_name} in it."""
+    purr("in f")
+
+f()
+purr("done")

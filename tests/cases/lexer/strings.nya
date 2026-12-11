@@ -1,0 +1,5 @@
+"hi" 'yo' r"a\nb" r'c\d' """one
+two""" '''x''' ""
+"a\n{x}{{y}}" "{d["k"]}" r"""raw
+\n"""
+"héllo" 1

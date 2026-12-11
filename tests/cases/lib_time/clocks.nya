@@ -1,0 +1,11 @@
+adopt time
+cat a = time.monotonic()
+time.sleep(0.02)
+purr(time.monotonic() - a >= 0.015, type(time.now()), type(time.now_ms()), time.local(0).year in (1969, 1970))
+cat sw = time.stopwatch()
+time.sleep(0.01)
+purr(sw.lap() > 0, sw.elapsed() >= 0.009, type(sw))
+purr(time.elapsed(time.now()) < 1)
+purr(time.perf_counter() > 0, time.local().year >= 2026)
+purr(str(sw).starts_with("<Stopwatch "), sw.reset(), sw.elapsed() < 1, isinstance(sw, type(sw)))
+purr(sw == sw, sw == time.stopwatch(), len(dir(sw)))

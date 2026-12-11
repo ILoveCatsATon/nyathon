@@ -1,0 +1,12 @@
+"""A tiny module for the help tests.
+
+It has one function and one constant."""
+
+cat LIMIT = 3
+
+think shout(word: str) -> str:
+    """Makes word loud. It adds an exclamation mark."""
+    bring_back word + "!"
+
+think _hidden():
+    bring_back 1

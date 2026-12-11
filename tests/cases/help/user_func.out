@@ -1,0 +1,4 @@
+think greet(name: str, times: int = 1) -> str
+
+Says hi to a cat.
+Repeats it `times` times.

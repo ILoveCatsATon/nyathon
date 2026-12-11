@@ -1,0 +1,2 @@
+adopt math
+purr(math.gcd(-12, 18), math.gcd(0, 0), math.gcd(-4, -6), math.lcm(-4, 6))

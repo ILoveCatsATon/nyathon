@@ -1,0 +1,13 @@
+think gen():
+    investigate:
+        hiss ValueError("original")
+    catch ValueError as e:
+        drop 1
+        hiss
+
+cat g = gen()
+purr(next(g))
+investigate:
+    hiss KeyError("other")
+catch KeyError:
+    next(g)

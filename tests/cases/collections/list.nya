@@ -1,0 +1,70 @@
+cat xs = [10, 20, 30, 40, 50]
+purr(xs[0], xs[-1], xs[2])
+purr(xs[1:3])
+purr(xs[::-1])
+purr(xs[::2])
+purr(xs[-2:])
+purr(xs[:2])
+purr(xs[10:20])
+purr(xs[3:1])
+purr(xs[::-2])
+purr(xs[-1:-4:-1])
+purr(xs[100::-1])
+cat ys = [3, 1, 2]
+ys.append(9)
+ys.extend([7, 8])
+ys.insert(0, 100)
+ys.insert(-1, 55)
+ys.insert(99, 66)
+purr(ys)
+purr(ys.pop(), ys.pop(0), ys)
+ys.remove(9)
+purr(ys, ys.index(2), ys.count(2))
+cat zs = [5, 2, 9, 1]
+zs.sort()
+purr(zs)
+zs.sort(reverse=awake)
+purr(zs)
+purr(zs.sorted(), zs)
+cat names = ["bb", "a", "ccc"]
+purr(names.sorted(kitten(s): s.reverse()))
+zs.reverse()
+purr(zs)
+cat c = zs.copy()
+c.append(0)
+purr(zs, c)
+c.clear()
+purr(c)
+cat nums = [1, 2, 3, 4]
+purr(nums.filter(kitten(n): n > 1).map(kitten(n): n * 10))
+purr(nums.reduce(kitten(a, b): a + b, 0))
+purr(nums.reduce(kitten(a, b): a * b))
+purr(nums.find(kitten(n): n > 2), nums.find(kitten(n): n > 20))
+purr(nums.join("-"))
+purr(["a", 1, 2.5].join(", "))
+xs[1] = 99
+xs[-1] = 0
+purr(xs)
+xs[1:3] = [7, 8, 9]
+purr(xs)
+xs[:] = [1, 2]
+purr(xs)
+cat ws = [0, 1, 2, 3, 4, 5]
+ws[::2] = ["a", "b", "c"]
+purr(ws)
+ws[1:1] = ["x"]
+purr(ws)
+ws[2:4] = []
+purr(ws)
+shoo ws[0]
+purr(ws)
+shoo ws[1:3]
+purr(ws)
+cat vs = [0, 1, 2, 3, 4, 5, 6]
+shoo vs[::3]
+purr(vs)
+xs[0] += 5
+purr(xs)
+purr([] + [1], [1] * 3, 2 in [1, 2], [1, 2] == [1, 2])
+cat e = []
+purr(e, e.sorted(), e.reverse())

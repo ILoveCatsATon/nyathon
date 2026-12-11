@@ -1,0 +1,3 @@
+adopt games
+adopt games.other
+purr(games.other.s, games.snake.speed)

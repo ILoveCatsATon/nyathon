@@ -1,0 +1,6 @@
+think boom(fn):
+    hiss ValueError("no good")
+
+clan Cat:
+    @boom
+    think speak() => "meow"

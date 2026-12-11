@@ -1,0 +1,17 @@
+breed Shape:
+    Circle(radius)
+    Rect(w, h)
+    Dot
+
+cat s = Shape.Circle(2)
+purr(s, s.radius, s.name)
+purr(Shape.Rect(h=2, w=1))
+purr(Shape.Circle(2) == Shape.Circle(2), len({Shape.Circle(1), Shape.Circle(1)}))
+purr(Shape.Circle)
+purr(Shape.Circle(2) == Shape.Circle(3), Shape.Circle(2) == Shape.Rect(2, 2), Shape.Dot)
+purr(isinstance(s, Shape), isinstance(Shape.Dot, Shape), isinstance(Shape.Circle, Shape), isinstance(3, Shape))
+purr(s.value, Shape.Dot.value, Shape.Rect(1, 2).value)
+purr(hash(Shape.Circle(5)) == hash(Shape.Circle(5)), [Shape.Rect(1, 2), Shape.Dot])
+purr(list(map(Shape.Circle, [1, 2])))
+cat s2: Shape = Shape.Rect(3, 4)
+purr(s2.w * s2.h)

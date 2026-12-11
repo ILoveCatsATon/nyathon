@@ -1,0 +1,9 @@
+adopt random
+purr(len(random.sample([1, 2, 3, 4], 4)))
+purr(sorted(random.sample("abc", 3)))
+purr(type(random.coin()))
+cat xs = [1, 2, 3]
+random.shuffle(xs)
+purr(sorted(xs))
+purr(len(random.choices("ab", 5)))
+purr(0 <= random.random() < 1)

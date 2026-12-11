@@ -1,0 +1,3 @@
+clan Cat:
+    think length() => "x"
+purr(len(Cat()))

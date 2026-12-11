@@ -1,0 +1,5 @@
+clan Cat:
+    @property
+    think lives() => 9
+    @lives.setter
+    think other(n): nap

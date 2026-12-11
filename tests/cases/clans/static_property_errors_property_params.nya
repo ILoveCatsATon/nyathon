@@ -1,0 +1,3 @@
+clan Cat:
+    @property
+    think lives(extra) => 9

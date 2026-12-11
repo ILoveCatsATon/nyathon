@@ -1,0 +1,18 @@
+think countdown(n):
+    while n > 0:
+        drop n
+        n -= 1
+
+purr([*countdown(3)])
+purr({x * 2 for x in countdown(3)})
+purr([x for x in countdown(4) if x % 2 == 0])
+cat a, b = countdown(2)
+purr(a, b)
+purr(max(countdown(5)), min(countdown(5)), sorted(countdown(3)))
+purr(iter(countdown(2)))
+cat g = countdown(3)
+purr(iter(g) is g)
+purr(len([1, 2]), any(countdown(2)), all(countdown(2)))
+purr(dict(zip(countdown(2), countdown(2))))
+purr(tuple(countdown(3)))
+purr(5 in countdown(5), 9 in countdown(5))

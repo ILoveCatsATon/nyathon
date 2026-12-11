@@ -1,0 +1,8 @@
+PASS inner ok
+FAIL inner bad
+    expect_equal failed: got 1, want 2.
+    tests/cases/lib_testing/run_nested.nya:5
+2 tests: 1 passed, 1 failed
+PASS parent
+3 tests: 2 passed, 1 failed
+asleep

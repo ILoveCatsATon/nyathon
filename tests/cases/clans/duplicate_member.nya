@@ -1,0 +1,3 @@
+clan Cat:
+    cat speak = 1
+    think speak(): nap

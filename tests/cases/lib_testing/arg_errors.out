@@ -1,0 +1,9 @@
+TypeError: testing.test() argument 'name_or_fn' must be a str or a function, got int.
+TypeError: testing.test() needs a function to go with the name.
+TypeError: testing.test() argument 'fn' must be a function, got int.
+TypeError: testing.expect_close() argument 'got' must be a number, got str.
+TypeError: testing.expect_hiss() needs an error type, like ValueError, got int.
+TypeError: testing.expect_hiss() argument 'fn' must be a function, got int.
+TypeError: testing.expect_equal() is missing argument 'want'.
+ValueError: expect_close() tol must be 0 or more, got -1.
+ValueError: expect_close() tol must be 0 or more, got -0.5.

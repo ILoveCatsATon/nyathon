@@ -1,0 +1,1 @@
+TypeError: Cat.to_string() should bring back str but brought back int 3.

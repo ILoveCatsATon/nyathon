@@ -1,0 +1,3 @@
+adopt helper
+cat helper = 5
+purr(helper)

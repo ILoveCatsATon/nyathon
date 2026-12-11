@@ -1,0 +1,3 @@
+adopt testing
+testing.test("quiet", kitten(): testing.expect_hiss(ValueError, kitten(): 1))
+testing.run()

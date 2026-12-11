@@ -1,0 +1,27 @@
+# Smoke test for a real X11 window; tools/linux/gui_smoke.sh runs it under xvfb-run and drives it
+# with xdotool. Prints every key and mouse button event, the text box's text whenever it changes,
+# and closes on Escape.
+adopt gui
+cat w = gui.window("Nyathon smoke", 240, 60)
+cat box = w.textbox(10, 14, 220)
+cat seen = ""
+
+think frame(dt):
+    pride seen
+    for e in w.events():
+        if e.kind == "key" or e.kind == "key_up":
+            purr(e.kind + ": " + e.key)
+            if e.kind == "key" and e.key == "escape":
+                w.close()
+        elif e.kind == "mouse_down" or e.kind == "mouse_up":
+            purr(e.kind + ": " + e.button + " " + str(e.x) + " " + str(e.y))
+        elif e.kind == "close":
+            purr("close")
+    if box.text != seen:
+        seen = box.text
+        purr("text: " + seen)
+    if w.is_open:
+        w.clear("navy")
+
+gui.run(w, frame, fps=60)
+purr("done")

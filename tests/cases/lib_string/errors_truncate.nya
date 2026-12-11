@@ -1,0 +1,2 @@
+adopt string
+purr(string.truncate("abcdef", 2))

@@ -1,0 +1,4 @@
+test/**
+package.ps1
+package.sh
+.vscodeignore

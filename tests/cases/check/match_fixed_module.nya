@@ -1,0 +1,4 @@
+fixed top = 1
+match 3:
+    case top:
+        nap

@@ -1,0 +1,25 @@
+think gen():
+    drop 1
+    drop 2
+    drop 3
+
+cat g = gen()
+next(g)
+clan Door:
+    think enter():
+        purr("open")
+        bring_back myself
+    think leave(err):
+        purr("close")
+
+think helper():
+    with Door() as d:
+        drop 10
+        drop 20
+        hiss ValueError("mid")
+
+for x in helper():
+    purr(x)
+
+next(g)
+purr("ok")

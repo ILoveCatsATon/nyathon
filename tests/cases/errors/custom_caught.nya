@@ -1,0 +1,38 @@
+clan Hairball(Error):
+    nap
+clan Furball(ValueError):
+    nap
+clan Big(Error):
+    think born(msg, size):
+        elder.born(msg)
+        myself.size = size
+clan Lazy(Error):
+    think born():
+        myself.q = 1
+
+investigate:
+    hiss Hairball("cough")
+catch Hairball as e:
+    purr(e.message, e.type)
+
+investigate:
+    hiss Hairball("again")
+catch Error as e:
+    purr("Error caught", e)
+
+investigate:
+    hiss Furball("fur")
+catch ValueError as e:
+    purr("ValueError caught", e.type, e.message)
+
+investigate:
+    hiss Big("huge", 3)
+catch Big as e:
+    purr(e.size, e.message)
+
+investigate:
+    hiss Lazy()
+catch Lazy as e:
+    purr(e.message == "", e.type, e.q)
+
+purr(Hairball().message == "", Hairball(42).message, isinstance(Furball("x"), ValueError))

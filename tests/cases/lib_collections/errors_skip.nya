@@ -1,0 +1,2 @@
+adopt collections
+collections.skip([1], -1)

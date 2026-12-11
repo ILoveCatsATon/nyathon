@@ -1,0 +1,1 @@
+'>' can't be defined: Nyathon derives it from 'operator <' and 'operator =='.

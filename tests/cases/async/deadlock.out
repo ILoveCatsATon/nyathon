@@ -1,0 +1,5 @@
+ValueError: The task 'selfish' can't wait for itself.
+selfish done
+left waits for right
+ValueError: The task 'right' can't wait for the task 'left': that would make them wait for each other forever.
+right done

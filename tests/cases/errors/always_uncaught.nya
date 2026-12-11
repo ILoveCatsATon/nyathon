@@ -1,0 +1,4 @@
+investigate:
+    hiss ValueError("escapes")
+always:
+    purr("cleanup first")

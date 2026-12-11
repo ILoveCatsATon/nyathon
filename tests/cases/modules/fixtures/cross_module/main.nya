@@ -1,0 +1,11 @@
+adopt shapes
+match shapes.Shape.Circle(2):
+    case shapes.Shape.Circle(r):
+        purr(r)
+purr(shapes.Cat("Mochi"), isinstance(shapes.Cat("x"), shapes.Cat))
+cat p: shapes.Point = shapes.Point(1, 2)
+purr(p)
+purr(list(shapes.counter(3)))
+shapes.hit()
+shapes.hit()
+purr(shapes.hits)

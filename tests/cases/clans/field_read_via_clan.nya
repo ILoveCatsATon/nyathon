@@ -1,0 +1,3 @@
+clan A:
+    cat w: int = 3
+purr(A.w)

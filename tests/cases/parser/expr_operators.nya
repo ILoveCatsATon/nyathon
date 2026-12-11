@@ -1,0 +1,21 @@
+1 < x <= 10
+a not in b is not c
+k in d == awake
+a or b and c or d
+not not a
+a | b ^ c & d << 1 >> 2
+a - b - c
+a / b // c % d
+2 ** 3 ** 2
+2 ** -1
+-x.y(1)[0]
+~+a
+a ?? b ?? c
+1..10 by 2
+0..<n
+1..10 |> list
+(y := 1 + 2)
+x if a else y if b else z
+match(by, named, operator, case)
+myself.name
+[awake, asleep, void, 1.5, 0xFF, 'single', r"raw\n", True]

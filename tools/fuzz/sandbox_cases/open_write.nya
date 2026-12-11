@@ -1,0 +1,5 @@
+investigate:
+    cat f = open("x.txt", "w")
+    f.write("hi")
+catch ValueError as e:
+    purr(e.message)

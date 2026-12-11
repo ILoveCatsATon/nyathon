@@ -1,0 +1,36 @@
+adopt zoomies
+
+zoom think target():
+    wait_for zoomies.sleep(0.02)
+    purr("target done")
+    bring_back "answer"
+
+zoom think waiter(name, t):
+    purr("{name} got {wait_for t}")
+    bring_back name
+
+zoom think boom():
+    wait_for zoomies.sleep(0.02)
+    hiss ValueError("gone")
+
+zoom think main():
+    cat t = zoomies.spawn(target())
+    cat w1 = zoomies.spawn(waiter("w1", t))
+    cat w2 = zoomies.spawn(waiter("w2", t))
+    cat w3 = zoomies.spawn(waiter("w3", t))
+    purr(wait_for t)
+    purr(wait_for w3)
+    purr(wait_for w1)
+    purr(wait_for w2)
+    cat b = zoomies.spawn(boom())
+    cat catchers = [zoomies.spawn(waiter("x", b)), zoomies.spawn(waiter("y", b))]
+    investigate:
+        wait_for catchers[0]
+    catch ValueError as e:
+        purr("x failed: {e}")
+    investigate:
+        wait_for catchers[1]
+    catch ValueError as e:
+        purr("y failed: {e}")
+
+zoomies.run(main())

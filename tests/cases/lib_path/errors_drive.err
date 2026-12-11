@@ -1,0 +1,1 @@
+ValueError: path.relative() can't relate 'C:\a' to 'D:\b' (different drives).

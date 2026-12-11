@@ -1,0 +1,24 @@
+Program
+  Clan Cat
+    members:
+      Decl
+        targets:
+          Name lives
+        type:
+          Name int
+        value:
+          Int 9
+      Decl
+        targets:
+          Name species
+        value:
+          String "cat"
+      Func born method
+        params:
+          Param name
+        Block
+          Assign
+            targets:
+              Attr name
+                Myself
+            Name name

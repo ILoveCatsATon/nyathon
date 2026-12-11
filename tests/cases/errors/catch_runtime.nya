@@ -1,0 +1,9 @@
+investigate:
+    cat x = 1 / 0
+catch ZeroDivisionError as e:
+    purr(e)
+cat items = [1, 2]
+investigate:
+    purr(items[9])
+catch IndexError as e:
+    purr(e.type)

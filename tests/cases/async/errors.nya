@@ -1,0 +1,23 @@
+adopt zoomies
+
+zoom think inner():
+    wait_for zoomies.sleep(0.01)
+    hiss ValueError("deep")
+
+zoom think middle():
+    wait_for inner()
+    purr("not reached")
+
+zoom think main():
+    investigate:
+        wait_for middle()
+    catch ValueError as e:
+        purr("caught {e}")
+    always:
+        purr("always")
+    purr("again")
+    wait_for middle()
+    purr("not reached either")
+
+zoomies.run(main())
+purr("not reached at the end")

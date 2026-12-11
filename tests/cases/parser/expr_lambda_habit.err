@@ -1,0 +1,2 @@
+SyntaxError
+Nyathon uses 'kitten' instead of 'lambda': kitten(x): x * 2

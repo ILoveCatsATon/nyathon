@@ -1,0 +1,4 @@
+adopt filesystem
+filesystem.make_dir("nya_test_tmp_ne")
+filesystem.write_text("nya_test_tmp_ne/f.txt", "x")
+filesystem.remove_dir("nya_test_tmp_ne")

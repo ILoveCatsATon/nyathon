@@ -1,0 +1,6 @@
+clan Vector:
+    cat x: int
+    think operator *(k) => Vector(myself.x * k)
+cat v = Vector(2)
+purr(v * 3)
+purr(3 * v)

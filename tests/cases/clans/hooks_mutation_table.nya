@@ -1,0 +1,18 @@
+cat big = {}
+cat flag = []
+clan K:
+    cat d: dict
+    think hash() => 7
+cat k1 = K({})
+clan Evil:
+    think hash():
+        if len(flag) > 0:
+            flag.pop()
+            shoo big[k1]
+        bring_back 1
+cat e = Evil()
+k1.d = {e: 1}
+cat k2 = K({e: 1})
+big[k1] = "a"
+flag.append(1)
+purr(big[k2])

@@ -1,0 +1,2 @@
+adopt helper
+purr(helper, type(helper))

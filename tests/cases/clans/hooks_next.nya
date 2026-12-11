@@ -1,0 +1,19 @@
+clan Countdown:
+    cat n: int = 0
+    think born(n):
+        myself.n = n
+    think next():
+        if myself.n == 0:
+            hiss StopIteration()
+        cat v = myself.n
+        myself.n -= 1
+        bring_back v
+for x in Countdown(3):
+    purr(x)
+cat c = Countdown(1)
+purr(next(c))
+purr(next(c, "end"))
+purr(iter(c) is c)
+purr(list(Countdown(4)), [x * 2 for x in Countdown(2)])
+purr(list(map(kitten(x): x + 1, Countdown(3))))
+purr(2 in Countdown(3), 9 in Countdown(3))

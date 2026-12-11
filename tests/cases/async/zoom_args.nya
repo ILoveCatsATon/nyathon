@@ -1,0 +1,22 @@
+adopt zoomies
+
+zoom think f(a, b=2, *r, **k) -> int:
+    wait_for zoomies.sleep(0.01)
+    bring_back a + b + len(r) + len(k)
+
+zoom think bad(a) -> int:
+    bring_back "text"
+
+zoom think main():
+    purr(wait_for f(1))
+    purr(wait_for f(1, 5))
+    purr(wait_for f(1, 5, 7, 8))
+    purr(wait_for f(1, x=1, y=2))
+    purr(wait_for f(a=3, b=4))
+    purr(wait_for f(*[1, 2, 3], **{"z": 1}))
+    investigate:
+        wait_for bad(1)
+    catch TypeError as e:
+        purr(e)
+
+zoomies.run(main())

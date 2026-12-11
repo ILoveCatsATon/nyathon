@@ -1,0 +1,8 @@
+purr(1) if a
+scratch unless b
+bring_back void unless valid
+cat mood = "happy" if fed else "grumpy"
+purr(2) if c else purr(3)
+leap rows if x < 0
+x += 1 if y
+nap; purr(6) unless z

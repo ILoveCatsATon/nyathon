@@ -1,0 +1,2 @@
+adopt collections
+collections.Stack().pop()

@@ -1,0 +1,1 @@
+TypeError: path.join() argument 'parts' must be a str, got int.

@@ -1,0 +1,15 @@
+think greet(name, greeting = "Hello"):
+    purr("{greeting}, {name}!")
+think area(w: float, h: float) -> float:
+    bring_back w * h
+think square(x) => x * x
+think total(*nums, **options):
+    bring_back sum(nums)
+think connect(host, *, port = 80):
+    nap
+think nothing():
+    bring_back
+think pair() -> tuple: bring_back 1, 2
+@loud
+@cache.memo(3)
+think hi(name) => "hi {name}"

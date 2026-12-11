@@ -1,0 +1,11 @@
+ValueError: zoomies.spawn() needs a running loop; start one with zoomies.run(main()).
+TypeError: zoomies.spawn() needs a zoom call like main(), got int.
+ValueError: The task 'slow' isn't finished yet.
+waiter got ValueError: boom
+awake
+result again ValueError: boom
+wait again ValueError: boom
+1
+ValueError: The zoom call 'slow' was already waited for.
+ValueError: The zoom call 'slow' was already waited for.
+1

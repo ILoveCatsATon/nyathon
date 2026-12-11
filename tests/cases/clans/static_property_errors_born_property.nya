@@ -1,0 +1,3 @@
+clan A:
+    @property
+    think born() => 1

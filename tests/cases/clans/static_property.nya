@@ -1,0 +1,43 @@
+clan Cat:
+    cat species = "Felis catus"
+
+    think born(name, lives = 9):
+        myself.name = name
+        myself.lives = lives
+
+    @static
+    think kinds() => ["house", "wild"]
+
+    @static
+    think greet(who, times = 1) => "hello {who}" * times
+
+    @property
+    think nine_lives() => myself.lives == 9
+
+    @property
+    think lives_left() => myself.lives
+
+    @lives_left.setter
+    think lives_left(n):
+        myself.lives = n
+        bring_back 99
+
+cat c = Cat("Mochi")
+purr(Cat.kinds(), c.kinds())
+purr(Cat.greet("you", 2), c.greet("me"))
+purr(c.nine_lives)
+c.lives_left = 3
+purr(c.lives_left, c.nine_lives)
+purr(Cat.lives_left)
+purr(type(Cat.kinds), isinstance(c, Cat))
+c.lives_left += 4
+purr(c.lives)
+
+clan Lion(Cat):
+    think born(name):
+        elder.born(name, 7)
+    think roar() => "{myself.name} has {myself.lives_left} lives, {elder.lives_left}"
+
+cat l = Lion("Leo")
+l.lives_left = 5
+purr(l.roar(), l.kinds())

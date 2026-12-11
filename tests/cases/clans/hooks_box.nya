@@ -1,0 +1,21 @@
+clan Box:
+    cat toys = []
+    think born():
+        myself.toys = ["yarn", "mouse"]
+    think length() => len(myself.toys)
+    think contains(toy) => toy in myself.toys
+    think call(toy):
+        myself.toys.append(toy)
+    think iterate():
+        for t in myself.toys:
+            drop t
+cat b = Box()
+purr(len(b))
+purr("yarn" in b)
+purr("x" not in b)
+b("ball")
+purr(len(b))
+purr([t for t in b], list(b), sorted(b), [*b])
+cat first, second, third = b
+purr(first, second, third)
+purr(sum(len(t) for t in b), any(t == "mouse" for t in b), max(b))

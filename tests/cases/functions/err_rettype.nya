@@ -1,0 +1,3 @@
+think area(w, h) -> float:
+    bring_back "x"
+area(1, 2)

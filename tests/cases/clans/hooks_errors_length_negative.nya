@@ -1,0 +1,3 @@
+clan C:
+    think length() => -1
+purr(len(C()))

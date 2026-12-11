@@ -1,0 +1,19 @@
+cat n = 0
+until n == 3:
+    n += 1
+purr(n)
+while n > 0:
+    n -= 1
+purr(n)
+repeat 3:
+    purr("meow")
+repeat 0:
+    purr("never")
+cat k = 0
+repeat:
+    k += 1
+    scratch if k == 4
+purr(k)
+for i in 1..5:
+    leap if i % 2 == 0
+    purr(i)

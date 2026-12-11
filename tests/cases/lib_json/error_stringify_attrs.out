@@ -1,0 +1,2 @@
+Can't turn inf into JSON. void void
+JSON object keys must be strings, got int 1.

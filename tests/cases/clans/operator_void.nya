@@ -1,0 +1,5 @@
+clan Vector:
+    cat x: int
+    think operator +(o):
+        cat s = myself.x + o.x
+purr(Vector(1) + Vector(2))

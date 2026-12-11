@@ -1,0 +1,31 @@
+breed Color:
+    RED
+    GREEN
+    RGB(r, g, b)
+clan Plain:
+    cat x = 1
+clan Mine:
+    think hello(name: str):
+        """Waves at name."""
+        bring_back name
+cat lam = kitten(x, y): x + y
+cat inst = Mine()
+
+purr("-- help(help)")
+help(help)
+purr("-- breed")
+help(Color)
+purr("-- variant")
+help(Color.RED)
+purr("-- payload variant")
+help(Color.RGB(1, 2, 3))
+purr("-- bound method")
+help(inst.hello)
+purr("-- lambda")
+help(lam)
+purr("-- no note, no methods")
+help(Plain)
+purr("-- empty string")
+help("")
+purr("-- last")
+help(1, 2)

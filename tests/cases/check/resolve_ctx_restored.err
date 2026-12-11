@@ -1,0 +1,5 @@
+SyntaxError: 'myself' can only be used inside a clan's methods.
+  Line: 2
+SyntaxError: 'bring_back' can only be used inside a function.
+  Line: 4
+2 problems found.

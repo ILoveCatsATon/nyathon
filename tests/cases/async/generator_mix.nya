@@ -1,0 +1,45 @@
+adopt zoomies
+
+think count(n):
+    investigate:
+        for i in range(n):
+            drop i
+    always:
+        purr("count closed")
+
+zoom think job(n):
+    wait_for zoomies.sleep(0.01)
+    bring_back n * 10
+
+zoom think consume():
+    cat total = 0
+    for x in count(4):
+        wait_for zoomies.sleep(0.01)
+        total += x
+    bring_back total
+
+zoom think half():
+    cat g = count(10)
+    purr(next(g))
+    wait_for zoomies.sleep(0.01)
+    purr(next(g))
+    wait_for zoomies.sleep(0.01)
+    purr(next(g))
+    g.close()
+    bring_back "half done"
+
+purr(zoomies.run(consume()))
+purr(zoomies.run(half()))
+
+think runner():
+    drop zoomies.run(job(1))
+    drop zoomies.run(job(2))
+
+for v in runner():
+    purr(v)
+
+think nested_gen():
+    drop 1
+    drop zoomies.run(consume())
+
+purr(list(nested_gen()))

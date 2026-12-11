@@ -1,0 +1,1 @@
+TypeError: Point() argument 'x' should be float but got str "a".

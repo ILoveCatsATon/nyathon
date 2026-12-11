@@ -1,0 +1,4 @@
+:load tests/cases/repl/load_dir/boom.nya
+adopt sub
+:load tests/cases/repl/load_dir/helper.nya
+"ok"

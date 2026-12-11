@@ -1,0 +1,5 @@
+clan Cat:
+    think born():
+        bring_back 1
+
+purr(Cat())

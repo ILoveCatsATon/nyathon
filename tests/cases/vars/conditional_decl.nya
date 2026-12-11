@@ -1,0 +1,2 @@
+cat x = 1 if asleep
+purr(x)

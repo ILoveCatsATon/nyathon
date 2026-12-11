@@ -1,0 +1,125 @@
+Program
+  ExprStmt
+    List
+      Int 1
+      Int 2
+      Int 3
+  ExprStmt
+    List
+  ExprStmt
+    Tuple
+      Int 1
+  ExprStmt
+    Tuple
+  ExprStmt
+    Tuple
+      Int 1
+      Int 2
+  ExprStmt
+    Int 1
+  ExprStmt
+    Dict
+      String "a"
+      Int 1
+      String "b"
+      Int 2
+  ExprStmt
+    Set
+      Int 1
+      Int 2
+  ExprStmt
+    Dict
+  ExprStmt
+    List
+      Starred
+        Name a
+      Int 4
+  ExprStmt
+    Dict
+      DoubleStarred
+        Name d
+      String "lives"
+      Int 9
+  ExprStmt
+    ListComp
+      Binary *
+        Name x
+        Name x
+      fors:
+        CompFor
+          targets:
+            Name x
+          Name xs
+          conds:
+            Compare >
+              Name x
+              Int 0
+  ExprStmt
+    ListComp
+      Name x
+      fors:
+        CompFor
+          targets:
+            Name t
+          Name it
+          conds:
+            Name c
+        CompFor
+          targets:
+            Name u
+          Name it2
+  ExprStmt
+    ListComp
+      Tuple
+        Name a
+        Name b
+      fors:
+        CompFor
+          targets:
+            Name a
+            Name b
+          Name pairs
+          conds:
+            Name a
+            Name b
+  ExprStmt
+    DictComp
+      Name k
+      Name v
+      fors:
+        CompFor
+          targets:
+            Name k
+            Name v
+          Name pairs
+  ExprStmt
+    SetComp
+      Binary %
+        Name x
+        Int 3
+      fors:
+        CompFor
+          targets:
+            Name x
+          Name nums
+  ExprStmt
+    ListComp
+      Name x
+      fors:
+        CompFor
+          targets:
+            List
+              Name a
+              Starred
+                Name b
+          Name rows
+  ExprStmt
+    ListComp
+      Name x
+      fors:
+        CompFor
+          targets:
+            DictPatternTarget
+              Name name
+              Name age
+          Name pets

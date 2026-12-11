@@ -1,0 +1,16 @@
+<type int> <type float> <type str> <type list> <type tuple> <type dict> <type set> <type bool>
+<type void> <type range> <type function> <type function>
+awake awake asleep
+awake asleep asleep awake
+awake awake asleep awake
+awake awake asleep
+<type ValueError> awake
+"a" 1 [1, "b"] void "tab\there"
+0xff -0xff 0x0 0b101 -0b10 A 🐱 65 233 128049
+3 2.5 0.5 0
+awake awake asleep
+awake 1
+awake
+awake asleep dflt x
+["capitalize", "center", "contains"] awake ["born", "message", "type"]
+awake

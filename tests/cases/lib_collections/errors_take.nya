@@ -1,0 +1,2 @@
+adopt collections
+collections.take([1], -1)

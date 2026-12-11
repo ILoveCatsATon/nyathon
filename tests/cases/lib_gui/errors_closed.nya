@@ -1,0 +1,4 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.close()
+w.rect(0, 0, 1, 1, "red")

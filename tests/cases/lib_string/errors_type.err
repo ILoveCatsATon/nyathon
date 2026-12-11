@@ -1,0 +1,1 @@
+TypeError: string.upper() argument 's' must be a str, got int.

@@ -1,0 +1,2 @@
+think g(): bring_back 1
+cat x = wait_for g()

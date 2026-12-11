@@ -1,0 +1,16 @@
+think nums():
+    drop 1
+    drop 2
+    drop 3
+clan Stream:
+    cat g = 0
+    think born():
+        myself.g = nums()
+    think iterate() => myself.g
+cat s = Stream()
+for x in s:
+    purr(x)
+    scratch
+for x in s:
+    purr(x)
+purr(list(s))

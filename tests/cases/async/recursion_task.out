@@ -1,0 +1,2 @@
+caught: RecursionError: Too much recursion inside the task 'rec'.
+still running

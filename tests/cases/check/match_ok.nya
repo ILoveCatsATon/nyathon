@@ -1,0 +1,74 @@
+breed Mood:
+    HAPPY
+    GRUMPY
+
+clan Rect:
+    cat w: int
+    cat h: int
+
+fixed LIMIT = 10
+
+clan Limits:
+    fixed LOW = 10
+
+think classify(v):
+    match v:
+        case 0 | 1 | 2:
+            nap
+        case -1 | -2.5:
+            nap
+        case "yes" | "no":
+            nap
+        case awake | asleep | void:
+            nap
+        case 1..9:
+            nap
+        case 1..<9 by 2:
+            nap
+        case -5..Mood.HAPPY:
+            nap
+        case Mood.HAPPY | Mood.GRUMPY:
+            nap
+        case [a, b, *rest] if a > b:
+            purr(a, b, rest)
+        case [first, *_]:
+            purr(first)
+        case (p, q):
+            purr(p + q)
+        case (single) if single:
+            purr(single)
+        case ():
+            nap
+        case {"type": "dot", "x": px}:
+            purr(px)
+        case {Mood.HAPPY: mood_val, 3: three}:
+            purr(mood_val, three)
+        case Rect(w, h: tall) as shape:
+            purr(w, tall, shape)
+        case int(n) if n > 0:
+            purr(n)
+        case [[inner, _], {"k": deep}] | [inner, deep]:
+            purr(inner, deep)
+        case other:
+            purr(other)
+
+think label(n) => match n:
+    case 0 => "none"
+    case Limits.LOW..99 => "many"
+    case _ => "some"
+
+think pick(n):
+    cat r = match n:
+        case 1 => "one"
+        case _ => "other"
+    bring_back match r:
+        case "one" => 1
+        case x => x
+
+cat g = match 3:
+    case 3 => "three"
+    case _ => "?"
+g = match g:
+    case "three" => 3
+    case _ => 0
+purr(classify, label, pick, g)

@@ -1,0 +1,4 @@
+@cache(1 +)
+think f():
+    nap
+cat z = 

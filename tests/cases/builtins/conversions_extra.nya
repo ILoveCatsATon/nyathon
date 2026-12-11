@@ -1,0 +1,57 @@
+purr(float("  2.5  "), int("+5"), int("0b11", 2), int("zz", 36))
+investigate:
+    float("1_0")
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    float("0x10")
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    int("5", 10, 3)
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    int(5, 2)
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    int("5", 1)
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    int("99999999999999999999")
+catch OverflowError as e:
+    purr(e.message)
+investigate:
+    int(float("nan"))
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    int(1e30)
+catch OverflowError as e:
+    purr(e.message)
+investigate:
+    int([1])
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    dict([1, 2])
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    dict([[1, 2, 3]])
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    set([[1]])
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    list(5)
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    range("a")
+catch TypeError as e:
+    purr(e.message)

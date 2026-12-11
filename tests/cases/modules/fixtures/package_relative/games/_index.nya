@@ -1,0 +1,3 @@
+purr("index")
+cat title = "Games"
+adopt games.snake

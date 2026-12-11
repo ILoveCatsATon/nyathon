@@ -1,0 +1,11 @@
+Program
+  ExprStmt
+    GenExp
+      Binary *
+        Name x
+        Name x
+      fors:
+        CompFor
+          targets:
+            Name x
+          Name xs

@@ -1,0 +1,17 @@
+think fib(n):
+    if n < 2:
+        bring_back n
+    bring_back fib(n - 1) + fib(n - 2)
+
+cat toys = ["ball", "mouse", "yarn"]
+cat counts = {}
+for t in toys:
+    counts[t] = len(t)
+purr(fib(15))
+purr(counts)
+purr("meow".upper())
+investigate:
+    hiss ValueError("plain error")
+catch ValueError as e:
+    purr(e.message)
+purr(sum([i * i for i in range(10)]))

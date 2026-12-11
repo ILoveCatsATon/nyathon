@@ -1,0 +1,2 @@
+SyntaxError
+'adopt' only works at the top level of a file, not inside a function.

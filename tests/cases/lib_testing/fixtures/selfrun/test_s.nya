@@ -1,0 +1,4 @@
+adopt testing
+testing.test("a", kitten(): testing.expect(awake))
+testing.run()
+testing.test("b", kitten(): testing.expect(asleep))

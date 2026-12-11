@@ -1,0 +1,13 @@
+cat e = ValueError("bad")
+purr(e.type)
+purr(e.message)
+cat blank = KeyError()
+purr("[{blank.message}]")
+investigate:
+    hiss e
+catch ValueError as got:
+    purr(got.message)
+investigate:
+    ValueError("a", "b")
+catch TypeError as t:
+    purr(t.message)

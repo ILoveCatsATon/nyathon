@@ -1,0 +1,3 @@
+think f(**kw):
+    bring_back kw
+f(**{1: 2})

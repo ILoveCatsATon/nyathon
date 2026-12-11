@@ -1,0 +1,7 @@
+investigate:
+    hiss ValueError("bad")
+catch ValueError as e:
+    purr(e.type)
+    purr(e.message)
+    purr(e)
+purr("after")

@@ -1,0 +1,4 @@
+cat x = 3
+cat s = "a"
+cat l = [1, "b"]
+purr("{x=} {s=} {l=} {x + 1=} {x=:>4}")

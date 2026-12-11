@@ -1,0 +1,4 @@
+union caught ValueError
+union caught KeyError
+index caught i
+outer: ValueError

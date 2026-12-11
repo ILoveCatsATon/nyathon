@@ -1,0 +1,4 @@
+adopt os
+defer purr("top defer")
+purr("go")
+os.exit(7)

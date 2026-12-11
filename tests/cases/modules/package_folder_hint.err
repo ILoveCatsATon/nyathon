@@ -1,0 +1,2 @@
+ImportError: no module named 'games.snake'.
+Inside the games folder, adopt its files by their own name: adopt snake.

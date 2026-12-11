@@ -1,0 +1,11 @@
+think gen():
+    drop 1
+    hiss ValueError("bad")
+
+cat g = gen()
+purr(next(g))
+investigate:
+    next(g)
+catch ValueError as e:
+    purr("caught", e)
+purr(next(g, "done"))

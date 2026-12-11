@@ -1,0 +1,11 @@
+think d(x) => x
+@d
+clan Cat:
+    @static
+    think kinds() => 1
+    @property
+    think lives() => 9
+    @lives.setter
+    think lives(n): nap
+    @d
+    think plain(): nap

@@ -1,0 +1,13 @@
+adopt gui
+cat w = gui.window("t", 200, 100, hidden=awake)
+w.clear("navy")
+cat l = w.label(0, 50, "é")
+w.show()
+purr(w.pixel(0, 50), w.pixel(2, 52))
+l.text = "x"
+purr(l.text, l)
+l.x = 5.4
+purr(l.x, l.y)
+w.label(0, 0, "é", color="red")
+w.show()
+purr(w.pixel(0, 0))

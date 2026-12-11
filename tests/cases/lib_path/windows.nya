@@ -1,0 +1,11 @@
+adopt path
+if path.sep == "\\":
+    purr(path.join("C:\\x", "y/z"))
+    purr(path.parts("C:/Users/x"))
+    purr(path.is_absolute("/x"))
+    purr(path.dirname("a\\b/c"))
+else:
+    purr("C:\\x\\y\\z")
+    purr(["C:\\", "Users", "x"])
+    purr(asleep)
+    purr("a\\b")

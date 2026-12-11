@@ -1,0 +1,6 @@
+breed Shape:
+    Rect(w, h)
+
+match 3:
+    case Shape.Rect(5, w: 1):
+        purr("x")

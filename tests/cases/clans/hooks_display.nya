@@ -1,0 +1,10 @@
+clan Cat:
+    think born(name):
+        myself.name = name
+    think to_string() => "Cat({myself.name})"
+cat c = Cat("Mochi")
+purr(c)
+purr([c, c])
+purr("{c}!")
+purr(str(c) + "?", repr(c))
+purr({"k": c}, (c,), {c: 1}.keys())

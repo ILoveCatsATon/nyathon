@@ -1,0 +1,4 @@
+adopt filesystem
+filesystem.write_text("nya_test_tmp_mf.txt", "x")
+filesystem.make_dir("nya_test_tmp_mfd")
+filesystem.move("nya_test_tmp_mf.txt", "nya_test_tmp_mfd")

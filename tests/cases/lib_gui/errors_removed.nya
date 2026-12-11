@@ -1,0 +1,5 @@
+adopt gui
+cat w = gui.window("t", 200, 100, hidden=awake)
+cat l = w.label(0, 0, "x")
+l.remove()
+l.text = "y"

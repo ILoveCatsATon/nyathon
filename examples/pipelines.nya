@@ -1,0 +1,19 @@
+# Pipelines and comprehensions
+think double(x) => x * 2
+cat total = [3, -1, 4, -5, 9]
+    |> filter(kitten(n): n > 0, _)
+    |> map(double, _)
+    |> sum
+purr("total:", total)
+purr("  Mochi the Cat  " |> str.trim |> str.upper)
+
+cat squares = [n * n for n in 1..8]
+purr(squares)
+cat evens = [n for n in squares if n % 2 == 0]
+purr(evens)
+cat lengths = {w: len(w) for w in ["purr", "meow", "hiss"]}
+purr(lengths)
+cat words = "the quick brown cat".split()
+purr(words |> list.join(_, "-"))
+cat [first, *rest] = words
+purr(first, rest)

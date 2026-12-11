@@ -1,0 +1,6 @@
+think countdown(n):
+    while n > 0:
+        drop n
+        n -= 1
+
+next(countdown(0))

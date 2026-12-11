@@ -1,0 +1,3 @@
+SyntaxError
+Nyathon uses 'myself' instead of 'self'.
+'myself' is always available in methods — remove it from the parameter list.

@@ -1,0 +1,5 @@
+adopt testing
+investigate:
+    testing.expect(1 == 2)
+catch InsistError as e:
+    purr(dir(e))

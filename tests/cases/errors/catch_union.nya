@@ -1,0 +1,26 @@
+think run(kind):
+    investigate:
+        if kind == 1:
+            hiss ValueError("v")
+        elif kind == 2:
+            hiss KeyError("k")
+        else:
+            hiss IndexError("i")
+    catch ValueError | KeyError as e:
+        purr("union caught {e.type}")
+    catch IndexError as e:
+        purr("index caught {e.message}")
+    catch Error:
+        purr("never")
+
+run(1)
+run(2)
+run(3)
+
+investigate:
+    investigate:
+        hiss ValueError("parent")
+    catch KeyError:
+        purr("wrong")
+catch Error as e:
+    purr("outer: {e.type}")

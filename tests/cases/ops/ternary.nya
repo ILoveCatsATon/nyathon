@@ -1,0 +1,9 @@
+purr(1 if awake else 2, 1 if asleep else 2)
+unless asleep:
+    purr("unless")
+if asleep:
+    purr("no")
+elif asleep:
+    purr("no")
+else:
+    purr("else")

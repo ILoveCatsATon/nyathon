@@ -1,0 +1,20 @@
+Program
+  Clan V
+    members:
+      Decl
+        targets:
+          Name x
+        type:
+          Name int
+      Func operator + method
+        params:
+          Param o
+        Call
+          Name V
+          args:
+            Int 1
+      Func operator unary - method
+        Call
+          Name V
+          args:
+            Int 2

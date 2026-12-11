@@ -1,0 +1,4 @@
+adopt json
+cat xs = [1]
+xs.append(xs)
+json.stringify(xs)

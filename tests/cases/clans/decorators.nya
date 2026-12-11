@@ -1,0 +1,81 @@
+think loud(fn):
+    think wrapper(*args, **kw) => fn(*args, **kw).upper()
+    bring_back wrapper
+
+clan Cat:
+    think born(name):
+        myself.name = name
+
+    @loud
+    think speak() => "{myself.name} says meow"
+
+    @loud
+    think shout(word, times = 1) => word * times
+
+purr(Cat("Mochi").speak())
+purr(Cat("Mochi").shout("ab", times = 2))
+
+cat registry = []
+think register(c):
+    registry.append(c)
+    bring_back c
+
+@register
+clan Dog:
+    think speak() => "woof"
+
+purr(registry)
+purr(Dog().speak())
+
+think factory(c):
+    think make(*args) => c(*args)
+    bring_back make
+
+@factory
+clan Bird:
+    think born(name):
+        myself.name = name
+
+purr(Bird)
+purr(Bird("Tweety").name)
+
+# bottom-up order, arguments evaluated top to bottom
+cat log = []
+think tag(label):
+    log.append("eval " + label)
+    think deco(fn):
+        log.append("apply " + label)
+        bring_back fn
+    bring_back deco
+
+clan Fox:
+    @tag("a")
+    @tag("b")
+    think run() => "run"
+
+@tag("c")
+@tag("d")
+clan Wolf:
+    nap
+
+purr(log)
+
+# decorators see the enclosing function's locals
+think build():
+    cat prefix = "<"
+    think wrap(fn):
+        think w(*a) => prefix + fn(*a)
+        bring_back w
+    clan Local:
+        @wrap
+        think hi() => "hi"
+    bring_back Local()
+
+purr(build().hi())
+
+# a decorator result that is not a function becomes the member as is
+think make_five(fn) => 5
+clan Odd:
+    @make_five
+    think five() => 0
+purr(Odd().five)

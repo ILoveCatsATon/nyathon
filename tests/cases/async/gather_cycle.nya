@@ -1,0 +1,89 @@
+adopt zoomies
+
+cat box = []
+
+zoom think child():
+    wait_for zoomies.sleep(0.01)
+    investigate:
+        wait_for box[0]
+    catch ValueError as e:
+        purr("child: {e}")
+    bring_back "child done"
+
+zoom think main():
+    purr("main starts")
+    investigate:
+        wait_for zoomies.gather(box[0])
+    catch ValueError as e:
+        purr(e)
+    purr(wait_for zoomies.gather(zoomies.spawn(child())))
+    purr(wait_for zoomies.gather(child()))
+    bring_back "main done"
+
+zoom think top():
+    box.append(zoomies.spawn(main()))
+    bring_back wait_for box[0]
+
+purr(zoomies.run(top()))
+
+zoom think link_a():
+    wait_for zoomies.sleep(0.01)
+    bring_back wait_for box[1]
+
+zoom think link_b():
+    wait_for zoomies.sleep(0.01)
+    bring_back wait_for zoomies.gather(box[2])
+
+zoom think link_c():
+    wait_for zoomies.sleep(0.02)
+    investigate:
+        wait_for box[0]
+    catch ValueError as e:
+        purr("c: {e}")
+    bring_back "c done"
+
+zoom think chain():
+    box.clear()
+    box.append(zoomies.spawn(link_a()))
+    box.append(zoomies.spawn(link_b()))
+    box.append(zoomies.spawn(link_c()))
+    purr(wait_for box[0])
+
+zoomies.run(chain())
+
+zoom think plain_a():
+    wait_for zoomies.sleep(0.01)
+    bring_back wait_for box[1]
+
+zoom think plain_b():
+    wait_for zoomies.sleep(0.01)
+    bring_back wait_for box[2]
+
+zoom think plain_c():
+    wait_for zoomies.sleep(0.02)
+    investigate:
+        wait_for box[0]
+    catch ValueError as e:
+        purr("c: {e}")
+    bring_back "c done"
+
+zoom think plain_chain():
+    box.clear()
+    box.append(zoomies.spawn(plain_a()))
+    box.append(zoomies.spawn(plain_b()))
+    box.append(zoomies.spawn(plain_c()))
+    purr(wait_for box[0])
+
+zoomies.run(plain_chain())
+
+zoom think sink(n):
+    wait_for zoomies.sleep(0.01)
+    bring_back n
+
+zoom think fan():
+    cat a = zoomies.spawn(sink(1))
+    cat b = zoomies.spawn(sink(2))
+    purr(wait_for zoomies.gather(a, b, sink(3)))
+    purr(wait_for zoomies.gather(a, b))
+
+zoomies.run(fan())

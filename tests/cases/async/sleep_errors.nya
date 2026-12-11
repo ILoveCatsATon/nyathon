@@ -1,0 +1,46 @@
+adopt zoomies
+adopt math
+
+investigate:
+    zoomies.sleep("a")
+catch TypeError as e:
+    purr(e)
+
+investigate:
+    zoomies.sleep(-1)
+catch ValueError as e:
+    purr(e)
+
+investigate:
+    zoomies.sleep(awake)
+catch TypeError as e:
+    purr(e)
+
+investigate:
+    zoomies.sleep(math.inf)
+catch ValueError as e:
+    purr(e)
+
+investigate:
+    zoomies.sleep(math.nan)
+catch ValueError as e:
+    purr(e)
+
+zoom think main():
+    cat w = zoomies.sleep(0.01)
+    purr(w)
+    purr(type(w))
+    wait_for w
+    investigate:
+        wait_for w
+    catch ValueError as e:
+        purr(e)
+    investigate:
+        wait_for 5
+    catch TypeError as e:
+        purr(e)
+    wait_for zoomies.sleep(0)
+    wait_for zoomies.sleep(0.01)
+    purr("slept")
+
+zoomies.run(main())

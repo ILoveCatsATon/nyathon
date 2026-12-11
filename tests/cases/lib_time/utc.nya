@@ -1,0 +1,7 @@
+adopt time
+purr(time.utc(0))
+cat p = time.utc(951825600)
+purr(p.year, p.month, p.day, p.hour, p.weekday, p.yearday)
+purr(time.utc(0) == time.utc(0), time.utc(0) == time.utc(1))
+purr(time.utc(-62135596800).year, time.utc(253402300799).year)
+purr(time.utc(1.9).second)

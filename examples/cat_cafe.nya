@@ -1,0 +1,71 @@
+# Cat Cafe: breeds, clans, errors, generators and match working together.
+breed Drink:
+    Milk
+    Tea(sugar)
+    Latte(shots, price)
+
+think cost(d) => match d:
+    case Drink.Milk => 200
+    case Drink.Tea(s) => 250 + s * 10
+    case Drink.Latte(shots, p) => p + shots * 50
+
+clan Cat:
+    think born(name):
+        myself.name = name
+        myself.naps = 0
+    think to_string() => "{myself.name} the cat"
+    @property
+    think sleepy() => myself.naps >= 2
+    think doze():
+        myself.naps += 1
+
+clan Kitten(Cat):
+    think born(name):
+        elder.born(name)
+        myself.naps = 1
+    think to_string() => "little " + elder.to_string()
+
+clan Order:
+    cat table: int
+    cat cents: int
+    think operator +(o) => Order(myself.table, myself.cents + o.cents)
+
+clan Spilled(Error):
+    nap
+
+think brew(d):
+    unless isinstance(d, Drink):
+        hiss Spilled("can't brew {d}")
+    bring_back cost(d)
+
+think orders(drinks):
+    cat table = 0
+    for d in drinks:
+        table += 1
+        drop Order(table, brew(d))
+
+cat mochi = Kitten("Mochi")
+purr(mochi)
+mochi.doze()
+purr(mochi.sleepy, mochi.naps)
+cat tom = Cat("Tom")
+purr(tom, tom.sleepy)
+
+cat menu = [Drink.Milk, Drink.Tea(2), Drink.Latte(2, 450)]
+for o in orders(menu):
+    match o:
+        case Order(t, c) if c >= 500:
+            purr("table {t}: fancy, {c} cents")
+        case Order(t, c):
+            purr("table {t}: {c} cents")
+
+cat bill = Order(0, 0)
+for o in orders(menu):
+    bill = bill + o
+purr(bill)
+purr(sum(o.cents for o in orders(menu)))
+
+investigate:
+    purr(brew("soup"))
+catch Spilled as e:
+    purr("Oops: {e.message}")

@@ -1,0 +1,36 @@
+investigate:
+    min([])
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    max()
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    len(5)
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    sum(["a"])
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    min(1, "a")
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    reduce(kitten(a, b): a, [])
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    sorted([1, 2], key=5)
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    sorted([1, 2], bad=5)
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    sum([9223372036854775807, 1])
+catch OverflowError as e:
+    purr(e.message)

@@ -1,0 +1,6 @@
+think make(k):
+    clan Box:
+        think get() => k
+    bring_back Box()
+
+purr(make(7).get())

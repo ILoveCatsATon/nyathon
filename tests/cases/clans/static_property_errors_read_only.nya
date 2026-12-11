@@ -1,0 +1,8 @@
+clan Cat:
+    @property
+    think lives() => 9
+
+cat c = Cat()
+purr(c.lives)
+c.lives = 3
+purr("not reached")

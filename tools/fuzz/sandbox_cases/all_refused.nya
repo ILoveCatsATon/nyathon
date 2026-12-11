@@ -1,0 +1,176 @@
+adopt filesystem
+adopt os
+adopt time
+adopt zoomies
+adopt gui
+
+investigate:
+    filesystem.exists("nofile.txt")
+    purr("NOT REFUSED: filesystem.exists")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.is_file("nofile.txt")
+    purr("NOT REFUSED: filesystem.is_file")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.is_dir("nodir")
+    purr("NOT REFUSED: filesystem.is_dir")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.read_text("nofile.txt")
+    purr("NOT REFUSED: filesystem.read_text")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.read_lines("nofile.txt")
+    purr("NOT REFUSED: filesystem.read_lines")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.write_text("nofile.txt", "x")
+    purr("NOT REFUSED: filesystem.write_text")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.append_text("nofile.txt", "x")
+    purr("NOT REFUSED: filesystem.append_text")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.create("nofile.txt")
+    purr("NOT REFUSED: filesystem.create")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.delete("nofile.txt")
+    purr("NOT REFUSED: filesystem.delete")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.make_dir("nodir")
+    purr("NOT REFUSED: filesystem.make_dir")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.remove_dir("nodir")
+    purr("NOT REFUSED: filesystem.remove_dir")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.list_dir("nodir")
+    purr("NOT REFUSED: filesystem.list_dir")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.copy("nofile.txt", "nofile2.txt")
+    purr("NOT REFUSED: filesystem.copy")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.move("nofile.txt", "nofile2.txt")
+    purr("NOT REFUSED: filesystem.move")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.info("nofile.txt")
+    purr("NOT REFUSED: filesystem.info")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.size("nofile.txt")
+    purr("NOT REFUSED: filesystem.size")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.cwd()
+    purr("NOT REFUSED: filesystem.cwd")
+catch Error as e:
+    purr(e.message)
+investigate:
+    filesystem.chdir("nodir")
+    purr("NOT REFUSED: filesystem.chdir")
+catch Error as e:
+    purr(e.message)
+investigate:
+    os.env("NYA_NOPE")
+    purr("NOT REFUSED: os.env")
+catch Error as e:
+    purr(e.message)
+investigate:
+    os.set_env("NYA_NOPE", "1")
+    purr("NOT REFUSED: os.set_env")
+catch Error as e:
+    purr(e.message)
+investigate:
+    os.env_all()
+    purr("NOT REFUSED: os.env_all")
+catch Error as e:
+    purr(e.message)
+investigate:
+    os.cwd()
+    purr("NOT REFUSED: os.cwd")
+catch Error as e:
+    purr(e.message)
+investigate:
+    os.hostname()
+    purr("NOT REFUSED: os.hostname")
+catch Error as e:
+    purr(e.message)
+investigate:
+    os.username()
+    purr("NOT REFUSED: os.username")
+catch Error as e:
+    purr(e.message)
+investigate:
+    os.home()
+    purr("NOT REFUSED: os.home")
+catch Error as e:
+    purr(e.message)
+investigate:
+    os.temp_dir()
+    purr("NOT REFUSED: os.temp_dir")
+catch Error as e:
+    purr(e.message)
+investigate:
+    time.sleep(1000000000)
+    purr("NOT REFUSED: time.sleep")
+catch Error as e:
+    purr(e.message)
+investigate:
+    zoomies.sleep(1000000)
+    purr("NOT REFUSED: zoomies.sleep")
+catch Error as e:
+    purr(e.message)
+investigate:
+    zoomies.timeout(0, 1)
+    purr("NOT REFUSED: zoomies.timeout")
+catch Error as e:
+    purr(e.message)
+investigate:
+    gui.window("t", 10, 10)
+    purr("NOT REFUSED: gui.window")
+catch Error as e:
+    purr(e.message)
+investigate:
+    gui.run(0, 0)
+    purr("NOT REFUSED: gui.run")
+catch Error as e:
+    purr(e.message)
+investigate:
+    open("nofile.txt", "w")
+    purr("NOT REFUSED: open")
+catch Error as e:
+    purr(e.message)
+investigate:
+    meow("p")
+    purr("NOT REFUSED: meow")
+catch Error as e:
+    purr(e.message)
+investigate:
+    adopt helper
+    purr("NOT REFUSED: module loading")
+catch Error as e:
+    purr(e.message)

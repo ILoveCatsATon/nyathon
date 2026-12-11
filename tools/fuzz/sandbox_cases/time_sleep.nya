@@ -1,0 +1,6 @@
+adopt time
+
+investigate:
+    time.sleep(1000000000)
+catch ValueError as e:
+    purr(e.message)

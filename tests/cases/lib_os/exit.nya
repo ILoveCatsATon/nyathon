@@ -1,0 +1,11 @@
+adopt os
+think f():
+    defer purr("defer ran")
+    investigate:
+        os.exit(3)
+    catch:
+        purr("WRONG caught")
+    always:
+        purr("always ran")
+f()
+purr("WRONG after")

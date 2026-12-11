@@ -1,0 +1,10 @@
+think naturals():
+    cat n = 0
+    repeat:
+        drop n
+        n += 1
+
+for x in naturals():
+    purr(x)
+    if x == 4:
+        scratch

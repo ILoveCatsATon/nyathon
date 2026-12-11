@@ -1,0 +1,1 @@
+# REPL: after a failing :load, adopt searches the cwd again

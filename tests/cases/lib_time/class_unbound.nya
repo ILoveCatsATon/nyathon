@@ -1,0 +1,6 @@
+adopt time
+cat sw = time.stopwatch()
+cat T = type(sw)
+time.sleep(0.01)
+purr(T.lap(sw) > 0, T.elapsed(sw) >= 0.009, T.reset(sw), T.elapsed(sw) < 1)
+purr(T.lap(sw, 1) if 0 else "ok")

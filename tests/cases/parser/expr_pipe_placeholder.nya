@@ -1,0 +1,8 @@
+xs |> map(double, _)
+x |> f(a)
+x |> f
+f(_)
+nums
+    |> filter(kitten(n): n > 0, _)
+    |> map(double, _)
+    |> sum

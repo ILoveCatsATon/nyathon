@@ -1,0 +1,4 @@
+breed Shape:
+    Circle(radius)
+    Rect(w, h)
+    SLEEPY = "zzz"

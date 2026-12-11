@@ -1,0 +1,1 @@
+TypeError: w.simulate() doesn't take button=... for a "mouse_move" event.

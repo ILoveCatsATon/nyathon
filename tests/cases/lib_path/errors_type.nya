@@ -1,0 +1,2 @@
+adopt path
+path.join("a", 5)

@@ -1,0 +1,26 @@
+cat a = {1, 2, 3, 4}
+cat b = {3, 4, 5}
+purr(a | b, a & b, a - b, a ^ b)
+purr(a - a, {1} & {2})
+cat empty = {1} - {1}
+purr(empty, empty == a & {9})
+a.add(10)
+a.add(1)
+purr(a)
+a.remove(10)
+a.discard(10)
+a.discard(2)
+purr(a)
+purr(a.union(b), a.intersection(b), a.difference(b))
+purr(a.union([7, 8], {9}))
+purr({1, 2} <= {1, 2, 3}, {1, 2} < {1, 2}, {1, 2} <= {1, 2}, {1, 2, 3} >= {1}, {1} > {1, 2})
+purr(2 in a, 5 in a, 5 not in a)
+cat c = a.copy()
+c.add(99)
+purr(a, c)
+c.clear()
+purr(c)
+purr({1, 2, 2, 3, 1}, {1, 2} == {2, 1})
+purr({"x", "y"} | {"z"})
+for x in {3, 1, 2}:
+    purr(x)

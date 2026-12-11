@@ -1,0 +1,3 @@
+think g():
+    drop 1
+    bring_back 5

@@ -1,0 +1,4 @@
+cat xs = [3, 1, 2]
+purr(xs)
+think boom(n) => 10 / (n - 2)
+xs.sort(key=boom)

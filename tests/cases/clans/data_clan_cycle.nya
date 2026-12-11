@@ -1,0 +1,11 @@
+clan Node:
+    cat v: int
+    cat nxt: any = void
+
+cat n = Node(1)
+purr(n)
+n.nxt = n
+purr(n)
+purr([Node(2, Node(3))])
+cat a = Node(1)
+purr(a == Node(1), a != Node(2), a == 1)

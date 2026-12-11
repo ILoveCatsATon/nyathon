@@ -1,0 +1,13 @@
+clan A:
+    think born():
+        purr("A")
+clan B(A):
+    think born():
+        purr("B")
+        elder.born()
+clan C(B):
+    think born():
+        purr("C")
+        elder.born()
+cat c = C()
+purr(isinstance(c, A), isinstance(c, B), isinstance(c, C))

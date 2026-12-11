@@ -1,0 +1,20 @@
+clan Cat:
+    cat lives: int = 9
+    cat species = "Felis catus"
+    cat mood = "awake"
+    think born(name):
+        myself.name = name
+    think speak():
+        bring_back "{myself.name} says meow"
+
+clan Lion(Cat):
+    think speak():
+        bring_back "{myself.name} ROARS"
+    think quiet():
+        bring_back elder.speak()
+
+cat l = Lion("Leo")
+purr(l.speak(), l.lives, isinstance(l, Cat), Lion.species)
+purr(l.quiet())
+purr(isinstance(l, Lion), isinstance(Cat("Tom"), Lion))
+purr(Cat.speak(l))

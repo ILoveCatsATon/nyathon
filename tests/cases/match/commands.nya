@@ -1,0 +1,16 @@
+think move(d):
+    purr("going {d}")
+
+think take(items):
+    purr("taking {items}")
+
+for command in ["go north", "take yarn ball", "take", "dance", "quit", "go south"]:
+    match command.split():
+        case ["go", direction]:
+            move(direction)
+        case ["take", *items] if len(items) > 0:
+            take(items)
+        case ["quit"] | ["exit"]:
+            scratch
+        case _:
+            purr("Unknown command")

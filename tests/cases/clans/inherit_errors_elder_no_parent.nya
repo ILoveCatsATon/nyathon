@@ -1,0 +1,4 @@
+clan Cat:
+    think speak():
+        bring_back elder.speak()
+Cat().speak()

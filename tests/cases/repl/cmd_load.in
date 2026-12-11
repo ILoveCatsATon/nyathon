@@ -1,0 +1,3 @@
+:load tests/cases/repl/load_dir/helper.nya
+twice(4)
+sub_value

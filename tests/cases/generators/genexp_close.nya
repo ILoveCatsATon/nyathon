@@ -1,0 +1,14 @@
+think numbers():
+    investigate:
+        cat n = 0
+        repeat:
+            drop n
+            n += 1
+    always:
+        purr("closed")
+
+for x in (v * 2 for v in numbers()):
+    purr(x)
+    if x == 2:
+        scratch
+purr("after")

@@ -1,0 +1,17 @@
+cat nums = [1, 2, 3]
+purr([*nums, 4], [0, *nums, *nums])
+purr((*nums, 4), (*"ab", *(1..3)))
+purr({*nums, 3, 4})
+cat pet = {"name": "Mochi", "age": 3}
+cat d2 = {**pet, "lives": 9, "age": 4}
+purr(d2)
+purr([*"héy", *{"k": 1}, *{5}])
+think add3(a, b, c):
+    bring_back a + b + c
+purr(add3(*nums), add3(0, *[1, 2]), add3(*[1], *(2, 3)[:1], *(1..1)))
+think show(name, age=0, **rest):
+    purr(name, age, rest)
+show(**pet)
+show("x", **{"age": 7, "z": 1})
+show(*["a"], **{"age": 1}, w=2)
+purr([*[]])

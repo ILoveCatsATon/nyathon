@@ -1,0 +1,10 @@
+clan Base:
+    think hi():
+        bring_back "hi"
+think make():
+    clan Local(Base):
+        think hi():
+            bring_back elder.hi() + "!"
+    bring_back Local
+cat K = make()
+purr(K().hi())

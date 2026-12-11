@@ -1,0 +1,2 @@
+adopt random
+random.sample([1, 2, 3], 5)

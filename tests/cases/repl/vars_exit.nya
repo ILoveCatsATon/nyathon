@@ -1,0 +1,1 @@
+# REPL: os.exit inside a to_string during :vars ends the session

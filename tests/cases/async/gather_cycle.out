@@ -1,0 +1,13 @@
+main starts
+ValueError: The task 'main' can't wait for itself.
+child: ValueError: The task 'child' can't wait for the task 'main': that would make them wait for each other forever.
+["child done"]
+child: ValueError: The task 'child' can't wait for the task 'main': that would make them wait for each other forever.
+["child done"]
+main done
+c: ValueError: The task 'link_c' can't wait for the task 'link_a': that would make them wait for each other forever.
+["c done"]
+c: ValueError: The task 'plain_c' can't wait for the task 'plain_a': that would make them wait for each other forever.
+c done
+[1, 2, 3]
+[1, 2]

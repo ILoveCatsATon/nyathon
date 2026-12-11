@@ -1,0 +1,41 @@
+Program
+  ExprStmt
+    Call
+      Name map
+      args:
+        Name double
+        Name xs
+  ExprStmt
+    Call
+      Name f
+      args:
+        Name x
+        Name a
+  ExprStmt
+    Call
+      Name f
+      args:
+        Name x
+  ExprStmt
+    Call
+      Name f
+      args:
+        Name _
+  ExprStmt
+    Call
+      Name sum
+      args:
+        Call
+          Name map
+          args:
+            Name double
+            Call
+              Name filter
+              args:
+                Lambda
+                  params:
+                    Param n
+                  Compare >
+                    Name n
+                    Int 0
+                Name nums

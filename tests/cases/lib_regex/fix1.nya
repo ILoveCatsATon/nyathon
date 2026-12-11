@@ -1,0 +1,31 @@
+adopt regex
+adopt time
+adopt os
+# 1: Match.start/end are computed once per match, walking forward (50k matches over 200k chars).
+# A quadratic walk would take seconds; the sanitizer build (make SAN=1 sets ASAN_OPTIONS) runs
+# this about 7 times slower than a normal build, so it gets 10 seconds instead of 1.
+cat budget = 1 if os.env("ASAN_OPTIONS") == void else 10
+cat text = "é日a " * 50000
+cat last = [0]
+cat n = [0]
+think note(m):
+    last[0] = m.end
+    n[0] += m.start - m.start + 1
+    bring_back "x"
+cat t0 = time.monotonic()
+regex.replace("a", text, note)
+purr(n[0], last[0], len(text), time.monotonic() - t0 < budget)
+# 2: a long group name in ${name}
+cat nm = "g" * 300
+cat r = regex.compile("(?<" + nm + ">b)")
+purr(r.replace("abc", "[$\{" + nm + "\}]"))
+# 3: a group name with a NUL
+investigate:
+    regex.search("(?<ab>x)", "x").group("ab\0")
+catch IndexError as e:
+    purr(e.message)
+# 5: quotes in the display
+purr(regex.compile("a\"b"), regex.search("\"", "x\"y"), regex.compile("\\d+"))
+# 6: the step budget grows with the text
+cat big = "a" * 2000000 + "1"
+purr(regex.find_all("[0-9]", big))

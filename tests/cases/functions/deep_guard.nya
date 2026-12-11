@@ -1,0 +1,4 @@
+think forever(n):
+    bring_back forever(n + 1)
+
+forever(0)

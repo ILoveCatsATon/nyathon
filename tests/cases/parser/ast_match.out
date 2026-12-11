@@ -1,0 +1,137 @@
+Program
+  Match
+    Call
+      Attr split
+        Name command
+    cases:
+      Case
+        PatSeq
+          PatValue
+            String "go"
+          PatCapture direction
+        Block
+          ExprStmt
+            Call
+              Name move
+              args:
+                Name direction
+      Case
+        PatSeq
+          PatValue
+            String "take"
+          PatStar items
+        guard:
+          Compare >
+            Call
+              Name len
+              args:
+                Name items
+            Int 0
+        Block
+          ExprStmt
+            Call
+              Name take
+              args:
+                Name items
+      Case
+        PatOr
+          PatSeq
+            PatValue
+              String "quit"
+          PatSeq
+            PatValue
+              String "exit"
+        Block
+          Scratch
+      Case
+        PatWild
+        Block
+          ExprStmt
+            Call
+              Name purr
+              args:
+                String "Unknown command"
+  Match
+    Name shape
+    cases:
+      Case
+        PatClass
+          Name Circle
+          kw:
+            Kwarg radius
+              PatCapture r
+        Block
+          ExprStmt
+            Call
+              Name purr
+              args:
+                Binary *
+                  Attr pi
+                    Name math
+                  Binary **
+                    Name r
+                    Int 2
+      Case
+        PatClass
+          Name Rect
+          args:
+            PatCapture w
+            PatCapture h
+        Block
+          ExprStmt
+            Call
+              Name purr
+              args:
+                Binary *
+                  Name w
+                  Name h
+      Case
+        PatDict
+          String "type"
+          PatValue
+            String "dot"
+        Block
+          ExprStmt
+            Call
+              Name purr
+              args:
+                Int 0
+      Case
+        PatClass
+          Name int
+          args:
+            PatCapture n
+        guard:
+          Compare >
+            Name n
+            Int 0
+        Block
+          ExprStmt
+            Call
+              Name purr
+              args:
+                String "positive int"
+      Case
+        PatRange
+          Range
+            start:
+              Int 1
+            end:
+              Int 9
+        Block
+          ExprStmt
+            Call
+              Name purr
+              args:
+                String "digit"
+      Case
+        PatAs pair
+          PatSeq
+            PatCapture x
+            PatCapture y
+        Block
+          ExprStmt
+            Call
+              Name purr
+              args:
+                Name pair

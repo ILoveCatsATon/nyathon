@@ -1,0 +1,7 @@
+SyntaxError: 'leap' can only be used inside a loop.
+TypeError: 'limit' is fixed and can't be changed.
+SyntaxError: 'bring_back' can only be used inside a function.
+  Line: 2
+  Line: 3
+  Line: 4
+3 problems found.

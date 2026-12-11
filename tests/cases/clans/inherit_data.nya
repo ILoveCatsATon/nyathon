@@ -1,0 +1,16 @@
+clan Point:
+    cat x: int
+    cat y: int
+
+clan Point3(Point):
+    cat z: float = 0.0
+
+clan Point4(Point3):
+    cat w: int = 7
+
+purr(Point3(1, 2))
+purr(Point3(1, 2, 3.5))
+purr(Point4(1, 2, w=9))
+purr(Point3(1, 2) == Point3(1, 2), Point3(1, 2) == Point(1, 2))
+cat p = Point3(x=5, y=6)
+purr(p.x, p.y, p.z)

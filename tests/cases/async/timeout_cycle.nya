@@ -1,0 +1,46 @@
+adopt zoomies
+
+cat box = []
+
+zoom think holder():
+    investigate:
+        wait_for box[0]
+    catch CancelledError as e:
+        purr("not printed: only waiters see CancelledError")
+
+zoom think limited():
+    investigate:
+        wait_for zoomies.timeout(box[1], 0.02)
+    catch TimeoutError as e:
+        purr(e)
+    bring_back "limited done"
+
+zoom think side(me, other):
+    wait_for zoomies.sleep(0.01)
+    investigate:
+        wait_for zoomies.timeout(box[other], 0.03)
+    catch TimeoutError as e:
+        purr("{me}: {e}")
+    bring_back "side {me} done"
+
+zoom think main():
+    box.append(zoomies.spawn(side(0, 1)))
+    box.append(zoomies.spawn(side(1, 0)))
+    purr(wait_for box[0])
+    investigate:
+        wait_for box[1]
+    catch CancelledError as e:
+        purr(e)
+    box.clear()
+    box.append(zoomies.spawn(limited()))
+    box.append(zoomies.spawn(holder()))
+    purr(wait_for box[0])
+    purr(box[1].done())
+    box.clear()
+    box.append(zoomies.spawn(holder()))
+    box.append(zoomies.spawn(limited()))
+    box.reverse()
+    purr(wait_for box[0])
+    purr(box[1].done())
+
+zoomies.run(main())

@@ -1,0 +1,47 @@
+Program
+  Try
+    Block
+      Decl
+        targets:
+          Name n
+        value:
+          Call
+            Name int
+            args:
+              Call
+                Name meow
+                args:
+                  String "Number: "
+    catches:
+      Catch e
+        Name ValueError
+        Block
+          ExprStmt
+            Call
+              Name purr
+              args:
+                Name e
+      Catch
+        Binary |
+          Name TypeError
+          Name KeyError
+        Block
+          ExprStmt
+            Call
+              Name purr
+              args:
+                String "odd"
+      Catch
+        Block
+          Hiss
+    Block
+      ExprStmt
+        Call
+          Name purr
+          args:
+            String "done"
+  Try
+    Block
+      Nap
+    Block
+      Nap

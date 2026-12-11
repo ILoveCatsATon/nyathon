@@ -1,0 +1,8 @@
+clan Key:
+    think hash() => 42
+cat k = Key()
+purr(hash(k))
+cat d = {k: "found"}
+purr(d[k], len(d), k in d)
+cat s = {k, Key()}
+purr(len(s))

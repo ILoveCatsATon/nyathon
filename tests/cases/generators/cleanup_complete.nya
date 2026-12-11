@@ -1,0 +1,11 @@
+think gen():
+    defer purr("deferred")
+    investigate:
+        drop 1
+        drop 2
+    always:
+        purr("always")
+
+for x in gen():
+    purr(x)
+purr("after")

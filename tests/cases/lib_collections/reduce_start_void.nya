@@ -1,0 +1,4 @@
+adopt collections
+purr(collections.reduce([], kitten(a, b): a, start=void))
+purr(collections.reduce([1, 2], kitten(a, b): a, start=void))
+purr(collections.reduce([5, 6], kitten(a, b): b, start=void))

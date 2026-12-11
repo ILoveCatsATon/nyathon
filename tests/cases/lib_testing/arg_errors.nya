@@ -1,0 +1,15 @@
+adopt testing
+think attempt(f):
+    investigate:
+        f()
+    catch Error as e:
+        purr(e.type + ": " + e.message)
+attempt(kitten(): testing.test(5))
+attempt(kitten(): testing.test("x"))
+attempt(kitten(): testing.test("x", 5))
+attempt(kitten(): testing.expect_close("a", 1))
+attempt(kitten(): testing.expect_hiss(5, kitten(): 1))
+attempt(kitten(): testing.expect_hiss(ValueError, 5))
+attempt(kitten(): testing.expect_equal(1))
+attempt(kitten(): testing.expect_close(1, 2, -1))
+attempt(kitten(): testing.expect_close(1.0, 2.0, -0.5))

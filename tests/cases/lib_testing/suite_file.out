@@ -1,0 +1,5 @@
+== tests/cases/lib_testing/fixtures/suite/test_a.nya
+PASS one
+PASS two
+2 tests: 2 passed, 0 failed
+Total: 1 file, 2 tests: 2 passed, 0 failed

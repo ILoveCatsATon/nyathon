@@ -1,0 +1,54 @@
+# Runs the whole test suite on every push and pull request:
+#   windows: build.ps1 test (gcc from MSYS2 UCRT64, the main development setup) and the POSIX syntax check
+#   linux:   make test in an Arch Linux container with gcc, with clang, and with SAN=1 (ASan + UBSan),
+#            the same runs as the Linux test VM (tools/linux/vm_notes.md); see .github/ci/linux.sh
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      # The goldens compare bytes: check files out exactly as committed (the runner's default is CRLF).
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Put the MSYS2 gcc first on PATH
+        shell: pwsh
+        run: Add-Content -Path $env:GITHUB_PATH -Value "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin"
+      - name: build.ps1 test
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 test
+      - name: POSIX syntax check
+        shell: bash
+        run: sh tools/posix_syntax/check.sh
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [gcc, clang, san]
+    steps:
+      - uses: actions/checkout@v4
+      # ASan cannot map its shadow memory with the host kernel's default 32 bits of mmap randomness.
+      - name: Lower mmap randomness for the sanitizers
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      # SYS_PTRACE: LeakSanitizer stops the threads it checks, which Docker refuses without it.
+      - name: make test in Arch Linux (${{ matrix.mode }})
+        run: docker run --rm --cap-add SYS_PTRACE -v "$PWD:/src:ro" archlinux:latest sh /src/.github/ci/linux.sh ${{ matrix.mode }}

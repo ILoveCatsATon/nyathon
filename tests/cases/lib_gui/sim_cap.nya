@@ -1,0 +1,9 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+cat i = 0
+while i < 3000:
+    w.simulate("mouse_move", x=i, y=0)
+    i += 1
+w.show()
+purr(w.mouse())
+purr(len(list(w.events())))

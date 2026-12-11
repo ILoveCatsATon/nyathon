@@ -1,0 +1,29 @@
+think str_of(n) => "n" + "{n}"
+cat words = ["pear", "apple", "fig", "banana", "kiwi", "cherry"]
+cat lens = {w: w.upper() + "!" for w in words}
+cat groups = {}
+for w in words:
+    cat key = "n" + w.upper()[0:1]
+    groups.setdefault(key, []).append(w)
+purr(groups)
+cat sorted_words = words.sorted(key=kitten(w): [w.reverse(), w])
+purr(sorted_words)
+cat pairs = [(w, i) for i, w in [(0, "a"), (1, "b")]]
+purr(pairs)
+cat acc = []
+for i in 0..<30:
+    acc.append([i, str_of(i), {i: [i] * 2}])
+purr(acc[29], acc[5][2])
+cat flat = [x for row in acc for x in row[0:1]]
+purr(flat[0:5], flat[-3:])
+cat merged = {**lens, **{"extra": [*words, *flat[:2]]}}
+purr(merged["extra"], merged["fig"])
+cat text = "the quick brown fox jumps over the lazy dog"
+cat freq = {}
+for ch in text.replace(" ", ""):
+    freq[ch] = freq.get(ch, 0) + 1
+purr(freq.items().sorted(key=kitten(p): [0 - p[1], p[0]])[0:4])
+purr(text.split().map(kitten(w): w.title()).join(" "))
+purr(words.reduce(kitten(a, b): a + "," + b))
+cat big = [i * i for i in 0..<500]
+purr(big.filter(kitten(n): n % 7 == 0).map(kitten(n): n // 7)[0:5], big[100:103], big.sorted(reverse=awake)[0])

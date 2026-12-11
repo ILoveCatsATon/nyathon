@@ -1,0 +1,8 @@
+adopt collections
+cat s = collections.Stack()
+s.push(s)
+purr(s)
+purr([s])
+cat t = collections.Stack([1])
+t.push([t])
+purr(t)

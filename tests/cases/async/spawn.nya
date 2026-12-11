@@ -1,0 +1,33 @@
+adopt zoomies
+
+zoom think work(name, secs, value):
+    purr("{name} starts")
+    wait_for zoomies.sleep(secs)
+    purr("{name} ends")
+    bring_back value
+
+cat kept = []
+
+zoom think main():
+    cat slow = zoomies.spawn(work("slow", 0.03, 1))
+    cat fast = zoomies.spawn(work("fast", 0.01, 2))
+    kept.append(fast)
+    purr(slow)
+    purr(type(slow))
+    purr(slow.name)
+    purr(slow.done())
+    purr("main continues")
+    purr(wait_for slow)
+    purr(fast.done())
+    purr(wait_for fast)
+    purr(fast.result())
+    purr(slow.done())
+    bring_back [slow.result(), fast.result()]
+
+cat answer = zoomies.run(main())
+purr(answer)
+purr(kept[0])
+purr(kept[0].done())
+purr(kept[0].result())
+purr(kept[0].cancel())
+purr(kept[0].name)

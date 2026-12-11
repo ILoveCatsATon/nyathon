@@ -1,0 +1,10 @@
+defer boom
+dead
+owned: defer boom
+pending wins: first
+1
+inner cleanup
+outer cleanup
+closed
+1
+g still alive: 2

@@ -1,0 +1,4 @@
+adopt gui
+cat w = gui.window("a\\b", 20, 20, hidden=awake)
+purr(w)
+purr(w.label(0, 0, "\\x01"), w.label(0, 0, "\x01"), w.label(0, 0, "q\"\\"))

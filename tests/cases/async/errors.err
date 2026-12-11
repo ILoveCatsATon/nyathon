@@ -1,0 +1,6 @@
+HISS! ValueError: deep
+Traceback (most recent call last):
+tests/cases/async/errors.nya:22  in <main>
+tests/cases/async/errors.nya:19  in main()
+tests/cases/async/errors.nya:8  in middle()
+tests/cases/async/errors.nya:5  in inner()

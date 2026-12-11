@@ -1,0 +1,5 @@
+HISS! ValueError: main fails
+Traceback (most recent call last):
+tests/cases/async/traceback_two_tasks.nya:18  in <main>
+tests/cases/async/traceback_two_tasks.nya:16  in main()
+tests/cases/async/traceback_two_tasks.nya:11  in fail()

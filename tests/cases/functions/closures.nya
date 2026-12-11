@@ -1,0 +1,14 @@
+think counter():
+    cat n = 0
+    think step():
+        outer n
+        n += 1
+        bring_back n
+    bring_back step
+
+cat c = counter()
+purr(c())
+purr(c())
+purr(c())
+cat d = counter()
+purr(d())

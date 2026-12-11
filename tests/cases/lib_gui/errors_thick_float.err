@@ -1,0 +1,1 @@
+ValueError: w.line() thick must be from 1 to 100, got 0.4.

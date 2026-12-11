@@ -1,0 +1,1 @@
+TypeError: w.simulate() needs button=... for a "mouse_up" event.

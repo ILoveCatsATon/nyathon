@@ -1,0 +1,18 @@
+adopt zoomies
+
+zoom think body():
+    purr("body ran")
+    bring_back 1
+
+zoom think main():
+    cat t = zoomies.spawn(body())
+    purr(t.cancel())
+    purr(t.done())
+    investigate:
+        wait_for t
+    catch CancelledError as e:
+        purr(e)
+    purr(t.done())
+    purr(t.cancel())
+
+zoomies.run(main())

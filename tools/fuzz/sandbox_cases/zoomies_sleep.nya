@@ -1,0 +1,9 @@
+adopt zoomies
+
+zoom think main():
+    investigate:
+        wait_for zoomies.sleep(1000000)
+    catch ValueError as e:
+        purr(e.message)
+
+zoomies.run(main())

@@ -1,0 +1,22 @@
+investigate:
+    investigate:
+        hiss ValueError("original")
+    always:
+        hiss KeyError("from always")
+catch Error as e:
+    purr("caught {e.type}: {e.message}")
+
+think f():
+    investigate:
+        bring_back "from body"
+    always:
+        bring_back "from always"
+purr(f())
+
+investigate:
+    investigate:
+        hiss ValueError("first")
+    catch ValueError:
+        hiss IndexError("second")
+catch Error as e:
+    purr("caught {e.type}")

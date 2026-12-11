@@ -1,0 +1,2 @@
+adopt math
+purr(math.clamp(3, 5, 1))

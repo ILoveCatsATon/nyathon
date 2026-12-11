@@ -1,0 +1,11 @@
+clan Cat:
+    """A cat."""
+    cat lives = 9
+
+    think born(name):
+        "Makes a cat."
+        myself.name = name
+
+    think purr():
+        """Purrs {lives} times."""
+        nap

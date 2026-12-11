@@ -1,0 +1,20 @@
+cat p = []
+cat q = []
+purr(type(1), type(1.5), type("a"), type([1]), type((1,)), type({}), type({1}), type(awake))
+purr(type(void), type(range(2)), type(purr), type(kitten(): 1))
+purr(type(1) == int, type("a") == str, type(1) == float)
+purr(isinstance(1, int), isinstance(1, float), isinstance(awake, int), isinstance("a", str))
+purr(isinstance([1], list), isinstance(1, (str, int)), isinstance(1, (str, list)), isinstance(1, ((str,), (int,))))
+cat e = ValueError("x")
+purr(isinstance(e, ValueError), isinstance(e, Error), isinstance(e, TypeError))
+purr(type(e), type(e) == ValueError)
+purr(repr("a"), repr(1), repr([1, "b"]), repr(void), repr("tab\there"))
+purr(hex(255), hex(-255), hex(0), bin(5), bin(-2), chr(65), chr(128049), ord("A"), ord("é"), ord("🐱"))
+purr(abs(-3), abs(2.5), abs(-0.5), abs(0))
+purr(hash(1) == hash(1.0), hash("a") == hash("a"), id(p) == id(q))
+cat xs = [1]
+purr(id(xs) == id(xs), id(1))
+purr(is_main)
+purr(hasattr("a", "upper"), hasattr("a", "nope"), getattr("a", "nope", "dflt"), getattr(e, "message"))
+purr(dir("a")[:3], len(dir([])) > 5, dir(e))
+purr(isinstance(len, type(purr)))

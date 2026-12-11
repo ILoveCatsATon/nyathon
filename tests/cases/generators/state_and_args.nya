@@ -1,0 +1,9 @@
+think counter(start, step = 2):
+    cat v = start
+    repeat:
+        drop v
+        v += step
+
+cat g = counter(10)
+purr(next(g), next(g), next(g))
+purr(next(counter(1, step = 5)))

@@ -1,0 +1,7 @@
+zoom think f(n):
+    bring_back n
+
+f(1)
+purr("carried on")
+cat z = f(2)
+purr(z)

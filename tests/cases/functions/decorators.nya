@@ -1,0 +1,7 @@
+think loud(fn):
+    think wrapper(*args, **kw) => fn(*args, **kw).upper()
+    bring_back wrapper
+
+@loud
+think greet(name) => "hi {name}"
+purr(greet("mochi"))

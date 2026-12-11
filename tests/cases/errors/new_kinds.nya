@@ -1,0 +1,5 @@
+purr(JSONError, RegexError, StatisticsError)
+investigate:
+    hiss StatisticsError("empty")
+catch ValueError as e:
+    purr(e)

@@ -1,0 +1,3 @@
+cat a = 1
+purr(nope)
+a + 1

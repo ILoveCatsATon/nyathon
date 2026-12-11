@@ -1,0 +1,4 @@
+clan V:
+    cat x: int
+    think operator !=(o):
+        bring_back 1

@@ -1,0 +1,12 @@
+adopt gui
+adopt os
+cat w = gui.window("t", 20, 10, hidden=awake)
+think frame(dt):
+    purr("in frame")
+    os.exit(3)
+defer purr("top defer")
+investigate:
+    gui.run(w, frame)
+always:
+    purr("always ran")
+purr("WRONG after")

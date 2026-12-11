@@ -1,0 +1,12 @@
+think countdown(n):
+    while n > 0:
+        drop n
+        n -= 1
+
+cat g = countdown(5)
+for x in g:
+    purr(x)
+    if x == 4:
+        scratch
+for x in g:
+    purr(x)

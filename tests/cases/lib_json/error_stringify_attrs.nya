@@ -1,0 +1,10 @@
+adopt json
+adopt math
+investigate:
+    json.stringify(math.inf)
+catch JSONError as e:
+    purr(e.message, e.line, e.column)
+investigate:
+    json.stringify({1: 2})
+catch ValueError as e:
+    purr(e.message)

@@ -1,0 +1,16 @@
+adopt filesystem
+cat d = "nya_test_tmp_nest"
+filesystem.make_dir(d + "/a/b/c")
+filesystem.write_text(d + "/a/b/c/x.txt", "x")
+filesystem.write_text(d + "/a/y.txt", "y")
+filesystem.write_text(d + "/z.txt", "z")
+filesystem.remove_dir(d, recursive=awake)
+purr(filesystem.exists(d))
+filesystem.make_dir(d + "/empty")
+filesystem.remove_dir(d + "/empty")
+purr(filesystem.list_dir(d))
+filesystem.remove_dir(d)
+filesystem.make_dir(d + "/one")
+filesystem.make_dir(d + "/one")
+purr(filesystem.is_dir(d + "/one"))
+filesystem.remove_dir(d, recursive=awake)

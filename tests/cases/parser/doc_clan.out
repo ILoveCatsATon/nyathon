@@ -1,0 +1,23 @@
+Program
+  Clan Cat
+    Doc "A cat."
+    members:
+      Decl
+        targets:
+          Name lives
+        value:
+          Int 9
+      Func born method
+        Doc "Makes a cat."
+        params:
+          Param name
+        Block
+          Assign
+            targets:
+              Attr name
+                Myself
+            Name name
+      Func purr method
+        Doc "Purrs {lives} times."
+        Block
+          Nap

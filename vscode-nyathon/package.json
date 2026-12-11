@@ -1,0 +1,106 @@
+{
+  "name": "vscode-nyathon",
+  "displayName": "Nyathon",
+  "description": "Nyathon language support: highlighting, snippets, run commands and live error checking.",
+  "version": "1.0.0",
+  "publisher": "nyathon",
+  "license": "MIT",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages", "Snippets"],
+  "icon": "icons/icon.png",
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:nyathon"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In a folder you have not trusted, Nyathon highlights and checks your code but does not run it, and the folder's own nyathon.interpreterPath setting is ignored.",
+      "restrictedConfigurations": ["nyathon.interpreterPath"]
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "nyathon",
+        "aliases": ["Nyathon", "nyathon"],
+        "extensions": [".nya"],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/nyathon.svg",
+          "dark": "./icons/nyathon.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "nyathon",
+        "scopeName": "source.nyathon",
+        "path": "./syntaxes/nyathon.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      { "language": "nyathon", "path": "./snippets/nyathon.json" }
+    ],
+    "commands": [
+      { "command": "nyathon.runFile", "title": "Nyathon: Run File", "icon": "$(play)" },
+      { "command": "nyathon.runSelection", "title": "Nyathon: Run Selection" },
+      { "command": "nyathon.checkFile", "title": "Nyathon: Check File" },
+      { "command": "nyathon.openRepl", "title": "Nyathon: Open REPL" }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "nyathon.runFile",
+          "when": "resourceLangId == nyathon",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "nyathon.runFile",
+        "key": "ctrl+f5",
+        "when": "editorLangId == nyathon"
+      }
+    ],
+    "configuration": {
+      "title": "Nyathon",
+      "properties": {
+        "nyathon.interpreterPath": {
+          "type": "string",
+          "default": "",
+          "description": "Full path to nyathon. Empty: look for nyathon on PATH, then in the installer's folder."
+        },
+        "nyathon.checkWhileTyping": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check the file for errors a moment after you stop typing."
+        },
+        "nyathon.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check the file for errors when you save it."
+        },
+        "nyathon.checkDelay": {
+          "type": "number",
+          "default": 500,
+          "description": "Milliseconds to wait after the last keystroke before checking."
+        }
+      }
+    },
+    "problemMatchers": [
+      {
+        "name": "nyathon",
+        "owner": "nyathon",
+        "fileLocation": ["absolute"],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+): (error|note): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    ]
+  }
+}

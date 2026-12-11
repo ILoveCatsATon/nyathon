@@ -1,0 +1,5 @@
+adopt os
+think f():
+    defer os.exit(4)
+    os.exit(3)
+f()

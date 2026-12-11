@@ -1,0 +1,22 @@
+cat a = 1
+cat n = 0
+cat m = void
+cat p = 1
+cat q = 2
+cat i = 0
+cat w = 0
+a = 2
+n += 1
+m ??= 7
+p, q = q, p
+for i in range(3):
+    purr(i)
+
+(w := 5)
+a
+n
+m
+p
+q
+i
+w

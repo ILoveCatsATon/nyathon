@@ -1,0 +1,2 @@
+filesystem.move() needs a full path, not just a drive like 'C:'.
+filesystem.copy() needs a full path, not just a drive like 'C:'.

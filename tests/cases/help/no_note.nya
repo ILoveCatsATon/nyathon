@@ -1,0 +1,4 @@
+think f(x):
+    bring_back x
+
+help(f)

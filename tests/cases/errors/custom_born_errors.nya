@@ -1,0 +1,14 @@
+clan Hairball(Error):
+    nap
+investigate:
+    Hairball("a", "b")
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    Hairball(msg="a")
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    ValueError("a", "b")
+catch TypeError as e:
+    purr(e.message)

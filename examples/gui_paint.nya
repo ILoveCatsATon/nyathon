@@ -1,0 +1,78 @@
+adopt gui
+cat w = gui.window("Nyathon Paint", 480, 320)
+# --- state ---
+cat dots = []
+cat dts = []
+cat frames = 0
+cat fps = 0
+cat catx = 240
+cat caty = 190
+cat down = asleep
+
+think clear_dots():
+    pride dots
+    dots = []
+
+cat clear_btn = w.button(10, 10, "Clear", clear_dots)
+cat name_box = w.textbox(110, 10, 200)
+cat name_label = w.label(10, 50, "Name: ")
+
+think measure(dt):
+    pride fps
+    if dt > 0:
+        dts.append(1 / dt)
+        if len(dts) > 30:
+            dts.pop(0)
+        cat total = 0
+        for v in dts:
+            total += v
+        fps = total / len(dts)
+
+think handle_events():
+    pride down
+    for e in w.events():
+        if e.kind == "mouse_down" and e.button == "left":
+            down = awake
+        elif e.kind == "mouse_up" and e.button == "left":
+            down = asleep
+        if down and (e.kind == "mouse_down" or e.kind == "mouse_move") and e.y >= 70:
+            dots.append((e.x, e.y))
+
+think draw_cat():
+    w.circle(catx - 16, caty - 22, 8, "orange")
+    w.circle(catx + 16, caty - 22, 8, "orange")
+    w.circle(catx, caty, 24, "orange")
+    w.circle(catx - 9, caty - 5, 4, "black")
+    w.circle(catx + 9, caty - 5, 4, "black")
+    w.circle(catx, caty + 5, 3, "pink")
+    w.line(catx - 28, caty + 4, catx - 12, caty + 8, "white")
+    w.line(catx + 12, caty + 8, catx + 28, caty + 4, "white")
+
+think frame(dt):
+    pride frames, catx, caty
+    if w.key_down("escape"):
+        w.close()
+        bring_back void
+    frames += 1
+    measure(dt)
+    handle_events()
+    if not w.is_open:
+        bring_back void
+    if w.key_down("left"):
+        catx -= 4
+    if w.key_down("right"):
+        catx += 4
+    if w.key_down("up"):
+        caty -= 4
+    if w.key_down("down"):
+        caty += 4
+    name_label.text = "Name: {name_box.text}"
+    w.clear("navy")
+    for d in dots:
+        w.circle(d[0], d[1], 4, "yellow")
+    draw_cat()
+    w.text(320, 10, "frame {frames}", "white", size=16)
+    w.text(320, 34, "fps {round(fps)}", "white", size=16)
+
+gui.run(w, frame, fps=60)
+purr("bye")

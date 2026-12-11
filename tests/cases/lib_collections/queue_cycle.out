@@ -1,0 +1,3 @@
+Queue([Queue(...)])
+Queue([Queue(...), Stack([Queue(...)])])
+Stack([Queue([Queue(...), Stack(...)])])

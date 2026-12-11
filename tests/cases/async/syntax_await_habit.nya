@@ -1,0 +1,2 @@
+cat x = 1
+await x

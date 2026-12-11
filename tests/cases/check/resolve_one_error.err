@@ -1,0 +1,3 @@
+NameError: 'nmae' was never declared.
+  Did you mean 'name'? To create a new variable, write: cat nmae = ...
+  Line: 2

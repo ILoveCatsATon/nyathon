@@ -1,0 +1,18 @@
+cat up = awake
+cat n = 5
+if n > 10:
+    purr("big")
+elif n > 3:
+    purr("medium")
+else:
+    purr("small")
+if n > 10: purr("a")
+else: purr("b")
+unless up:
+    purr("asleep")
+else:
+    purr("awake")
+unless n == 0: purr("nonzero")
+cat t = "yes" if n == 5 else "no"
+purr(t)
+nap

@@ -1,0 +1,9 @@
+# Hello, Nyathon!
+cat name = "Mochi"
+cat lives = 9
+purr("Hello, {name}!")
+purr("A cat has {lives} lives, so {name} has {lives - 1} left after one scare.")
+purr("{name=}")
+cat toys = ["yarn", "mouse", "box"]
+for toy in toys:
+    purr("  {name} plays with the {toy}")

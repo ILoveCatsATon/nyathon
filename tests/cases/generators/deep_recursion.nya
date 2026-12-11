@@ -1,0 +1,7 @@
+think deep(n) => 0 if n == 0 else 1 + deep(n - 1)
+
+think walk(n):
+    drop deep(n)
+
+purr(next(walk(10)))
+purr(next(walk(100000)))

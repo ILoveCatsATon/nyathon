@@ -1,0 +1,7 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+cat i = 0
+while i < 1100:
+    w.simulate("key", key="a")
+    i += 1
+purr(len(list(w.events())))

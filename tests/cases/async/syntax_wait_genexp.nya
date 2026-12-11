@@ -1,0 +1,3 @@
+zoom think f(xs):
+    cat g = (wait_for h(x) for x in xs)
+    bring_back g

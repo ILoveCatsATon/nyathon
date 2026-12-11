@@ -1,0 +1,8 @@
+clan Label:
+    cat text = match 3:
+        case 3 => "three"
+        case _ => "other"
+    cat size = 7
+    think show() => "{Label.text} {myself.size}"
+
+purr(Label().show())

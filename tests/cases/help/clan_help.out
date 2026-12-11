@@ -1,0 +1,25 @@
+clan Cat
+
+A small cat.
+Likes naps.
+
+Fields:
+  age: int = 0
+
+Methods:
+  born(name: str = "Tom")  Sets up the cat.
+  nap_time()
+  speak(loud: bool = asleep) -> str  Says something.
+---
+clan Cat
+
+A small cat.
+Likes naps.
+
+Fields:
+  age: int = 0
+
+Methods:
+  born(name: str = "Tom")  Sets up the cat.
+  nap_time()
+  speak(loud: bool = asleep) -> str  Says something.

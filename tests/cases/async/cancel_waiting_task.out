@@ -1,0 +1,7 @@
+awake
+holder cleanup
+holder defer
+CancelledError: The task 'holder' was cancelled.
+asleep
+inner finishes
+10

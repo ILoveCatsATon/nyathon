@@ -1,0 +1,16 @@
+breed Mood:
+    HAPPY
+    GRUMPY
+    SLEEPY = "zzz"
+
+for m in Mood:
+    purr(m.name, m.value)
+purr(Mood.HAPPY, Mood.HAPPY == Mood.HAPPY, Mood.HAPPY == Mood.GRUMPY)
+purr(isinstance(Mood.SLEEPY, Mood), type(Mood.HAPPY), Mood)
+cat m: Mood = Mood.GRUMPY
+purr(m)
+purr(type(Mood), Mood.HAPPY != Mood.SLEEPY, Mood.HAPPY is Mood.HAPPY)
+purr(list(Mood), len(list(Mood)), [x.name for x in Mood])
+cat seen = {Mood.HAPPY: "h", Mood.GRUMPY: "g"}
+purr(seen[Mood.GRUMPY], Mood.SLEEPY in seen, str(Mood.HAPPY), repr(Mood.SLEEPY))
+purr("{Mood.GRUMPY} and {m=}")

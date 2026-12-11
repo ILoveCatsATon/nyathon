@@ -1,0 +1,8 @@
+<type generator>
+<generator events>
+Event(kind="key", key="left", x=void, y=void, button=void)
+Event(kind="mouse_down", key=void, x=3, y=4, button="left")
+[]
+awake (3, 4)
+asleep
+(7, 1)

@@ -1,0 +1,2 @@
+adopt testing
+testing.expect_equal(1, 2)

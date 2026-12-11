@@ -1,0 +1,2 @@
+purr("Mochi 🐱 café")
+purr("café"[3])

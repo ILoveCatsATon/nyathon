@@ -1,0 +1,4 @@
+HISS! Can't open file 'nope.nya'.
+HISS! :load needs a file, like :load game.nya
+tests/cases/repl/load_dir/boom.nya
+NameError

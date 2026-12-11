@@ -1,0 +1,8 @@
+main returns early
+drained always
+drained defer
+early done
+cancelled always
+cancelled defer
+CancelledError: The task 'deep' was cancelled.
+cancelled done

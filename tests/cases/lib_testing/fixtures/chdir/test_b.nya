@@ -1,0 +1,2 @@
+adopt testing
+testing.test("still found", kitten(): testing.expect_equal(1, 1))

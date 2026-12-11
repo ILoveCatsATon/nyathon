@@ -1,0 +1,2 @@
+cat d = void
+purr(d?.name, d?["k"], d?.a.b.c)

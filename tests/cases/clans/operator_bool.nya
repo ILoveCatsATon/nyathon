@@ -1,0 +1,4 @@
+clan Vector:
+    cat x: int
+    think operator ==(o) => 1
+purr(Vector(1) == Vector(2))

@@ -1,0 +1,17 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.simulate("key", key="left")
+w.simulate("mouse_down", x=3, y=4, button="left")
+cat g = w.events()
+purr(type(g))
+purr(g)
+for e in g:
+    purr(e)
+purr(list(w.events()))
+purr(w.key_down("left"), w.mouse())
+w.simulate("key_up", key="left")
+w.show()
+purr(w.key_down("left"))
+w.simulate("mouse_move", x=7, y=1)
+w.show()
+purr(w.mouse())

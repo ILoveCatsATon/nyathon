@@ -1,0 +1,4 @@
+adopt gui
+adopt math
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.rect(math.inf, 0, 1, 1, "red")

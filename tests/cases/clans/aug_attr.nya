@@ -1,0 +1,14 @@
+clan Bag:
+    cat n = 0
+    cat tag: any = void
+    think born():
+        myself.items = 5
+
+cat b = Bag()
+b.items += 2
+b.items *= 3
+b.tag ??= "x"
+b.tag ??= "y"
+purr(b.items, b.tag)
+Bag.n += 4
+purr(Bag.n, b.n)

@@ -1,0 +1,13 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+cat n = 0
+think frame(dt):
+    pride n
+    n += 1
+    w.rect(2, 3, 4, 4, "red")
+    if n == 2:
+        purr(1 // 0)
+investigate:
+    gui.run(w, frame)
+catch ZeroDivisionError:
+    purr(n, w.is_open, w.pixel(3, 4), w.pixel(0, 0))

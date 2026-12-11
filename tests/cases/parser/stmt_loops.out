@@ -1,0 +1,61 @@
+Program
+  While
+    Compare >
+      Name n
+      Int 0
+    Block
+      AugAssign -=
+        Name n
+        Int 1
+  While until
+    Name done
+    Block
+      Nap
+  For
+    targets:
+      Name i
+      Name toy
+    Call
+      Name enumerate
+      args:
+        Name toys
+    Block
+      ExprStmt
+        Call
+          Name purr
+          args:
+            Name i
+  Repeat
+    Int 3
+    Block
+      ExprStmt
+        Call
+          Name purr
+          args:
+            String "meow"
+  Repeat
+    Block
+      Scratch
+  For label=rows
+    targets:
+      Name row
+    Name grid
+    Block
+      For
+        targets:
+          Name cell
+        Name row
+        Block
+          Scratch label=rows
+          Leap
+  While label=spin
+    Bool awake
+    Block
+      Leap label=spin
+  Repeat label=twice
+    Int 2
+    Block
+      Nap
+  Repeat label=forever
+    Block
+      Nap

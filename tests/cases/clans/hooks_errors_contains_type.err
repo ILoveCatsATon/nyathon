@@ -1,0 +1,1 @@
+TypeError: Cat.contains() should bring back awake or asleep, got int 1.

@@ -1,0 +1,7 @@
+cat w = 5
+purr((w := 6) + 1, w)
+purr((fresh := 3), fresh)
+cat nn = void
+nn ??= 9
+w ??= 1
+purr(nn, w)

@@ -1,0 +1,7 @@
+in always
+got ValueError: a
+rethrown KeyError: b
+outer got IndexError: c
+always defer
+deferred after pause
+done

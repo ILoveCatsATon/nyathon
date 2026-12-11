@@ -1,0 +1,11 @@
+clan Box:
+    think iterate():
+        drop 1
+        drop 2
+think g():
+    for x in Box():
+        drop x * 10
+purr(list(g()), list(Box()), [x for x in Box()])
+for x in Box():
+    scratch
+purr("done")

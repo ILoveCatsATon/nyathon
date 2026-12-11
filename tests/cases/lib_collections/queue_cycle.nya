@@ -1,0 +1,9 @@
+adopt collections
+cat q = collections.Queue()
+q.enqueue(q)
+purr(q)
+cat s = collections.Stack()
+q.enqueue(s)
+s.push(q)
+purr(q)
+purr(s)

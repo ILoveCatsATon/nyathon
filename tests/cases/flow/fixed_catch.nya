@@ -1,0 +1,5 @@
+fixed c = 1
+investigate:
+    purr(1)
+catch Error as c:
+    purr(c)

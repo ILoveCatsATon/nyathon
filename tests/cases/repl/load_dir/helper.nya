@@ -1,0 +1,4 @@
+# helper file for the :load golden
+adopt sub
+cat sub_value = sub.seven
+think twice(x): bring_back x * 2

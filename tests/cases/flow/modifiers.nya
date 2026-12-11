@@ -1,0 +1,3 @@
+cat up = awake
+purr("loud") if up
+purr("no") unless up

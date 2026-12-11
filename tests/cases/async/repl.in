@@ -1,0 +1,16 @@
+adopt zoomies
+zoom think job(n):
+    wait_for zoomies.sleep(0.01)
+    bring_back n * 2
+
+zoom think boom():
+    wait_for zoomies.sleep(0.01)
+    hiss ValueError("boom")
+
+zoomies.run(job(4))
+zoomies.run(boom())
+zoomies.run(job(5))
+cat z = job(1)
+zoomies.run(z)
+zoomies.run(z)
+zoomies.run(job(6))

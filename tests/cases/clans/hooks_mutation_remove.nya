@@ -1,0 +1,13 @@
+cat xs = []
+cat flag = []
+clan Evil:
+    think hash():
+        if len(flag) > 0:
+            flag.pop()
+            xs.clear()
+        bring_back 1
+cat e = Evil()
+xs.append({e: 1})
+cat probe = {e: 1}
+flag.append(1)
+xs.remove(probe)

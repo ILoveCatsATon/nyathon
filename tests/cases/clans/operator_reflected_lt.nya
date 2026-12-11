@@ -1,0 +1,5 @@
+clan V:
+    cat x: int
+    think operator <(o) => myself.x < o.x
+cat v = V(2)
+purr(3 < v)

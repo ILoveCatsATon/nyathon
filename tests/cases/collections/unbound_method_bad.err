@@ -1,0 +1,1 @@
+TypeError: upper() needs a str but got int.

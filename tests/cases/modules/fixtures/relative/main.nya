@@ -1,0 +1,5 @@
+adopt helper
+adopt helper as h
+adopt util
+from helper adopt greet, VERSION as V
+purr(helper.greet("Mochi"), h is helper, greet("Kiki"), V)

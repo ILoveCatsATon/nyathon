@@ -1,0 +1,10 @@
+think work():
+    defer purr("first deferred")
+    defer purr("second deferred")
+    purr("working")
+    cat x = 1 / 0
+    purr("not reached")
+
+defer purr("top-level defer")
+purr("begin")
+work()

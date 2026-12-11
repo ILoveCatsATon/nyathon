@@ -1,0 +1,20 @@
+while n > 0:
+    n -= 1
+until done:
+    nap
+for i, toy in enumerate(toys):
+    purr(i)
+repeat 3:
+    purr("meow")
+repeat:
+    scratch
+for row in grid named rows:
+    for cell in row:
+        scratch rows
+        leap
+while awake named spin:
+    leap spin
+repeat 2 named twice:
+    nap
+repeat named forever:
+    nap

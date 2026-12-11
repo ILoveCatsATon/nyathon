@@ -1,0 +1,5 @@
+cat v = [[], 5, 6]
+cat u = 0
+cat w = 0
+v[0:], u, w = v
+purr(v, u, w)

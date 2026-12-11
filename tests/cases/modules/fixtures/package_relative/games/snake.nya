@@ -1,0 +1,2 @@
+purr("snake")
+cat speed = 5

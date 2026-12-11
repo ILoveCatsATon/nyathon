@@ -1,0 +1,2 @@
+purr(type(int), type(ValueError), type(type(int)))
+purr(type(int) == type(str))

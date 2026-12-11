@@ -1,0 +1,1 @@
+A '=>' case holds one expression. For anything else, use ':' and a block.

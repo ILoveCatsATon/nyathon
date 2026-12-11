@@ -1,0 +1,12 @@
+adopt zoomies
+adopt os
+zoom think quitter():
+    defer purr("defer ran")
+    defer wait_for zoomies.sleep(0.2)
+    os.exit(3)
+zoom think main():
+    zoomies.spawn(quitter())
+    wait_for zoomies.sleep(0.05)
+    purr("main done")
+zoomies.run(main())
+purr("after run")

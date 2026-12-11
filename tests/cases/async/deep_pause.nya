@@ -1,0 +1,17 @@
+adopt zoomies
+
+think add(a, b, c):
+    bring_back [a, b, c]
+
+zoom think slow(n):
+    wait_for zoomies.sleep(0.01)
+    bring_back n
+
+zoom think main():
+    defer purr("main deferred")
+    purr(add(1, wait_for slow(2), [wait_for slow(3)]))
+    purr([wait_for slow(i) for i in range(3)])
+    purr({i: wait_for slow(i * i) for i in range(3)})
+    purr("end of main")
+
+zoomies.run(main())

@@ -1,0 +1,6 @@
+think gen():
+    drop 1
+    hiss ValueError("bad")
+
+for x in gen():
+    purr(x)

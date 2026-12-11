@@ -1,0 +1,3 @@
+adopt time
+cat sw = time.stopwatch()
+purr(sw.lapp)

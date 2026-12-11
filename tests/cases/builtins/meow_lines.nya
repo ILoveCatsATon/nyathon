@@ -1,0 +1,5 @@
+cat a = meow()
+cat b = meow()
+cat c = meow()
+cat d = meow()
+purr([a, b, c, d])

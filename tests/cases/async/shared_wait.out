@@ -1,0 +1,10 @@
+target done
+answer
+w1 got answer
+w2 got answer
+w3 got answer
+w3
+w1
+w2
+x failed: ValueError: gone
+y failed: ValueError: gone

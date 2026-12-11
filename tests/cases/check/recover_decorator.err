@@ -1,0 +1,5 @@
+SyntaxError: Expected an expression, found ')'.
+SyntaxError: Expected an expression, found the end of the line.
+  Line: 1
+  Line: 4
+2 problems found.

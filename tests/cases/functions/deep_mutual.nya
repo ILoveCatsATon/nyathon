@@ -1,0 +1,5 @@
+think ping(n):
+    pong(n + 1)
+think pong(n):
+    ping(n + 1)
+ping(0)

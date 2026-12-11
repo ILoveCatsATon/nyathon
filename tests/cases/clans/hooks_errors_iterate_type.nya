@@ -1,0 +1,4 @@
+clan Cat:
+    think iterate() => 1
+for x in Cat():
+    purr(x)

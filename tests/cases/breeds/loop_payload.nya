@@ -1,0 +1,5 @@
+breed Shape:
+    Circle(radius)
+    Dot
+for s in Shape:
+    purr(s)

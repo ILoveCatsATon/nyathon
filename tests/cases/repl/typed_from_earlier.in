@@ -1,0 +1,4 @@
+cat t: int = 1
+t = "x"
+t = 5
+t

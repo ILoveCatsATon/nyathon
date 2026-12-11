@@ -1,0 +1,2 @@
+SyntaxError
+'born' can't be @static: it always runs on the new object.

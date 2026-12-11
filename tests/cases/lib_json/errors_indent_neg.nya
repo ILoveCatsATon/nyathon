@@ -1,0 +1,3 @@
+adopt json
+adopt math
+json.stringify(1, indent=-1)

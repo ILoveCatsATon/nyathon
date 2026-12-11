@@ -1,0 +1,8 @@
+investigate:
+    adopt flaky
+catch ZeroDivisionError:
+    purr("failed")
+investigate:
+    adopt flaky
+catch ZeroDivisionError:
+    purr("failed")

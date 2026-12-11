@@ -1,0 +1,17 @@
+match command.split():
+    case ["go", direction]:
+        move(direction)
+    case ["take", *items] if len(items) > 0:
+        take(items)
+    case ["quit"] | ["exit"]:
+        scratch
+    case _:
+        purr("Unknown command")
+
+match shape:
+    case Circle(radius: r):  purr(math.pi * r ** 2)
+    case Rect(w, h):         purr(w * h)
+    case {"type": "dot"}:    purr(0)
+    case int(n) if n > 0:    purr("positive int")
+    case 1..9:               purr("digit")
+    case [x, y] as pair:     purr(pair)

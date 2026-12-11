@@ -1,0 +1,4 @@
+cat k = 5
+match 3:
+    case k(x):
+        purr(x)

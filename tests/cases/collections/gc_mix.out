@@ -1,0 +1,10 @@
+{"nP": ["pear"], "nA": ["apple"], "nF": ["fig"], "nB": ["banana"], "nK": ["kiwi"], "nC": ["cherry"]}
+["banana", "apple", "fig", "kiwi", "pear", "cherry"]
+[("a", 0), ("b", 1)]
+[29, "n29", {29: [29, 29]}] {5: [5, 5]}
+[0, 1, 2, 3, 4] [27, 28, 29]
+["pear", "apple", "fig", "banana", "kiwi", "cherry", 0, 1] FIG!
+[("o", 4), ("e", 3), ("h", 2), ("r", 2)]
+The Quick Brown Fox Jumps Over The Lazy Dog
+pear,apple,fig,banana,kiwi,cherry
+[0, 7, 28, 63, 112] [10000, 10201, 10404] 249001

@@ -1,0 +1,9 @@
+investigate:
+    adopt bad
+catch ZeroDivisionError as e:
+    purr("first:", e.message)
+investigate:
+    adopt bad
+catch ZeroDivisionError:
+    purr("second")
+adopt bad

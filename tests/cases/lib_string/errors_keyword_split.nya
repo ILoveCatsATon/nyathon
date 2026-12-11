@@ -1,0 +1,2 @@
+adopt string
+purr(string.split(s="a b"))

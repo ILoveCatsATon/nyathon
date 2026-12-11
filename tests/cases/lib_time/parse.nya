@@ -1,0 +1,6 @@
+adopt time
+purr(time.parse("2026-11-24 10:30:00", "%Y-%m-%d %H:%M:%S", utc=awake))
+purr(time.parse("29 feb 2000", "%d %b %Y", utc=awake))
+purr(time.format("%Y-%m-%d %H:%M:%S", time.parse("2001-02-03 04:05:06", "%Y-%m-%d %H:%M:%S")))
+purr(time.parse("3:07 PM", "%I:%M %p", utc=awake))
+purr(time.parse("2000 060", "%Y %j", utc=awake))

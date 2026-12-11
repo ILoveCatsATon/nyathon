@@ -1,0 +1,4 @@
+adopt util
+fixed VERSION = 3
+think greet(n) => "hi {n}"
+purr("helper loaded", is_main)

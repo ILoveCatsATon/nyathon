@@ -1,0 +1,8 @@
+adopt os
+think gen():
+    drop 1
+    os.exit(4)
+    drop 2
+for x in gen():
+    purr(x)
+purr("WRONG after")

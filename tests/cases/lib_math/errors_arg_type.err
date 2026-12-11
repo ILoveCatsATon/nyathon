@@ -1,0 +1,1 @@
+TypeError: math.sqrt() argument 'x' must be a number, got str.

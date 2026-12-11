@@ -1,0 +1,14 @@
+investigate:
+    cat n = int(meow("Number: "))
+catch ValueError as e:
+    purr(e)
+catch TypeError | KeyError:
+    purr("odd")
+catch:
+    hiss
+always:
+    purr("done")
+investigate:
+    nap
+always:
+    nap

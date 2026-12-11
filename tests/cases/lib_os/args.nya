@@ -1,0 +1,2 @@
+adopt os
+purr(os.args)

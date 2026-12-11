@@ -1,0 +1,3 @@
+adopt testing
+purr(is_main)
+testing.test("sleeping", kitten(): testing.expect(not is_main))

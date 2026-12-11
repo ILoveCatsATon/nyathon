@@ -1,0 +1,41 @@
+adopt zoomies
+
+zoom think five():
+    bring_back 5
+
+zoom think first():
+    investigate:
+        investigate:
+            wait_for zoomies.sleep(1)
+        always:
+            purr("cleanup start")
+            purr(wait_for five())
+            wait_for zoomies.sleep(0)
+            purr("not printed")
+    always:
+        purr("outer cleanup")
+
+zoom think second():
+    defer purr("second defer")
+    investigate:
+        wait_for zoomies.sleep(1)
+    always:
+        wait_for zoomies.sleep(0.01)
+        purr("not printed either")
+
+zoom think main():
+    cat a = zoomies.spawn(first())
+    cat b = zoomies.spawn(second())
+    wait_for zoomies.sleep(0.01)
+    a.cancel()
+    b.cancel()
+    investigate:
+        wait_for a
+    catch CancelledError as e:
+        purr("a: {e}")
+    investigate:
+        wait_for b
+    catch CancelledError as e:
+        purr("b: {e}")
+
+zoomies.run(main())

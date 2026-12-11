@@ -1,0 +1,6 @@
+cat total = 10
+think f():
+    nmae = 1
+    purr(total)
+purr(total)
+total = total + 1

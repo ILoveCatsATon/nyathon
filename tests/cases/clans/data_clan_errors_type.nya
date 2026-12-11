@@ -1,0 +1,5 @@
+clan Point:
+    cat x: float
+    cat y: float = 0.0
+
+purr(Point("a"))

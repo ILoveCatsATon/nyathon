@@ -1,0 +1,10 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+cat n = 0
+think frame(dt):
+    pride n
+    n += 1
+    if n == 200:
+        w.close()
+gui.run(w, frame, fps=1000)
+purr(n)

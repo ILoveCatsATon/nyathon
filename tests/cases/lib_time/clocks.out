@@ -1,0 +1,6 @@
+awake <type float> <type int> awake
+awake awake <type Stopwatch>
+awake
+awake awake
+awake void awake awake
+awake asleep 3

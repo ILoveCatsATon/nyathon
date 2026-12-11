@@ -1,0 +1,3 @@
+adopt gui
+cat w = gui.window("t", 200, 100, hidden=awake)
+w.textbox(0, 0, 10)

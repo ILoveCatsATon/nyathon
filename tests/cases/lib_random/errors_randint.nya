@@ -1,0 +1,2 @@
+adopt random
+random.randint(5, 1)

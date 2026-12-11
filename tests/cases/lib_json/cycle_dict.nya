@@ -1,0 +1,4 @@
+adopt json
+cat d = {}
+d["k"] = [d]
+json.stringify(d)

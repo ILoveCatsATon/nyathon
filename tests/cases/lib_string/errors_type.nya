@@ -1,0 +1,2 @@
+adopt string
+purr(string.upper(5))

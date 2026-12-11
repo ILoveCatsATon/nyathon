@@ -1,0 +1,6 @@
+clan Counter:
+    cat n: int = 0
+    think bump():
+        myself.n += 1
+
+Counter.bump(5)

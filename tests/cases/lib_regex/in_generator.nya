@@ -1,0 +1,5 @@
+adopt regex
+think gen():
+    drop regex.search("(a|b)*c", "ab" * 20000 + "c").end
+for v in gen():
+    purr(v)

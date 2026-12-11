@@ -1,0 +1,16 @@
+cat people = [("b", 2), ("a", 2), ("c", 1), ("d", 3), ("e", 1)]
+purr(people.sorted(key=kitten(p): p[1]))
+purr(people.sorted(key=kitten(p): p[1], reverse=awake))
+purr(["b", "B", "a", "A"].sorted())
+purr([2.5, 1, 3, 0.5, -1].sorted())
+purr([[2, 1], [1, 5], [1, 2]].sorted())
+purr(["b", "a"].sorted(reverse=awake))
+cat big = []
+for i in 0..<200:
+    big.append((i * 37) % 101)
+cat s = big.sorted()
+cat ok = awake
+for i in 1..<200:
+    if s[i - 1] > s[i]:
+        ok = asleep
+purr(ok, s[0], s[199])

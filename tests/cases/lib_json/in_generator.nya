@@ -1,0 +1,18 @@
+adopt json
+think gen():
+    cat t = json.parse("[" * 200 + "]" * 200)
+    drop len(json.stringify(t))
+    investigate:
+        json.parse("[" * 5000)
+    catch JSONError as e:
+        drop e.message
+    cat x = []
+    repeat 199:
+        x = [x]
+    x = [x]
+    investigate:
+        json.stringify(x)
+    catch JSONError as e:
+        drop e.message
+for v in gen():
+    purr(v)

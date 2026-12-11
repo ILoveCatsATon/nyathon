@@ -1,0 +1,6 @@
+adopt random
+random.seed(1)
+purr(random.choice([5]), random.choice("z"), random.choice(3..<4), random.choice((8,)))
+purr(1.0 <= random.uniform(1, 2) <= 2.0, random.gauss(3, 0) == 3.0)
+purr(random.randint(4, 4), random.sample([1, 2, 3], 0), random.choices([], 0))
+purr(-9223372036854775807 <= random.randint(-9223372036854775807, 9223372036854775807) <= 9223372036854775807)

@@ -1,0 +1,11 @@
+adopt path
+purr(path.join("a", "b", "c.txt") == "a" + path.sep + "b" + path.sep + "c.txt")
+purr(path.basename("x/y/z.tar.gz"), path.stem("x/y/z.tar.gz"), path.extension("x/y/z.tar.gz"))
+purr(repr(path.extension(".bashrc")), repr(path.extension("noext")))
+purr(path.with_extension("a/b.txt", "md") == path.join("a", "b.md"))
+purr(path.normalize("a/./b/../c//d") == path.join("a", "c", "d"))
+purr(path.normalize("../x/.."))
+purr(path.normalize(""))
+purr(path.split("a/b") == ("a", "b"))
+purr(path.is_absolute(path.absolute("x")))
+purr(path.relative(path.join(path.absolute("a"), "b", "c"), path.absolute("a")) == path.join("b", "c"))

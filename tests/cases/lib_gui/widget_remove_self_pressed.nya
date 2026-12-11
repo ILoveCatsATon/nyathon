@@ -1,0 +1,11 @@
+adopt gui
+cat w = gui.window("t", 200, 100, hidden=awake)
+w.clear("navy")
+cat b = w.button(10, 10, "OK", kitten(): purr("never"))
+w.simulate("mouse_down", x=20, y=20, button="left")
+w.show()
+b.remove()
+w.simulate("mouse_up", x=20, y=20, button="left")
+w.clear("navy")
+w.show()
+purr(w.pixel(11, 11))

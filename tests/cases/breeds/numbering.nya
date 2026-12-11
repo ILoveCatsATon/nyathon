@@ -1,0 +1,20 @@
+breed Level:
+    LOW = 10
+    MID
+    HIGH = 3
+    TOP
+breed Mixed:
+    A = "x"
+    B
+    C
+    D = 7
+    E
+    F = 2.5
+    G
+breed Plain:
+    X
+    Y
+    Z
+purr([m.value for m in Level])
+purr([m.value for m in Mixed])
+purr([m.value for m in Plain])

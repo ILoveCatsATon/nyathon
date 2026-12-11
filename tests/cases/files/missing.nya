@@ -1,0 +1,2 @@
+purr("start")
+cat f = open("nya_test_tmp_nothing_here.txt")

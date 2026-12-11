@@ -1,0 +1,4 @@
+clan Point:
+    cat x: int
+clan Point3(Point):
+    cat x: int

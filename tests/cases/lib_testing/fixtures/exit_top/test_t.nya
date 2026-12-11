@@ -1,0 +1,4 @@
+adopt testing
+adopt os
+testing.test("a", kitten(): testing.expect(awake))
+os.exit(0)

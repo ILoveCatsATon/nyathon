@@ -1,0 +1,3 @@
+adopt path
+purr(path.with_extension("a.b/c", "x") == path.join("a.b", "c.x"), path.with_extension("f.tar.gz", ""), path.with_extension("f", ".x"))
+purr(path.stem("é.txt"), repr(path.extension("a.")), path.stem("..x"), path.extension("..x"))

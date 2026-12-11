@@ -1,0 +1,85 @@
+Program
+  Func greet
+    params:
+      Param name
+      Param greeting
+        default:
+          String "Hello"
+    Block
+      ExprStmt
+        Call
+          Name purr
+          args:
+            Template
+              Binary f
+                Name greeting
+              String ", "
+              Binary f
+                Name name
+              String "!"
+  Func area
+    params:
+      Param w
+        type:
+          Name float
+      Param h
+        type:
+          Name float
+    returns:
+      Name float
+    Block
+      Return
+        Binary *
+          Name w
+          Name h
+  Func square
+    params:
+      Param x
+    Binary *
+      Name x
+      Name x
+  Func total
+    params:
+      Param nums *
+      Param options **
+    Block
+      Return
+        Call
+          Name sum
+          args:
+            Name nums
+  Func connect
+    params:
+      Param host
+      Param *
+      Param port
+        default:
+          Int 80
+    Block
+      Nap
+  Func nothing
+    Block
+      Return
+  Func pair
+    returns:
+      Name tuple
+    Block
+      Return
+        Tuple
+          Int 1
+          Int 2
+  Decorated
+    decorators:
+      Name loud
+      Call
+        Attr memo
+          Name cache
+        args:
+          Int 3
+    Func hi
+      params:
+        Param name
+      Template
+        String "hi "
+        Binary f
+          Name name

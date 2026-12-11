@@ -1,0 +1,1 @@
+A generator expression needs its own parentheses here, like f((x for x in xs), 1).

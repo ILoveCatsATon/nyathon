@@ -1,0 +1,5 @@
+think make():
+    cat count = 0
+    think bump():
+        count = count + 1
+    bring_back bump

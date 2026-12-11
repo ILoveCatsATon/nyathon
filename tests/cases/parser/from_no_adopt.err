@@ -1,0 +1,2 @@
+SyntaxError
+Expected 'adopt' after the module name, like: from math adopt sqrt.

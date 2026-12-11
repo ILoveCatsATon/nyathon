@@ -1,0 +1,8 @@
+cat a = 1
+fixed b = 2
+:clear
+a
+cat b = 5
+b
+adopt math
+math.pi > 3

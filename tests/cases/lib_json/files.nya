@@ -1,0 +1,8 @@
+adopt json
+adopt filesystem
+json.write("nya_test_tmp_j.json", {"x": [1]})
+purr(repr(filesystem.read_text("nya_test_tmp_j.json")))
+purr(json.read("nya_test_tmp_j.json"))
+json.write("nya_test_tmp_j.json", [1], indent=void)
+purr(repr(filesystem.read_text("nya_test_tmp_j.json")))
+filesystem.delete("nya_test_tmp_j.json")

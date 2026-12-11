@@ -1,0 +1,1 @@
+TypeError: A color must be a name, "#rrggbb" or an (r, g, b) tuple, got list.

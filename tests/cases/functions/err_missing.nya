@@ -1,0 +1,3 @@
+think greet(name):
+    purr(name)
+greet()

@@ -1,0 +1,15 @@
+adopt filesystem
+cat d = "nya_test_tmp ünï"
+filesystem.make_dir(d)
+cat f = d + "/ñame café.txt"
+filesystem.write_text(f, "héllo")
+purr(filesystem.list_dir(d))
+purr(filesystem.read_text(f))
+purr(filesystem.info(f)["size"])
+filesystem.copy(f, d + "/ç.txt")
+filesystem.move(d + "/ç.txt", d + "/ü2.txt")
+purr(sorted(filesystem.list_dir(d)))
+filesystem.delete(f)
+filesystem.delete(d + "/ü2.txt")
+filesystem.remove_dir(d)
+purr(filesystem.exists(d))

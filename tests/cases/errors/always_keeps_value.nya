@@ -1,0 +1,7 @@
+think f():
+    investigate:
+        bring_back [1, 2, "three"]
+    always:
+        cat junk = ["a" * 50, "b" * 50, [1, 2, 3]]
+        purr(junk[2])
+purr(f())

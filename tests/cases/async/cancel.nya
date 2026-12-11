@@ -1,0 +1,32 @@
+adopt zoomies
+
+zoom think worker():
+    defer purr("worker defer")
+    investigate:
+        investigate:
+            wait_for zoomies.sleep(1)
+            purr("not reached")
+        catch:
+            purr("not caught")
+    always:
+        purr("worker always")
+    purr("not reached either")
+
+zoom think main():
+    cat t = zoomies.spawn(worker())
+    wait_for zoomies.sleep(0.01)
+    purr(t.done())
+    purr(t.cancel())
+    purr(t.done())
+    investigate:
+        wait_for t
+    catch CancelledError as e:
+        purr(e)
+    purr(t.done())
+    purr(t.cancel())
+    investigate:
+        t.result()
+    catch CancelledError as e:
+        purr("result: {e}")
+
+zoomies.run(main())

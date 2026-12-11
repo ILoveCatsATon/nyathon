@@ -1,0 +1,36 @@
+think greet(name, greeting = "Hello"):
+    purr("{greeting}, {name}!")
+
+greet("Mochi")
+greet("Mochi", greeting = "Hi")
+greet(greeting = "Yo", name = "Cookie")
+
+think square(x) => x * x
+purr(square(7))
+
+think total(*nums, **options):
+    cat t = 0
+    for n in nums:
+        t += n
+    bring_back [t, options]
+
+purr(total(1, 2, 3, scale = 2))
+purr(total())
+
+think connect(host, *, port = 80):
+    bring_back "{host}:{port}"
+
+purr(connect("cat.local"))
+purr(connect("cat.local", port = 8080))
+
+think nothing():
+    nap
+
+purr(nothing())
+cat args = [4, 5]
+think fwd(**kw) => total(7, **kw)
+greet(*["Tom"], greeting = "Hey")
+purr(fwd(a = 1))
+purr(total(*args))
+purr(greet)
+purr(purr)

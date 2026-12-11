@@ -1,0 +1,4 @@
+think f():
+    defer purr("cleanup")
+    bring_back "value"
+purr(f())

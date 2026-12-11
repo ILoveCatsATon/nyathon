@@ -1,0 +1,3 @@
+purr("a")
+purr("b")
+purr(1 // 0)

@@ -1,0 +1,8 @@
+clan Base:
+    cat greet = kitten(m): "hi {m.name}"
+    think born(name):
+        myself.name = name
+clan Kid(Base):
+    think hello():
+        bring_back elder.greet()
+purr(Kid("Mo").hello())

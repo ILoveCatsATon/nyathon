@@ -1,0 +1,11 @@
+think evens(n):
+    for i in 0..n:
+        drop i if i % 2 == 0
+
+purr(list(evens(7)))
+
+think pairs():
+    drop 1, 2
+    drop "a", "b"
+
+purr(list(pairs()))

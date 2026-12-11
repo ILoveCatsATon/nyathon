@@ -1,0 +1,12 @@
+think make(n):
+    cat f = open("nya_test_tmp_gc.txt", "w")
+    f.write("n")
+    bring_back n
+cat total = 0
+for i in range(1500):
+    total += make(i)
+purr(total)
+with open("nya_test_tmp_gc.txt", "w") as f:
+    f.write("fine")
+with open("nya_test_tmp_gc.txt") as f:
+    purr(f.read())

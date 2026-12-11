@@ -1,0 +1,12 @@
+think fact(n):
+    if n <= 1:
+        bring_back 1
+    bring_back n * fact(n - 1)
+
+think fib(n):
+    if n < 2:
+        bring_back n
+    bring_back fib(n - 1) + fib(n - 2)
+
+purr(fact(20))
+purr(fib(20))

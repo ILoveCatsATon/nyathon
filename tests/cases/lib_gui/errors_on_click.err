@@ -1,0 +1,1 @@
+TypeError: w.button() argument 'on_click' must be a function, got int.

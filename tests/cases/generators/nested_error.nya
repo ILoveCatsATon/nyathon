@@ -1,0 +1,10 @@
+think inner():
+    drop 1
+    hiss KeyError("deep")
+
+think wrap():
+    for v in inner():
+        drop v
+
+for x in wrap():
+    purr(x)

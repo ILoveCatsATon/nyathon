@@ -1,0 +1,1 @@
+Vector defines 'operator ==' but no 'hash' method, so it can't be a dict key or set item.

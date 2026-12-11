@@ -1,0 +1,4 @@
+FAIL quiet
+    expect_hiss failed: ValueError was not raised.
+    tests/cases/lib_testing/hiss_missing.nya:2
+1 test: 0 passed, 1 failed

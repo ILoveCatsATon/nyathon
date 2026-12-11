@@ -1,0 +1,9 @@
+purr(round(9223372036854775807, -20), round(4000000000000000000, -19))
+investigate:
+    round(9223372036854775807, -19)
+catch OverflowError as e:
+    purr(e.message)
+investigate:
+    round(-9223372036854775807, -19)
+catch OverflowError as e:
+    purr(e.message)

@@ -1,0 +1,2 @@
+adopt time
+purr(time.parse("24:00", "%H:%M"))

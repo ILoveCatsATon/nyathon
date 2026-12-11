@@ -1,0 +1,1 @@
+purr(awake == 1, awake != 1, awake == awake, 0 == asleep)

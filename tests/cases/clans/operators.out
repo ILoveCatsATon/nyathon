@@ -1,0 +1,15 @@
+Vector(x=4, y=6)
+Vector(x=-2, y=-2)
+Vector(x=-1, y=-2) Vector(x=3, y=6)
+1 2
+Vector(x=1, y=9)
+awake awake asleep awake
+awake asleep awake
+Vector(x=4, y=13)
+1 awake
+1
+a
+awake asleep
+[Vector(x=0, y=1), Vector(x=3, y=4), Vector(x=4, y=13)]
+awake asleep
+1

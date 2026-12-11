@@ -1,0 +1,4 @@
+cat a = True
+cat b = None
+think f(x):
+    self.x = x

@@ -1,0 +1,20 @@
+adopt json
+cat t = json.parse("[" * 200 + "]" * 200)
+purr(len(json.stringify(t)))
+cat x = []
+repeat 199:
+    x = [x]
+purr(len(json.stringify(x)))
+x = [x]
+investigate:
+    json.stringify(x)
+catch JSONError as e:
+    purr(e.message)
+investigate:
+    json.parse("[" * 201 + "]" * 201)
+catch JSONError as e:
+    purr(e.message)
+investigate:
+    json.parse("\{\"a\": " * 201)
+catch JSONError as e:
+    purr(e.message)

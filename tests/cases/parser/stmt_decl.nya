@@ -1,0 +1,13 @@
+cat a, b = 1, 2
+cat [f, *r] = xs
+cat {name, age} = d
+fixed MAX = 9
+cat x: int | str? = 1
+cat (p, q) = pair
+cat y
+a, b = b, a
+obj.field = 3
+d["k"] = 4
+*first, last = xs
+total ??= 0
+cat t = 1,

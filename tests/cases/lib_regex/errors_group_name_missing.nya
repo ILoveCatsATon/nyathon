@@ -1,0 +1,2 @@
+adopt regex
+regex.search("(a)", "a").group("x")

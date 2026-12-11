@@ -1,0 +1,18 @@
+adopt gui
+think make(i):
+    cat w = gui.window("t", 50, 40, hidden=awake)
+    cat b = w.button(1, 1, "n{i}", kitten(): w)
+    w.label(0, 0, "l")
+    w.textbox(0, 20, 40)
+    bring_back b
+cat keep = []
+for i in range(200):
+    cat b = make(i)
+    if i % 50 == 0:
+        keep.append(b)
+cat junk = []
+for j in range(2000):
+    junk.append([j, "{j}"])
+for b in keep:
+    purr(b.text, b.x)
+purr(len(keep))

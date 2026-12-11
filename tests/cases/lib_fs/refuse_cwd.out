@@ -1,0 +1,4 @@
+filesystem.remove_dir() won't delete the folder you're running in or one that contains it.
+filesystem.remove_dir() won't delete the folder you're running in or one that contains it.
+awake
+asleep

@@ -1,0 +1,8 @@
+clan Door:
+    think enter():
+        purr("open")
+        bring_back myself
+    think leave(err):
+        purr("close", type(err) if err else void)
+with Door() as d:
+    purr("inside")

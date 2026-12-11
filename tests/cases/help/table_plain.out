@@ -1,0 +1,66 @@
+len(value)
+
+Counts the items in a list, tuple, dict, set or range, or the
+characters in a str.
+
+nya> len([4, 5, 6])
+3
+nya> len("meow")
+4
+
+Something with no length is a TypeError: len() needs a str, list,
+tuple, dict, set or range, got int.
+math
+
+The math module: square roots, rounding, trigonometry, logarithms and
+a few constants.
+
+Bring it in with adopt math, then call its tools as math.NAME. Use
+help(math.sqrt) (and so on) to read about one of them.
+
+nya> adopt math
+nya> math.sqrt(9)
+3.0
+nya> math.pi
+3.141592653589793
+
+Contents:
+  abs(x)  The same function as the built-in abs: gives a number without its minus sign.
+  acos(x)  Gives the angle in radians whose cosine is x (the opposite of cos).
+  asin(x)  Gives the angle in radians whose sine is x (the opposite of sin).
+  atan(x)  Gives the angle in radians whose tangent is x (the opposite of tan).
+  atan2(y, x)  Gives the angle in radians of the point (x, y), looking from the origin.
+  cbrt(x)  Gives the cube root of x, the number that times itself three times makes x.
+  ceil(x)  Rounds x up to the whole number above it (toward plus infinity).
+  clamp(x, lo, hi)  Keeps x between lo and hi: below lo gives lo, above hi gives hi.
+  cos(x)  Gives the cosine of x, where x is an angle in radians.
+  cosh(x)  Gives the hyperbolic cosine of x.
+  degrees(x)  Turns an angle in radians into degrees.
+  e  Euler's number e, about 2.71828, the base of the natural logarithm.
+  exp(x)  Gives e (about 2.718) raised to the power x.
+  factorial(n)  Gives n times every whole number below it, down to 1 (5 gives 5*4*3*2*1).
+  floor(x)  Rounds x down to the whole number below it (toward minus infinity).
+  gcd(a, b)  Gives the biggest whole number that divides both a and b evenly.
+  hypot(x, y)  Gives the length of the long side of a right triangle whose other sides are x and y.
+  inf  Infinity, a float bigger than every other number.
+  is_inf(x)  Tells whether x is infinity (inf), positive or negative.
+  is_nan(x)  Tells whether x is nan ("not a number"), such as math.nan.
+  lcm(a, b)  Gives the smallest whole number that both a and b divide evenly.
+  log(x, base=e)  Gives the logarithm of x: how many times you multiply base to reach x.
+  log10(x)  Gives the logarithm of x with base 10: how many zeros a power of ten has.
+  log2(x)  Gives the logarithm of x with base 2: how many times you double 1 to reach x.
+  max(*items, key=void)  The same function as the built-in max: gives the biggest item.
+  min(*items, key=void)  The same function as the built-in min: gives the smallest item.
+  nan  nan, short for "not a number": the float you get when a calculation has no answer.
+  pi  The number pi, about 3.14159: the distance around a circle divided by its width.
+  pow(x, y)  Gives x to the power y (for a whole y, x times itself y times), always as a float.
+  radians(x)  Turns an angle in degrees into radians, which is what sin and cos want.
+  round(x, digits)  The same function as the built-in round: rounds to the nearest whole number, or to digits decimals.
+  sign(x)  Tells which side of zero x is on: -1 for negative, 0 for zero, 1 for positive.
+  sin(x)  Gives the sine of x, where x is an angle in radians (pi radians is a half turn).
+  sinh(x)  Gives the hyperbolic sine of x.
+  sqrt(x)  Gives the square root of x, the number that times itself makes x.
+  tan(x)  Gives the tangent of x, where x is an angle in radians.
+  tanh(x)  Gives the hyperbolic tangent of x, always between -1 and 1.
+  tau  The number tau, which is 2 * pi: the angle of one full turn in radians.
+  trunc(x)  Cuts off everything after the decimal point, so you always move toward zero.

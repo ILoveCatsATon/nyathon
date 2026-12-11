@@ -1,0 +1,9 @@
+asleep
+awake
+asleep
+worker always
+worker defer
+CancelledError: The task 'worker' was cancelled.
+awake
+asleep
+result: CancelledError: The task 'worker' was cancelled.

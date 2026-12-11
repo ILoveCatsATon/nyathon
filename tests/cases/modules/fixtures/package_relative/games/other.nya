@@ -1,0 +1,3 @@
+purr("other")
+adopt games.snake
+cat s = games.snake.speed

@@ -1,0 +1,4 @@
+think counter(start, step = 2):
+    drop start
+
+counter()

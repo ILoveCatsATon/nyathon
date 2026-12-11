@@ -1,0 +1,4 @@
+adopt filesystem
+adopt testing
+filesystem.chdir("tests/cases/lib_testing/fixtures/chdir/elsewhere")
+testing.test("moved", kitten(): testing.expect(filesystem.exists(".keep"), "in elsewhere"))

@@ -1,0 +1,1 @@
+# REPL: a colon in a string, comment, dict or slice does not open a block

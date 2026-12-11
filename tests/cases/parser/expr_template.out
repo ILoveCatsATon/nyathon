@@ -1,0 +1,60 @@
+Program
+  Nap
+  ExprStmt
+    Template
+      String "Hi "
+      Binary f
+        Name name
+      String "! "
+      Binary f
+        Name price
+        String ".2f"
+      String " "
+      String "x="
+      Binary f=
+        Name x
+  ExprStmt
+    Template
+      Binary f
+        Name a
+      Binary f
+        Name b
+  ExprStmt
+    String "lit { and } \t"
+  ExprStmt
+    Template
+      Binary f
+        Index
+          Name d
+          String "k"
+      String " "
+      Binary f
+        Call
+          Name f
+          args:
+            Template
+              Binary f
+                Name x
+  ExprStmt
+    Template
+      String " n + 1 = "
+      Binary f=
+        Binary +
+          Name n
+          Int 1
+        String ">5"
+  ExprStmt
+    Template
+      String "multi "
+      Binary f
+        Binary +
+          Name a
+          Name b
+  ExprStmt
+    Template
+      Binary f
+        Name x
+      String " "
+      String "x="
+      Binary f=
+        Name x

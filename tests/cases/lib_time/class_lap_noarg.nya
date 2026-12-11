@@ -1,0 +1,3 @@
+adopt time
+cat T = type(time.stopwatch())
+T.lap()

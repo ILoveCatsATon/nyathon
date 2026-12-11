@@ -1,0 +1,5 @@
+nya> think twice(n):
+...     bring_back n * 2
+...
+nya> twice(21)
+42

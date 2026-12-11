@@ -1,0 +1,7 @@
+clan A:
+    think go():
+        bring_back 1
+clan B(A):
+    think go():
+        cat f = kitten(): elder.go()
+        bring_back f()

@@ -1,0 +1,12 @@
+cat xs = [
+    1,
+    2
+]
+xs
+cat top = max(
+    3, 9)
+top
+cat t = """a
+b
+c"""
+len(t)

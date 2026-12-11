@@ -1,0 +1,11 @@
+investigate:
+    purr("body")
+always:
+    purr("always")
+investigate:
+    purr("body 2")
+catch Error:
+    purr("no")
+always:
+    purr("always 2")
+purr("end")

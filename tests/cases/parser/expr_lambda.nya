@@ -1,0 +1,7 @@
+kitten(a, b = 2): a + b
+kitten(): "hi"
+kitten(x: int, *rest, **kw): x
+kitten(x: list[int] | str?, y: mod.Pet, z: dict[str, int], w: void): x
+kitten(*, key = 1): key
+kitten(x): kitten(y): x + y
+kitten(x): x if x else 0

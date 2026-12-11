@@ -1,0 +1,56 @@
+adopt zoomies
+
+zoom think f():
+    bring_back 1
+
+think plain():
+    bring_back 1
+
+investigate:
+    zoomies.run(5)
+catch TypeError as e:
+    purr(e)
+
+investigate:
+    zoomies.run(f)
+catch TypeError as e:
+    purr(e)
+
+investigate:
+    zoomies.run(plain())
+catch TypeError as e:
+    purr(e)
+
+zoom think inner():
+    bring_back 1
+
+zoom think main():
+    investigate:
+        zoomies.run(inner())
+    catch ValueError as e:
+        purr(e)
+    bring_back 7
+
+purr(zoomies.run(main()))
+
+zoom think once():
+    bring_back 3
+
+zoom think twice():
+    cat c = once()
+    purr(wait_for c)
+    investigate:
+        wait_for c
+    catch ValueError as e:
+        purr(e)
+
+zoomies.run(twice())
+
+cat started = once()
+purr(zoomies.run(started))
+investigate:
+    zoomies.run(started)
+catch ValueError as e:
+    purr(e)
+
+purr(zoomies.run(once()))

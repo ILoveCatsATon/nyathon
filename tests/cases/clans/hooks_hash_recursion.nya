@@ -1,0 +1,3 @@
+clan B:
+    think hash() => hash(myself) + 1
+purr(hash(B()))

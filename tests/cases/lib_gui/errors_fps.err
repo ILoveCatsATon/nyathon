@@ -1,0 +1,1 @@
+ValueError: gui.run() fps must be from 1 to 1000, got 0.

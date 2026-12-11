@@ -1,0 +1,3 @@
+adopt testing
+testing.test("one", kitten(): testing.expect_equal(1, 1))
+testing.test("two", kitten(): testing.expect(awake))

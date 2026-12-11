@@ -1,0 +1,2 @@
+adopt path
+path.relative("C:\\a", "D:\\b")

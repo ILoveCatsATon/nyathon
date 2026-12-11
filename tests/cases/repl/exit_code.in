@@ -1,0 +1,3 @@
+adopt os
+os.exit(3)
+purr("never")

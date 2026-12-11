@@ -1,0 +1,7 @@
+zoom think f(n):
+    bring_back n
+
+cat z = f(1)
+purr(z)
+purr(type(z))
+purr(str(z))

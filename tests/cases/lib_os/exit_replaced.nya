@@ -1,0 +1,5 @@
+adopt os
+investigate:
+    os.exit(5)
+always:
+    hiss ValueError("real")

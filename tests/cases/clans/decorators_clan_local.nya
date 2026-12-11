@@ -1,0 +1,13 @@
+cat seen = []
+think note(c):
+    seen.append("noted")
+    bring_back c
+
+think make():
+    @note
+    clan Inner:
+        @property
+        think v() => 42
+    bring_back Inner()
+
+purr(make().v, seen)

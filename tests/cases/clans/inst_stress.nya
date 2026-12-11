@@ -1,0 +1,11 @@
+clan Cell:
+    cat v: int = 0
+    cat label = "cell"
+    think born(v):
+        myself.v = v
+    think show() => "{myself.label}{myself.v}"
+
+cat cells = [Cell(i) for i in 0..<300]
+purr(sum(c.v for c in cells), cells[299].show())
+cat fs = [c.show for c in cells]
+purr(fs[7](), len(fs))

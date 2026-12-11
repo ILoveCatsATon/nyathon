@@ -1,0 +1,107 @@
+adopt zoomies
+adopt math
+
+zoom think quick():
+    wait_for zoomies.sleep(0.01)
+    bring_back "quick result"
+
+zoom think slow():
+    investigate:
+        purr("slow starts")
+        wait_for zoomies.sleep(5)
+        purr("never printed")
+    always:
+        purr("slow cleanup")
+
+zoom think instant():
+    bring_back "instant result"
+
+zoom think boom():
+    wait_for zoomies.sleep(0.01)
+    hiss ValueError("boom")
+
+zoom think messy():
+    investigate:
+        wait_for zoomies.sleep(5)
+    always:
+        hiss KeyError("cleanup failed")
+
+zoom think main():
+    purr(wait_for zoomies.timeout(quick(), 1))
+    investigate:
+        wait_for zoomies.timeout(slow(), 0.02)
+    catch TimeoutError as e:
+        purr(e)
+    cat t = zoomies.spawn(slow())
+    investigate:
+        wait_for zoomies.timeout(t, 0.02)
+    catch TimeoutError as e:
+        purr(e)
+        purr(t.done())
+    investigate:
+        t.result()
+    catch CancelledError as e:
+        purr(e)
+    investigate:
+        wait_for zoomies.timeout(boom(), 1)
+    catch ValueError as e:
+        purr(e)
+    investigate:
+        wait_for zoomies.timeout(messy(), 0.01)
+    catch KeyError as e:
+        purr(e)
+    investigate:
+        wait_for zoomies.timeout(t, 0.01)
+    catch CancelledError as e:
+        purr(e)
+    purr(wait_for zoomies.timeout(instant(), 0))
+    investigate:
+        wait_for zoomies.timeout(quick(), 0)
+    catch TimeoutError as e:
+        purr(e)
+    cat w = zoomies.timeout(quick(), 1)
+    purr(w)
+    purr(type(w))
+    purr(wait_for w)
+    investigate:
+        wait_for w
+    catch ValueError as e:
+        purr(e)
+    investigate:
+        wait_for zoomies.timeout(slow(), 0.05)
+    catch TimeoutError as e:
+        purr(e)
+    investigate:
+        wait_for zoomies.timeout(slow(), 0)
+    catch TimeoutError as e:
+        purr(e)
+
+zoomies.run(main())
+investigate:
+    zoomies.timeout(slow(), -1)
+catch ValueError as e:
+    purr(e)
+investigate:
+    zoomies.timeout(slow(), "5")
+catch TypeError as e:
+    purr(e)
+investigate:
+    zoomies.timeout(slow(), awake)
+catch TypeError as e:
+    purr(e)
+investigate:
+    zoomies.timeout(slow(), math.inf)
+catch ValueError as e:
+    purr(e)
+investigate:
+    zoomies.timeout(1, 1)
+catch TypeError as e:
+    purr(e)
+investigate:
+    zoomies.timeout(zoomies.sleep(1), 1)
+catch TypeError as e:
+    purr(e)
+investigate:
+    zoomies.timeout(slow())
+catch TypeError as e:
+    purr(e)

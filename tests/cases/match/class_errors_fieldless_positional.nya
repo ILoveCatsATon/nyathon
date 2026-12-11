@@ -1,0 +1,6 @@
+clan Cat:
+    cat lives = 9
+
+match Cat():
+    case Cat(n):
+        purr(n)

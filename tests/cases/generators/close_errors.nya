@@ -1,0 +1,53 @@
+think boom():
+    hiss ValueError("defer boom")
+
+think dg():
+    defer boom()
+    drop 1
+
+cat a = dg()
+next(a)
+investigate:
+    a.close()
+    purr("close returned normally")
+catch ValueError as e:
+    purr(e.message)
+purr(next(a, "dead"))
+
+investigate:
+    for x in dg():
+        scratch
+    purr("loop ended normally")
+catch ValueError as e:
+    purr("owned:", e.message)
+
+investigate:
+    for x in dg():
+        hiss KeyError("first")
+catch KeyError as e:
+    purr("pending wins:", e.message)
+
+think inner():
+    investigate:
+        drop 1
+    always:
+        purr("inner cleanup")
+
+think wrapper():
+    defer purr("outer cleanup")
+    drop from inner()
+
+cat o = wrapper()
+purr(next(o))
+o.close()
+purr(next(o, "closed"))
+
+think two():
+    drop 1
+    drop 2
+
+cat g = two()
+for x in iter(g):
+    purr(x)
+    scratch
+purr("g still alive:", next(g, "dead"))

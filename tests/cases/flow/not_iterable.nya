@@ -1,0 +1,3 @@
+cat x = 5
+for i in x:
+    purr(i)

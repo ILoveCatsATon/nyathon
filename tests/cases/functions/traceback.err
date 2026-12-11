@@ -1,0 +1,4 @@
+tests/cases/functions/traceback.nya:7  in <main>
+tests/cases/functions/traceback.nya:2  in a()
+tests/cases/functions/traceback.nya:4  in b()
+tests/cases/functions/traceback.nya:6  in c()

@@ -1,0 +1,5 @@
+tests/cases/repl/crlf_utf8.in -text
+tests/runner_test/area/*.only -text
+tests/runner_docs_test/crlf.md -text
+install.cmd -text
+tools/fuzz/corpus-1.0.tar.xz binary export-ignore

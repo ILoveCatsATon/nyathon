@@ -1,0 +1,10 @@
+TypeError: zoomies.run() needs a zoom call like main(), got int.
+TypeError: zoomies.run() needs a zoom call like main(), got function.
+TypeError: zoomies.run() needs a zoom call like main(), got int.
+ValueError: zoomies.run() can't start a loop while another one is running; use wait_for instead.
+7
+3
+ValueError: The zoom call 'once' was already waited for.
+3
+ValueError: The zoom call 'once' was already waited for.
+3

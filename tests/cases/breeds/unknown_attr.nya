@@ -1,0 +1,4 @@
+breed Shape:
+    Circle(radius)
+cat s = Shape.Circle(2)
+purr(s.radus)

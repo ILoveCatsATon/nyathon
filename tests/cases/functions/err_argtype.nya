@@ -1,0 +1,4 @@
+think area(w: float, h: float) -> float:
+    bring_back w * h
+purr(area(2, 3.5))
+area("x", 2)

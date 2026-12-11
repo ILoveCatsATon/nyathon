@@ -1,0 +1,6 @@
+cleanup start
+5
+outer cleanup
+second defer
+a: CancelledError: The task 'first' was cancelled.
+b: CancelledError: The task 'second' was cancelled.

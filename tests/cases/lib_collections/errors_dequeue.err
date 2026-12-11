@@ -1,0 +1,1 @@
+IndexError: Can't dequeue from an empty Queue.

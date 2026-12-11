@@ -1,0 +1,10 @@
+# FizzBuzz, cat style
+for n in 1..16:
+    if n % 15 == 0:
+        purr("FizzBuzz")
+    elif n % 3 == 0:
+        purr("Fizz")
+    elif n % 5 == 0:
+        purr("Buzz")
+    else:
+        purr(n)

@@ -1,0 +1,1 @@
+TypeError: regex.replace() function must bring back a str, got int.

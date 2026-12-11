@@ -1,0 +1,20 @@
+adopt gui
+cat w = gui.window("t", 200, 100, hidden=awake)
+cat n = 0
+think boom():
+    pride n
+    n += 1
+    if n == 1:
+        purr(1 // 0)
+    purr("ok", n)
+cat b = w.button(10, 10, "OK", boom)
+w.simulate("mouse_down", x=20, y=20, button="left")
+w.simulate("mouse_up", x=20, y=20, button="left")
+w.simulate("mouse_down", x=20, y=20, button="left")
+w.simulate("mouse_up", x=20, y=20, button="left")
+investigate:
+    w.show()
+catch ZeroDivisionError:
+    purr("caught", w.is_open, w.pixel(11, 11))
+w.show()
+purr(w.pixel(11, 11), [e.kind for e in w.events()])

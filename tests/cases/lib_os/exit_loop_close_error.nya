@@ -1,0 +1,12 @@
+adopt os
+think g():
+    investigate:
+        drop 1
+        drop 2
+    always:
+        purr("closing")
+        purr(1 // 0)
+for x in g():
+    purr(x)
+    os.exit(4)
+purr("WRONG after")

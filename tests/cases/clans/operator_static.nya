@@ -1,0 +1,5 @@
+clan V:
+    cat x: int
+    @static
+    think operator +(o):
+        bring_back 1

@@ -1,0 +1,1 @@
+TypeError: TimeParts records are made by time.local() and time.utc(); they can't be created directly.

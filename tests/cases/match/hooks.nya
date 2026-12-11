@@ -1,0 +1,17 @@
+clan Money:
+    cat cents: int
+    think operator ==(other) => isinstance(other, Money) and other.cents == myself.cents
+    think hash() => myself.cents
+
+clan Consts:
+    fixed TEN = Money(10)
+
+for m in [Money(10), Money(5), 10]:
+    match m:
+        case Consts.TEN:
+            purr("ten")
+        case Money(cents: c):
+            purr("money {c}")
+        case _:
+            purr("not money")
+

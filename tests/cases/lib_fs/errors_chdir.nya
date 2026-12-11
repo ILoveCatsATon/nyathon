@@ -1,0 +1,2 @@
+adopt filesystem
+filesystem.chdir("nya_test_tmp_nochdir")

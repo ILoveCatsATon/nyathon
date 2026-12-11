@@ -1,0 +1,1 @@
+TypeError: gui.run() argument 'fps' must be a number from 1 to 1000, got void.

@@ -1,0 +1,5 @@
+clan A:
+    think to_string() => "{[myself]}"
+clan B:
+    think hash() => hash((myself,))
+purr(A())

@@ -1,0 +1,5 @@
+if awake:
+    defer purr("d1")
+    purr("x")
+
+purr("y")

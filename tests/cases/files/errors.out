@@ -1,0 +1,5 @@
+Binary mode isn't supported yet.
+Unknown file mode "x". Use "r", "w" or "a".
+open() argument 'path' must be a str, got int.
+The file isn't open for reading.
+The file isn't open for writing.

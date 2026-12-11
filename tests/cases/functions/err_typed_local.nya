@@ -1,0 +1,6 @@
+think f():
+    cat x: int = 1
+    x = 2
+    purr(x)
+    x = "no"
+f()

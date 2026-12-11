@@ -1,0 +1,6 @@
+cat x = [1, 2]
+cat y = [x for x in x]
+think f(n):
+    cat k = 5
+    bring_back [n + k + i for i in [1, 2]]
+cat g = kitten(a): a + 1

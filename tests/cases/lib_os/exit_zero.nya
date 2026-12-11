@@ -1,0 +1,4 @@
+adopt os
+purr("bye")
+os.exit()
+purr("WRONG")

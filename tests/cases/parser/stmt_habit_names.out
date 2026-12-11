@@ -1,0 +1,51 @@
+Program
+  Decl
+    targets:
+      Name print
+    value:
+      Int 1
+  Decl
+    targets:
+      Name def
+    value:
+      Int 2
+  Assign
+    targets:
+      Name def
+    Int 3
+  Assign
+    targets:
+      Name break
+    Binary +
+      Name def
+      Name print
+  ExprStmt
+    Call
+      Name purr
+      args:
+        Name return
+  ExprStmt
+    Call
+      Name return
+      args:
+        Int 1
+  Assign
+    targets:
+      Index
+        Name del
+        Int 0
+    Name pass
+  Decl
+    targets:
+      Name match
+    value:
+      Name regex_result
+  Assign
+    targets:
+      Name match
+    Int 3
+  ExprStmt
+    Call
+      Name purr
+      args:
+        Name match

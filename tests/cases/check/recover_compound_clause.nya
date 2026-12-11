@@ -1,0 +1,7 @@
+cat ok = 1
+if ok:
+    purr(1)
+elif :
+    purr(2)
+else:
+    purr(3)

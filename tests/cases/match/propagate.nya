@@ -1,0 +1,36 @@
+think classify(n):
+    match n:
+        case 0:
+            bring_back "zero"
+        case 1:
+            nap
+    bring_back "other"
+
+purr(classify(0), classify(1), classify(2))
+
+for i in range(5):
+    match i:
+        case 1:
+            leap
+        case 3:
+            scratch
+    purr("i = {i}")
+
+think gen(xs):
+    for x in xs:
+        match x:
+            case [a, b]:
+                drop a + b
+            case int(n):
+                drop n
+            case _:
+                nap
+
+purr(list(gen([1, [2, 3], "s", 4])))
+
+think kind(x) => match x:
+    case int() => "int"
+    case str(s) => "str {s}"
+    case _ => "?"
+
+purr(kind(1), kind("a"), kind(2.5))

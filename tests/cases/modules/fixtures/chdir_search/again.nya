@@ -1,0 +1,3 @@
+adopt helper
+cat who = "again next to main"
+cat same = helper.who

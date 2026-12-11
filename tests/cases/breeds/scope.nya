@@ -1,0 +1,12 @@
+think make():
+    breed Local:
+        X = 5
+        Y(a) = 7
+    bring_back Local
+cat L = make()
+purr(L.X.value, L.Y(1).value, L.Y(1))
+cat n = 10
+breed Later:
+    P = n + 1
+    Q = n * 2
+purr(Later.P.value, Later.Q.value)

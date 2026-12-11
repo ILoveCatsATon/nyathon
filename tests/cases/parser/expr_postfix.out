@@ -1,0 +1,72 @@
+Program
+  ExprStmt
+    Slice
+      Name xs
+      lo:
+        Int 1
+      hi:
+        Int 3
+  ExprStmt
+    Slice
+      Name xs
+      step:
+        Unary -
+          Int 1
+  ExprStmt
+    Slice
+      Name xs
+  ExprStmt
+    Slice
+      Name xs
+      lo:
+        Name a
+  ExprStmt
+    Slice
+      Name xs
+      hi:
+        Name b
+      step:
+        Int 2
+  ExprStmt
+    OptAttr city
+      OptAttr address
+        Name user
+  ExprStmt
+    OptIndex
+      Name d
+      String "key"
+  ExprStmt
+    Call
+      Name f
+      args:
+        Int 1
+        Starred
+          Name args
+        Kwarg k
+          Int 2
+        DoubleStarred
+          Name kw
+  ExprStmt
+    Attr z
+      Call
+        Call
+          Attr method
+            Name obj
+          args:
+            Name x
+        args:
+          Name y
+  ExprStmt
+    Call
+      Attr sorted
+        Call
+          Attr filter
+            Name names
+          args:
+            Lambda
+              params:
+                Param c
+              Compare >
+                Attr age
+                  Name c
+                Int 2

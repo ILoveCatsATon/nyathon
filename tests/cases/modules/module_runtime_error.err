@@ -1,0 +1,4 @@
+ZeroDivisionError:
+|     bring_back 10 // 0
+main.nya:2  in <main>
+helper.nya:2  in boom()

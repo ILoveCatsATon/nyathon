@@ -1,0 +1,4 @@
+Node(v=1, nxt=void)
+Node(v=1, nxt=Node(...))
+[Node(v=2, nxt=Node(v=3, nxt=void))]
+awake awake asleep

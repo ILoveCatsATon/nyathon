@@ -1,0 +1,7 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.rect(-5, -5, 1000000, 1000000, "red")
+w.circle(-50, -50, 10, "blue")
+w.line(-1000000000, 0, 1000000000, 5, "white", thick=3)
+w.text(-100, -100, "hello", "white")
+purr(w.pixel(0, 9))

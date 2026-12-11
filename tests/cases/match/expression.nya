@@ -1,0 +1,6 @@
+for n in [0, 1, 5]:
+    cat label = match n:
+        case 0 => "none"
+        case 1 => "one"
+        case _ => "many"
+    purr(label)

@@ -1,0 +1,5 @@
+adopt filesystem
+filesystem.write_text("nya_test_tmp_bom.txt", "\u{feff}hi")
+purr(filesystem.read_text("nya_test_tmp_bom.txt"))
+purr(filesystem.size("nya_test_tmp_bom.txt"))
+filesystem.delete("nya_test_tmp_bom.txt")

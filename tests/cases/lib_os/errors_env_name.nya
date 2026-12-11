@@ -1,0 +1,2 @@
+adopt os
+os.set_env("A=B", "x")

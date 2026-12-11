@@ -1,0 +1,4 @@
+HISS! ValueError: main failed
+Traceback (most recent call last):
+tests/cases/async/main_error_cancels.nya:14  in <main>
+tests/cases/async/main_error_cancels.nya:12  in main()

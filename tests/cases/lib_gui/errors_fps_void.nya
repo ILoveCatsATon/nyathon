@@ -1,0 +1,5 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+think frame(dt):
+    purr("never")
+gui.run(w, frame, fps=void)

@@ -1,0 +1,6 @@
+#= a note
+spanning lines =#
+1 + 1
+cat x = 1 #= start
+more =# + 1
+x

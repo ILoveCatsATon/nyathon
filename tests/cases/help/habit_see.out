@@ -1,0 +1,12 @@
+Nyathon uses 'nap' instead of 'pass'.
+
+Does nothing; it fills a block that has to exist but has nothing to do.
+
+A block can't be empty, so nap holds its place. It is common in a
+plan you will fill in later, and in clans with no body.
+
+nya> think todo():
+...     nap
+...
+nya> type(todo())
+<type void>

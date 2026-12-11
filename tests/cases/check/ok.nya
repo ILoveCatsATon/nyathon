@@ -1,0 +1,29 @@
+cat total = 0
+fixed limit = 10
+
+think make_counter():
+    cat n = 0
+    think bump():
+        outer n
+        n = n + 1
+        bring_back n
+    bring_back bump
+
+think tally(xs: list[int], bonus = 1):
+    pride total
+    for x in xs:
+        total = total + x + bonus
+    cat squares = [v * v for v in xs if v > 0]
+    if (y := len(squares)) > 0:
+        y = y + 1
+    investigate:
+        cat z = 1
+    catch ValueError as e:
+        purr(e)
+    bring_back squares
+
+repeat 3 named spin:
+    scratch spin
+cat later = defined_below()
+think defined_below():
+    bring_back limit

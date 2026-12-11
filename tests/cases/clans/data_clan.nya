@@ -1,0 +1,9 @@
+clan Point:
+    cat x: float
+    cat y: float = 0.0
+
+purr(Point(3, 4))
+purr(Point(3))
+purr(Point(y = 1, x = 2))
+purr(Point(1, 2) == Point(1, 2))
+purr(len({Point(1, 2), Point(1, 2)}))

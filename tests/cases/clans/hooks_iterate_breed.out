@@ -1,0 +1,7 @@
+Mood.HAPPY
+Mood.SAD
+Mood.CALM
+[Mood.HAPPY, Mood.SAD, Mood.CALM]
+awake
+Mood.HAPPY Mood.SAD Mood.CALM
+[Mood.HAPPY, Mood.SAD, Mood.CALM]

@@ -1,0 +1,5 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.simulate("key", key="a")
+for e in w.events():
+    e.kind = "x"

@@ -1,0 +1,1 @@
+ImportError: circular import: tests/cases/modules/fixtures/package_loading_cycle/main.nya

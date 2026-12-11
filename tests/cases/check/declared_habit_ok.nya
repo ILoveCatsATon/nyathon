@@ -1,0 +1,4 @@
+think f(print, input):
+    bring_back print + input
+cat None = 3
+purr(None)

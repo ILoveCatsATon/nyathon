@@ -1,0 +1,5 @@
+think f(v):
+    fixed k = 2
+    match v:
+        case [a, *k]:
+            nap

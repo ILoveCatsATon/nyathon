@@ -1,0 +1,32 @@
+think indoor_toys():
+    drop "ball"
+    drop "mouse"
+
+think all_toys():
+    drop from indoor_toys()
+    drop "yarn"
+
+for t in all_toys():
+    purr(t)
+
+think pair():
+    drop from [1, 2]
+    drop from 3..4
+
+purr(list(pair()))
+
+think walk(t):
+    if isinstance(t, list):
+        for c in t:
+            drop from walk(c)
+    else:
+        drop t
+
+for v in walk([1, [2, [3, [4]]], 5]):
+    purr(v)
+
+cat deep = [7]
+repeat 200:
+    deep = [deep]
+for v in walk(deep):
+    purr(v)

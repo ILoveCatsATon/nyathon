@@ -1,0 +1,2 @@
+SyntaxError
+A zoom think can't use drop (async generators aren't supported).

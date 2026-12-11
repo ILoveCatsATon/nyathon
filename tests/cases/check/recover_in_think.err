@@ -1,0 +1,4 @@
+SyntaxError: Expected an expression, found the end of the line.
+SyntaxError: Expected an expression, found ')'.
+SyntaxError: 'cat' is a keyword, so it can't be a variable name. Try 'kitty'.
+3 problems found.

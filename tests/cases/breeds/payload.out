@@ -1,0 +1,10 @@
+Shape.Circle(radius=2) 2 Circle
+Shape.Rect(w=1, h=2)
+awake 1
+<variant Shape.Circle>
+asleep asleep Shape.Dot
+awake awake asleep asleep
+0 2 1
+awake [Shape.Rect(w=1, h=2), Shape.Dot]
+[Shape.Circle(radius=1), Shape.Circle(radius=2)]
+12

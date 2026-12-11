@@ -1,0 +1,31 @@
+quick result
+slow starts
+slow cleanup
+TimeoutError: slow didn't finish within 0.02 seconds.
+slow starts
+slow cleanup
+TimeoutError: slow didn't finish within 0.02 seconds.
+awake
+CancelledError: The task 'slow' was cancelled.
+ValueError: boom
+KeyError: cleanup failed
+CancelledError: The task 'slow' was cancelled.
+instant result
+TimeoutError: quick didn't finish within 0 seconds.
+<waiter timeout>
+<type waiter>
+quick result
+ValueError: This waiter was already waited for.
+slow starts
+slow cleanup
+TimeoutError: slow didn't finish within 0.05 seconds.
+slow starts
+slow cleanup
+TimeoutError: slow didn't finish within 0 seconds.
+ValueError: zoomies.timeout() needs 0 or more seconds, got -1.
+TypeError: zoomies.timeout() needs a number of seconds, got str.
+TypeError: zoomies.timeout() needs a number of seconds, got bool.
+ValueError: zoomies.timeout() needs a finite number of seconds, got inf.
+TypeError: zoomies.timeout() needs a zoom call or task, got int.
+TypeError: zoomies.timeout() needs a zoom call or task, got waiter.
+TypeError: zoomies.timeout() is missing argument 'seconds'.

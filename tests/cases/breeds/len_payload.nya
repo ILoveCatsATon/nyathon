@@ -1,0 +1,4 @@
+breed Shape:
+    Dot
+    Circle(radius)
+purr(len(Shape))

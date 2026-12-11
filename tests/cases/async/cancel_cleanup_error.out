@@ -1,0 +1,12 @@
+open
+open
+loud cleanup
+close
+both always
+close
+a: KeyError: cleanup
+a again: KeyError: cleanup
+b: CancelledError: The task 'doored' was cancelled.
+c: ValueError: from always
+awake
+awake

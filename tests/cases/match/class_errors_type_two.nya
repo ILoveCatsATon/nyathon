@@ -1,0 +1,3 @@
+match 5:
+    case int(a, b):
+        purr(a)

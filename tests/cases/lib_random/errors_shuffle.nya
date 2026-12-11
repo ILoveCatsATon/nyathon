@@ -1,0 +1,2 @@
+adopt random
+random.shuffle((1, 2))

@@ -1,0 +1,24 @@
+adopt regex
+# empty-match rules need the engine to try other alternatives after an empty match
+purr(regex.find_all("|a", "aa"))
+purr(regex.replace("x*", "abc", "-"))
+purr(regex.split("\\b", "ab cd"))
+purr(regex.replace("a", "aaaa", "b", count=2), regex.replace("a", "aaaa", "b", count=0))
+purr(regex.split(",", "a,b,c,d", max=2), regex.split(",", "a,b", max=0))
+# groups
+cat m = regex.search("(a)|(b)", "b")
+purr(m.groups(), m.group(0), m.group(1), m.group(2))
+purr(regex.replace("(a)|(b)", "ab", "[$1$2]"))
+purr(regex.replace("(a)", "a", "$1x"), regex.replace("a", "a", "$ $x $\{ $\{1 $\{\} $"))
+# anchors, flags, dotall, multiline
+purr(regex.find_all("^\\w", "ab\ncd", regex.MULTILINE), regex.find_all("^\\w", "ab\ncd"))
+purr(regex.search("a.b", "a\nb"), regex.search("a.b", "a\nb", regex.DOTALL).text)
+# unicode offsets
+cat u = regex.search("z", "ééz")
+purr(u.start, u.end, u)
+purr(regex.find_all("é", "aébé"), regex.split("é", "aébéc"))
+cat r = regex.compile("(?P<x>b+)")
+purr(r.pattern, r.flags, r.search("abbc").named(), r.full_match("abbc"), r.match("bbc").text)
+purr(regex.search(r, "xbb").end, type(r), r)
+purr(regex.escape("a b-c_d1"), regex.search(regex.escape("a.b(c)"), "x a.b(c) y").text)
+purr(regex.replace(".", "a\nb", "!"), regex.replace("\\n", "a\nb", "\\"))

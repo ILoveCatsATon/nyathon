@@ -1,0 +1,9 @@
+breed Mood:
+    A
+    B = 5
+breed Shape:
+    Dot
+    Circle(r)
+purr(Mood.A in Mood, Mood.B not in Mood, Shape.Dot in Mood, 3 in Mood)
+purr(Shape.Circle(1) in Shape, Shape.Circle in Shape)
+purr(hasattr(Mood.A, "name"), getattr(Mood.B, "value"), hasattr(Mood.A, "nme"))

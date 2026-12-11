@@ -1,0 +1,6 @@
+ZeroDivisionError: Division by zero.
+    3 | purr(1 // 0)
+      |        ^^
+File: tests/cases/modules/fixtures/module_toplevel_error/broken.nya
+main.nya:1  in <main>
+broken.nya:3  in <module broken>

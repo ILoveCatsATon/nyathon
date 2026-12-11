@@ -1,0 +1,4 @@
+adopt filesystem
+filesystem.make_dir("nya_test_tmp_ce")
+filesystem.write_text("nya_test_tmp_ce/f.txt", "x")
+filesystem.create("nya_test_tmp_ce/f.txt")

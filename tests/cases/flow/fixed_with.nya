@@ -1,0 +1,3 @@
+fixed c = 1
+with open("x") as c:
+    nap

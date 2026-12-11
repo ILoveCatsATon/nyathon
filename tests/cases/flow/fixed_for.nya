@@ -1,0 +1,3 @@
+fixed c = 1
+for c in [1]:
+    purr(c)

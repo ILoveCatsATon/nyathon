@@ -1,0 +1,5 @@
+think add_toy(toy, box = []):
+    box.append(toy)
+    bring_back box
+purr(add_toy("yarn"))
+purr(add_toy("mouse"))

@@ -1,0 +1,1 @@
+A generator function can't declare a '->' return type (it always brings back a generator).

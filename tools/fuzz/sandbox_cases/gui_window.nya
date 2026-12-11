@@ -1,0 +1,6 @@
+adopt gui
+
+investigate:
+    cat w = gui.window("t", 100, 100)
+catch ValueError as e:
+    purr(e.message)

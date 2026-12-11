@@ -1,0 +1,5 @@
+cat bad = "oops"
+investigate:
+    hiss ValueError("boom")
+catch bad:
+    purr("no")

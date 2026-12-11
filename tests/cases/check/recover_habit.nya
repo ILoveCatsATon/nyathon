@@ -1,0 +1,4 @@
+def greet(name):
+    purr(name)
+class Cat:
+    nap

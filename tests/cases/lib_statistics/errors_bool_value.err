@@ -1,0 +1,1 @@
+TypeError: statistics.mean() needs numbers, got bool awake.

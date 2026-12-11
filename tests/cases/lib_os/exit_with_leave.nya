@@ -1,0 +1,8 @@
+adopt os
+clan R:
+    think enter():
+        bring_back myself
+    think leave(err):
+        purr("leave got", err)
+with R() as r:
+    os.exit(3)

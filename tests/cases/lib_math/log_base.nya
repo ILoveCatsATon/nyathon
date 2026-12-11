@@ -1,0 +1,2 @@
+adopt math
+purr(math.log(1000, 10), math.log(8, 2), math.log(9, 3))

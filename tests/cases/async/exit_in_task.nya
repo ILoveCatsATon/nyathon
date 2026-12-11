@@ -1,0 +1,26 @@
+adopt zoomies
+adopt os
+
+zoom think sleeper(name):
+    investigate:
+        wait_for zoomies.sleep(1)
+    always:
+        purr("{name} always")
+
+zoom think leaver():
+    investigate:
+        wait_for zoomies.sleep(0.01)
+        os.exit(3)
+    always:
+        purr("leaver always")
+
+zoom think main():
+    zoomies.spawn(sleeper("a"))
+    zoomies.spawn(sleeper("b"))
+    investigate:
+        wait_for zoomies.spawn(leaver())
+    always:
+        purr("main always")
+
+zoomies.run(main())
+purr("not reached")

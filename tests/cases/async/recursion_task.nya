@@ -1,0 +1,18 @@
+adopt zoomies
+
+think r(n):
+    bring_back r(n + 1)
+
+zoom think rec():
+    investigate:
+        r(0)
+    catch RecursionError as e:
+        purr("caught: {e}")
+    wait_for zoomies.sleep(0.01)
+    bring_back "still running"
+
+zoom think main():
+    cat t = zoomies.spawn(rec())
+    bring_back wait_for t
+
+purr(zoomies.run(main()))

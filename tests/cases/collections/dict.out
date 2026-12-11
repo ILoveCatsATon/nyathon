@@ -1,0 +1,20 @@
+{"name": "Mochi", "age": 4, "lives": 9}
+Mochi 4 void 0
+["name", "age", "lives"] ["Mochi", 4, 9]
+name => Mochi
+age => 4
+lives => 9
+name
+age
+lives
+9 none {"name": "Mochi", "age": 4}
+{"name": "Mochi", "age": 10, "color": "orange"}
+10 ball {"name": "Mochi", "age": 10, "color": "orange", "toy": "ball"}
+Mochi Cookie
+asleep awake awake
+{} {}
+{1: "int", 2.5: "float", (1, 2): "tuple", awake: "bool", "s": [1, 2]}
+int tuple bool
+{"a": 1, "b": 2, "c": 3} awake asleep
+9801 99
+[("a", 1), ("b", 2), ("c", 3)]

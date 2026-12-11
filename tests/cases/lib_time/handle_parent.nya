@@ -1,0 +1,4 @@
+adopt time
+cat T = type(time.stopwatch())
+clan Mine(T):
+    cat x = 1

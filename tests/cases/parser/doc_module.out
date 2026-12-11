@@ -1,0 +1,7 @@
+Program
+  Doc "A module note.\n    kept indent"
+  Decl
+    targets:
+      Name x
+    value:
+      Int 1

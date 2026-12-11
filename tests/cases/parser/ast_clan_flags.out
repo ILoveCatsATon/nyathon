@@ -1,0 +1,25 @@
+Program
+  Func d
+    params:
+      Param x
+    Name x
+  Decorated
+    decorators:
+      Name d
+    Clan Cat
+      members:
+        Func kinds method static
+          Int 1
+        Func lives method property
+          Int 9
+        Func lives method setter
+          params:
+            Param n
+          Block
+            Nap
+        Decorated
+          decorators:
+            Name d
+          Func plain method
+            Block
+              Nap

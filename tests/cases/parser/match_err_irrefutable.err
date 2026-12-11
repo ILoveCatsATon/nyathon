@@ -1,0 +1,1 @@
+This case matches everything, so the cases after it can never run. Move it last, or compare with a dotted name like Mood.HAPPY.

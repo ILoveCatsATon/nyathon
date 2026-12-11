@@ -1,0 +1,6 @@
+adopt path
+adopt os
+investigate:
+    path.relative("\\\\nya_test_tmp_host\\share\\x")
+catch ValueError as e:
+    purr(e.message.contains("''"), e.message.contains(os.cwd()))

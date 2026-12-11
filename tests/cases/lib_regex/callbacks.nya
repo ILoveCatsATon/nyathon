@@ -1,0 +1,28 @@
+adopt regex
+# the replacement function runs arbitrary code (allocations, GC) while replace walks the text
+cat seen = []
+think shout(m):
+    cat junk = [str(i) * 3 for i in range(20)]
+    seen.append(m.start)
+    bring_back m.text.upper() + str(len(junk))
+cat text = "ab " * 200
+cat out = regex.replace("[a-z]+", text, shout)
+purr(len(out), len(seen), seen[0], seen[-1], out[0:12])
+# a callback that raises
+investigate:
+    regex.replace("a", "aaa", kitten(m): 1 / 0)
+catch ZeroDivisionError as e:
+    purr(e.message)
+# a callback that searches with another regex
+purr(regex.replace("\\d+", "a1b22", kitten(m): "<" + regex.find_all("\\d", m.text).join(",") + ">"))
+# many matches, one list
+purr(len(regex.find_all("\\w", "x" * 5000)), len(regex.split("", "y" * 300)))
+# step limit applies per search, not per call
+cat big = "ab" * 50000
+purr(len(regex.find_all("ab", big)), len(regex.replace("(a|b)", big, "")))
+# Match keeps its subject alive
+think make():
+    bring_back regex.search("b+", "a" + "b" * 100 + "c")
+cat m = make()
+cat filler = [[i] for i in range(2000)]
+purr(len(m.text), m.start, m.end, m)

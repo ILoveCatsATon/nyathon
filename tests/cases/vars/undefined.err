@@ -1,0 +1,6 @@
+HISS! NameError: Undefined variable 'nam'.
+Did you mean 'name'?
+File: 
+Line: 2
+Column: 6
+^^^

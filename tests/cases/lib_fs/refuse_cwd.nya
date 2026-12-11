@@ -1,0 +1,19 @@
+adopt filesystem
+adopt os
+adopt path
+cat base = path.join(os.temp_dir(), "nya_test_tmp_cw")
+cat inner = path.join(base, "inner")
+filesystem.make_dir(inner)
+filesystem.chdir(inner)
+investigate:
+    filesystem.remove_dir(inner, recursive=awake)
+catch FileError as e:
+    purr(e.message)
+investigate:
+    filesystem.remove_dir(base, recursive=awake)
+catch FileError as e:
+    purr(e.message)
+purr(filesystem.is_dir(inner))
+filesystem.chdir(os.temp_dir())
+filesystem.remove_dir(base, recursive=awake)
+purr(filesystem.exists(base))

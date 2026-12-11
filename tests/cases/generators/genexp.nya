@@ -1,0 +1,6 @@
+purr(sum(x * x for x in 1..10))
+cat lazy = (x * x for x in 1..1_000_000)
+purr(next(lazy), next(lazy))
+purr(lazy)
+purr(list((a, b) for a in 1..2 for b in "xy"))
+purr(list(x for x in 1..9 if x % 4 == 0))

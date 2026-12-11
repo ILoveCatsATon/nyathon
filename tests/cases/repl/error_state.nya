@@ -1,0 +1,1 @@
+# REPL: after an error inside a with-guarded generator loop, an older generator still works

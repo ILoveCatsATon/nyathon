@@ -1,0 +1,4 @@
+clan P:
+    cat x: int = 1
+cat p = P()
+p.x += "a"

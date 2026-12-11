@@ -1,0 +1,5 @@
+clan Lion(Cat):
+    think born(name):
+        elder.born(name)
+clan Cub(animals.Cat):
+    nap

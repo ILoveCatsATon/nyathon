@@ -1,0 +1,21 @@
+adopt filesystem
+adopt os
+adopt path
+cat base = path.join(os.temp_dir(), "nya_test_tmp_fh")
+cat fake = path.join(base, "home")
+cat proj = path.join(fake, "proj")
+filesystem.make_dir(proj)
+os.set_env("USERPROFILE", fake)
+os.set_env("HOME", fake)
+investigate:
+    filesystem.remove_dir(fake, recursive=awake)
+catch FileError as e:
+    purr(e.message.starts_with("Refusing to delete"), e.message.ends_with("drive root or your home folder."), filesystem.is_dir(proj))
+investigate:
+    filesystem.remove_dir(base, recursive=awake)
+catch FileError as e:
+    purr(e.message.ends_with("it contains your home folder."), filesystem.is_dir(proj))
+os.set_env("USERPROFILE", void)
+os.set_env("HOME", void)
+filesystem.remove_dir(base, recursive=awake)
+purr(filesystem.exists(base))

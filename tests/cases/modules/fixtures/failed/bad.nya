@@ -1,0 +1,2 @@
+purr("bad runs")
+cat x = 1 / 0

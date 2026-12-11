@@ -1,0 +1,5 @@
+cat a = 1
+:clear
+a = 2
+cat a = 3
+a

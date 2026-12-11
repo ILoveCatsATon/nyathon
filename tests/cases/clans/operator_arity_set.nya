@@ -1,0 +1,4 @@
+clan V:
+    cat x: int
+    think operator []=(a):
+        bring_back 1

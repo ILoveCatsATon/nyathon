@@ -1,0 +1,7 @@
+adopt gui
+cat w = gui.window("t", 20, 10, hidden=awake)
+w.simulate("key", key="a")
+w.simulate("key", key="b")
+for e in w.events():
+    scratch
+purr(len(list(w.events())))

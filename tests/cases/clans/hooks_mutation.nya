@@ -1,0 +1,25 @@
+cat items = []
+clan Evil:
+    think to_string():
+        items.clear()
+        bring_back "evil"
+items.append(Evil())
+items.append([1, 2])
+items.append(Evil())
+purr(items)
+purr(len(items))
+cat d = {}
+clan Key:
+    think born(n):
+        myself.n = n
+    think hash():
+        d.clear()
+        bring_back myself.n
+d[Key(1)] = "a"
+d[Key(2)] = "b"
+purr(len(d))
+cat pool = [Key(i) for i in range(5)]
+cat e = {}
+for k in pool:
+    e[k] = k.n
+purr(len(e), e[pool[3]])

@@ -1,0 +1,11 @@
+Program
+  Func greet
+    Doc "Greets {name}.\n\n  Indented line.\nLast line."
+    params:
+      Param name
+    Block
+      Return
+        Name name
+  Func only_note
+    Doc "Just a note."
+    Block

@@ -1,0 +1,19 @@
+adopt json
+clan Item:
+    think born():
+        myself.x = 1
+cat it = iter([1, 2])
+cat tries = [
+    kitten(): json.stringify(Item()),
+    kitten(): json.stringify(it),
+    kitten(): int(void),
+    kitten(): float(it),
+    kitten(): float(void),
+    kitten(): int(Item()),
+    kitten(): int(it)
+]
+for t in tries:
+    investigate:
+        t()
+    catch Error as e:
+        purr(e.message)

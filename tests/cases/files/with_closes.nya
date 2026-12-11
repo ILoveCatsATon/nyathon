@@ -1,0 +1,29 @@
+think try_it():
+    with open("nya_test_tmp_w.txt", "w") as f:
+        f.write("data")
+        bring_back f
+cat f = try_it()
+purr("after return")
+investigate:
+    f.write("more")
+catch ValueError as e:
+    purr(e.message)
+cat h = void
+investigate:
+    with open("nya_test_tmp_w.txt") as g:
+        h = g
+        hiss ValueError("inside")
+catch ValueError as e:
+    purr(e.message)
+investigate:
+    h.read()
+catch ValueError as e:
+    purr(e.message)
+for i in range(3):
+    with open("nya_test_tmp_w.txt") as g:
+        if i == 1:
+            leap
+        purr("loop", i, g.read())
+        if i == 2:
+            scratch
+purr("done")

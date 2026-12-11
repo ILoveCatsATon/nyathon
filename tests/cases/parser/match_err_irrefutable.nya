@@ -1,0 +1,5 @@
+match x:
+    case other:
+        nap
+    case 1:
+        nap

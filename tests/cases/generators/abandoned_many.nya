@@ -1,0 +1,9 @@
+think countdown(n):
+    while n > 0:
+        drop n
+        n -= 1
+
+repeat 5000:
+    cat g = countdown(3)
+    next(g)
+purr("done")

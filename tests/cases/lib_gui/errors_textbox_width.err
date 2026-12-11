@@ -1,0 +1,1 @@
+ValueError: w.textbox() width must be from 32 to 8192, got 10.

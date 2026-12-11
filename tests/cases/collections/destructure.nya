@@ -1,0 +1,31 @@
+cat a, b = 1, 2
+purr(a, b)
+cat [first, *rest] = [1, 2, 3, 4]
+purr(first, rest)
+cat [*init, last] = (1, 2, 3)
+purr(init, last)
+cat (c, (d, e)) = (1, (2, 3))
+purr(c, d, e)
+cat x, [y, *z], w = 1, [2, 3, 4], 5
+purr(x, y, z, w)
+cat {name, age} = {"name": "Mochi", "age": 3, "extra": 1}
+purr(name, age)
+cat [p, {q, r}] = [1, {"q": 2, "r": 3}]
+purr(p, q, r)
+cat s1, s2 = "hi"
+purr(s1, s2)
+a, b = b, a
+purr(a, b)
+[a, b] = [10, 20]
+purr(a, b)
+for k, v in {"one": 1, "two": 2}.items():
+    purr(k, v)
+for [i, [j, l]] in [[1, [2, 3]], [4, [5, 6]]]:
+    purr(i, j, l)
+think swap(pair):
+    cat [m, n] = pair
+    bring_back [n, m]
+purr(swap([1, 2]))
+cat m = [0, 0]
+m[0], m[1] = 5, 6
+purr(m)

@@ -1,0 +1,18 @@
+type time.Stopwatch
+
+A stopwatch made by time.stopwatch(): it counts seconds from the
+moment it starts.
+
+You can't make one directly: calling its type, type(sw)(), is a
+TypeError: Can't create a Stopwatch directly; use time.stopwatch().
+Its methods are elapsed(), lap() and reset().
+
+nya> adopt time
+nya> cat sw = time.stopwatch()
+nya> type(sw) == type(time.stopwatch())
+awake
+
+Methods:
+  elapsed()  Gives the seconds since the stopwatch was started or last reset.
+  lap()  Gives the seconds since the previous lap (or since the start), then starts a new lap.
+  reset()  Starts the stopwatch again from zero and gives back nothing.

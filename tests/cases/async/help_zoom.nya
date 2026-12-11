@@ -1,0 +1,5 @@
+zoom think f(n):
+    "Doubles n, later."
+    bring_back n * 2
+
+help(f)

@@ -1,0 +1,6 @@
+investigate:
+    hiss ValueError("first")
+catch:
+    purr("caught everything")
+    hiss
+purr("not reached")

@@ -1,0 +1,6 @@
+adopt random
+random.seed(7)
+cat a = [random.randint(1, 100) for _ in 0..<5]
+random.seed(7)
+cat b = [random.randint(1, 100) for _ in 0..<5]
+purr(a == b, all(1 <= x <= 100 for x in a))

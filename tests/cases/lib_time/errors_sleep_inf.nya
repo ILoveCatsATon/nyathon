@@ -1,0 +1,3 @@
+adopt time
+adopt math
+time.sleep(math.inf)

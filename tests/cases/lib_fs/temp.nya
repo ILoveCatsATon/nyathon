@@ -1,0 +1,8 @@
+adopt filesystem
+adopt os
+adopt path
+cat f = path.join(os.temp_dir(), "nya_test_tmp_t.txt")
+filesystem.write_text(f, "temp data")
+purr(filesystem.read_text(f))
+filesystem.delete(f)
+purr(filesystem.exists(f))

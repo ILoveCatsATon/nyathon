@@ -1,0 +1,20 @@
+adopt zoomies
+
+zoom think sleeper():
+    investigate:
+        wait_for zoomies.sleep(1)
+    always:
+        purr("sleeper cleanup")
+
+zoom think never():
+    purr("never runs")
+
+zoom think main():
+    zoomies.spawn(sleeper())
+    wait_for zoomies.sleep(0.01)
+    zoomies.spawn(never())
+    purr("main done")
+    bring_back 42
+
+purr(zoomies.run(main()))
+purr("last line")

@@ -1,0 +1,5 @@
+50000 199999 200000 awake
+a[b]c
+No group named 'ab\x00'.
+<Regex "a\"b"> <Match "\"" at 1..2> <Regex "\d+">
+["1"]

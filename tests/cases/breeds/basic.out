@@ -1,0 +1,10 @@
+HAPPY 0
+GRUMPY 1
+SLEEPY zzz
+Mood.HAPPY awake asleep
+awake <breed Mood> <breed Mood>
+Mood.GRUMPY
+<type breed> awake awake
+[Mood.HAPPY, Mood.GRUMPY, Mood.SLEEPY] 3 ["HAPPY", "GRUMPY", "SLEEPY"]
+g asleep Mood.HAPPY Mood.SLEEPY
+Mood.GRUMPY and m=Mood.GRUMPY

@@ -1,0 +1,18 @@
+clan Cat:
+    """
+    A small cat.
+    Likes naps.
+    """
+    cat age: int = 0
+    think born(name: str = "Tom"):
+        """Sets up the cat."""
+        myself.name = name
+    think speak(loud: bool = asleep) -> str:
+        """Says something. Loudly if asked."""
+        bring_back "MEOW" if loud else "meow"
+    think nap_time():
+        bring_back 1
+
+help(Cat)
+purr("---")
+help(Cat())

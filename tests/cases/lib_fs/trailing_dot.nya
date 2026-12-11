@@ -1,0 +1,26 @@
+adopt filesystem
+adopt os
+adopt path
+cat base = path.join(os.temp_dir(), "nya_test_tmp_td")
+cat pre = "\\\\?\\" + base
+cat home = path.join(base, "a")
+filesystem.make_dir(home)
+filesystem.write_text(path.join(home, "keep.txt"), "keep")
+filesystem.make_dir(pre + "\\a.")
+filesystem.make_dir(pre + "\\b")
+filesystem.write_text(path.join(base, "b", "keep.txt"), "keep")
+filesystem.make_dir(pre + "\\b.")
+filesystem.write_text(pre + "\\b.\\gone.txt", "gone")
+os.set_env("USERPROFILE", home)
+os.set_env("HOME", home)
+investigate:
+    filesystem.remove_dir(pre + "\\a.", recursive=awake)
+catch FileError as e:
+    purr("refused", filesystem.exists(path.join(home, "keep.txt")))
+filesystem.remove_dir(pre + "\\b.", recursive=awake)
+purr(filesystem.exists(pre + "\\b."), filesystem.exists(path.join(base, "b", "keep.txt")))
+os.set_env("USERPROFILE", void)
+os.set_env("HOME", void)
+filesystem.remove_dir(pre + "\\a.")
+filesystem.remove_dir(base, recursive=awake)
+purr(filesystem.exists(base))

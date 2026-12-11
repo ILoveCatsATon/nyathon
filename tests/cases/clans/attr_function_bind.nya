@@ -1,0 +1,8 @@
+clan Cat:
+    cat name = "Tom"
+cat c = Cat()
+Cat.added = kitten(m): m.name
+purr(c.added())
+Cat.l = len
+purr(c.l([1, 2, 3]))
+purr(Cat.l("ab"))

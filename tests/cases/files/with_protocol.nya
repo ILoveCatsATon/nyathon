@@ -1,0 +1,26 @@
+cat log = []
+think make(name):
+    bring_back [name]
+purr("with on files only in Plan 1")
+with open("nya_test_tmp_a.txt", "w") as a, open("nya_test_tmp_b.txt", "w") as b:
+    a.write("A")
+    b.write("B")
+    purr(a, b)
+with open("nya_test_tmp_a.txt") as a, open("nya_test_tmp_b.txt") as b:
+    purr(a.read() + b.read())
+with open("nya_test_tmp_a.txt"):
+    purr("no target")
+investigate:
+    with 5 as x:
+        nap
+catch TypeError as e:
+    purr(e.message)
+investigate:
+    with open("nya_test_tmp_a.txt") as a, 7 as b:
+        nap
+catch TypeError as e:
+    purr(e.message)
+    investigate:
+        a.read()
+    catch ValueError as e2:
+        purr("first item was left:", e2.message)

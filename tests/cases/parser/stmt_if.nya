@@ -1,0 +1,11 @@
+if a:
+    purr(1)
+elif b:
+    purr(2)
+else:
+    purr(3)
+unless c:
+    nap
+else:
+    nap
+if d: purr(4); purr(5)
