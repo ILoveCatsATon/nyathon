@@ -1,0 +1,11 @@
+HISS! TypeError: 'score' is declared int but got float 2.5.
+
+  File: tests/cases/vars/speed_globals_err.nya
+  Line: 21
+  Column: 9
+
+    21 |         score = 2.5
+       |         ^^^^^
+
+  Traceback (most recent call last):
+    tests/cases/vars/speed_globals_err.nya:21  in <main>

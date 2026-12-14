@@ -1,0 +1,45 @@
+# An error inside a function whose env may be reused: caught by the caller, the function must
+# then run again from fresh locals; RecursionError still comes at the same depth with the same
+# message; an uncaught error still prints the same traceback.
+think risky(i):
+    cat scaled = i * 10
+    if i == 4:
+        cat boom = scaled // 0
+    bring_back scaled + 1
+
+for i in range(5):
+    investigate:
+        purr("risky", risky(i))
+    catch ZeroDivisionError as e:
+        purr("caught", e)
+for i in range(3):
+    purr("again", risky(i + 10))
+
+think deep(n, limit):
+    cat here = n
+    if limit >= 0 and here >= limit:
+        bring_back here * 2
+    bring_back deep(here + 1, limit)
+
+investigate:
+    deep(0, -1)
+catch RecursionError as e:
+    purr("recursion", e)
+for i in range(3):
+    purr("deep", deep(0, i + 2))
+investigate:
+    deep(5, -1)
+catch RecursionError as e:
+    purr("recursion again", e)
+
+think inner(x):
+    cat y = x - 3
+    bring_back 100 // y
+
+think outer_call(x):
+    cat z = inner(x)
+    bring_back z
+
+for i in range(3):
+    purr("ok", outer_call(i))
+purr(outer_call(3))

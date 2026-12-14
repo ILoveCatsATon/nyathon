@@ -55,7 +55,13 @@ bool error_new_wins(Interp *I, const ParkedError *pk);
 void error_drop(Interp *I, ParkedError *p);   /* forgets it (a newer outcome replaced it) */
 
 /* C-stack guard: true when the current C stack is nearly used up. */
-bool stack_low(Interp *I);
+static inline bool stack_low(Interp *I) {
+    if (!I->stack_limit) return false;
+    char probe;
+    uintptr_t cur = PLAT_STACK_HERE(probe);
+    size_t used = I->stack_base > cur ? (size_t)(I->stack_base - cur) : 0;
+    return used > I->stack_limit;
+}
 /* Raises the RecursionError for a depth/stack overflow (inside a generator: the
  * generator-specific message when the stack, not the depth, ran out). */
 bool recursion_error(Interp *I);

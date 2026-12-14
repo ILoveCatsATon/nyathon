@@ -1,0 +1,12 @@
+HISS! NameError: 'x' is declared but has no value yet.
+
+  File: tests/cases/functions/speed_env_reuse_clear.nya
+  Line: 6
+  Column: 16
+
+    6 |     bring_back x + 1
+      |                ^
+
+  Traceback (most recent call last):
+    tests/cases/functions/speed_env_reuse_clear.nya:14  in <main>
+    tests/cases/functions/speed_env_reuse_clear.nya:6  in maybe()

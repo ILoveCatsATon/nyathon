@@ -1,0 +1,76 @@
+# Characterization test for cached global lookups: every case below must behave exactly as
+# a by-name lookup would.
+
+# 1. a loop that reads and writes a global
+cat counter = 0
+cat total = 0
+for i in 0..<1000:
+    counter = counter + 1
+    total += counter
+purr(counter, total)
+
+# 2. a builtin read in a loop, then the program defines its own global of that name
+cat seen = []
+for i in 0..<6:
+    if i == 3:
+        think len(x):
+            bring_back -1
+    seen.append(len([1, 2, 3]))
+purr(seen)
+
+# 3. a function changes a global through pride while the caller's loop reads it
+cat level = 0
+think bump():
+    pride level
+    level += 10
+cat trace = []
+for i in 0..<5:
+    trace.append(level)
+    if i % 2 == 1:
+        bump()
+purr(trace, level)
+
+# 4. a global deleted with shoo and created again, read through the same name nodes
+cat flag = "first"
+think show():
+    investigate:
+        bring_back flag
+    catch NameError as e:
+        bring_back "gone"
+cat steps = []
+for i in 0..<6:
+    steps.append(show())
+    if i == 1:
+        shoo flag
+    if i == 3:
+        cat flag = "second"
+purr(steps)
+
+# 5. many new globals: the table grows while the loop keeps reading an older one
+cat anchor = 7
+cat acc = 0
+for i in 0..<40:
+    acc += anchor
+    if i % 4 == 0:
+        cat extra_a = i
+        cat extra_b = i * 2
+        cat extra_c = i * 3
+purr(acc, extra_a, extra_b, extra_c)
+
+# 6. a global rebound to a different kind of value, and the dict-style delete/recreate cycle
+cat shape = 1
+cat log = []
+for i in 0..<4:
+    log.append(shape)
+    if i == 0:
+        shape = "text"
+    elif i == 1:
+        shape = [1, 2]
+    elif i == 2:
+        shape = void
+purr(log)
+for i in 0..<3:
+    cat cycle = i
+    log.append(cycle)
+    shoo cycle
+purr(log)

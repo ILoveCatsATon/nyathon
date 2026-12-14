@@ -1,0 +1,58 @@
+cat big = 9223372036854775807
+cat small = -9223372036854775807 - 1
+cat vals = [-7, -1, 0, 1, 7, big, small]
+cat ops = [
+    ["+", kitten(a, b): a + b],
+    ["-", kitten(a, b): a - b],
+    ["*", kitten(a, b): a * b],
+    ["//", kitten(a, b): a // b],
+    ["%", kitten(a, b): a % b],
+    ["/", kitten(a, b): a / b],
+    ["<", kitten(a, b): a < b],
+    ["<=", kitten(a, b): a <= b],
+    [">", kitten(a, b): a > b],
+    [">=", kitten(a, b): a >= b],
+    ["==", kitten(a, b): a == b],
+    ["!=", kitten(a, b): a != b]
+]
+for entry in ops:
+    cat name = entry[0]
+    cat f = entry[1]
+    cat row = []
+    for a in vals:
+        for b in vals:
+            investigate:
+                row.append(str(f(a, b)))
+            catch Error as e:
+                row.append("E")
+    purr(name, " ".join(row))
+
+purr(1 < 2 < 3, 3 < 2 < 1, 1 < 1 <= 1 < 2, 1 == 1 == 1, 1 != 2 != 1, 5 > 4 >= 4 > 3)
+purr(1 + 2.5, 2.5 + 1, 7 // 2.0, 7 % 2.5, 7 < 7.5, 8 < 7.5, 2 == 2.0, 2 != 2.0, 3 >= 3.0)
+purr(big == big, big < small, small <= small, big != small, big + 0, small + 0, big - 1, small + 1)
+cat mixes = [
+    kitten(): awake == 1, kitten(): 1 == awake, kitten(): awake != 1, kitten(): 1 != awake,
+    kitten(): awake < 2, kitten(): 1 < awake, kitten(): awake + 1, kitten(): 1 + awake,
+    kitten(): awake // 1, kitten(): 7 % awake, kitten(): awake * 3, kitten(): asleep - 1
+]
+for m in mixes:
+    investigate:
+        purr(m())
+    catch Error as e:
+        purr(e.message)
+purr(awake == awake, 0 == asleep, 0 != asleep)
+
+cat count = 0
+think mid():
+    pride count
+    count = count + 1
+    bring_back count
+purr(0 < mid() < 5, count)
+purr(5 < mid() < 9, count)
+purr(0 < mid() < 1, count)
+purr(1 == mid() == 4, count)
+purr(1 < 2 < mid() < 1, count)
+purr(1 + mid() * 2 - mid(), count)
+cat x = 3
+cat y = 4
+purr(x * y + x, x // y, x % y, y // x, y % x, -x // y, -x % y, x // -y, x % -y)

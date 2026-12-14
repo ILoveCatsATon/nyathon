@@ -1,0 +1,11 @@
+HISS! TypeError: 'k' is fixed and can't be changed.
+
+  File: <input 4>
+  Line: 2
+  Column: 5
+
+    2 |     k = i
+      |     ^
+
+  Traceback (most recent call last):
+    <input 4>:2  in <main>

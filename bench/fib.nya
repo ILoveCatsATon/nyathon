@@ -1,0 +1,6 @@
+think fib(n):
+    if n < 2:
+        bring_back n
+    bring_back fib(n - 1) + fib(n - 2)
+
+purr(fib(37))

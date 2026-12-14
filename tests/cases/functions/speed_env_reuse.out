@@ -1,0 +1,20 @@
+running total 1999000
+running total 7998000
+running total 17997000
+running total 31996000
+running total 49995000
+total 49995000
+fresh mismatches 0
+acc 29994
+kitten 10
+kitten 12001
+kitten 29998
+gen [0, 1, 2]
+gen [10, 11, 12]
+gen [20, 21, 22]
+zoom [1000, 1001, 1002]
+depth 125250
+peek [0, 0, [50, 500, 200, 500, 100], 0, 0]
+peek [1, 10, [51, 510, 202, 510, 102], 10, 2]
+peek [2, 20, [52, 520, 204, 520, 104], 20, 4]
+workers [[0, 1, 2], [0, 2, 4]]

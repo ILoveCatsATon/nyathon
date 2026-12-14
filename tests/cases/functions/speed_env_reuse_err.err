@@ -1,0 +1,5 @@
+HISS! ZeroDivisionError: Division by zero.
+    37 |     bring_back 100 // y
+tests/cases/functions/speed_env_reuse_err.nya:45  in <main>
+tests/cases/functions/speed_env_reuse_err.nya:40  in outer_call()
+tests/cases/functions/speed_env_reuse_err.nya:37  in inner()

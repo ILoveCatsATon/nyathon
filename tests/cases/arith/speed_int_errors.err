@@ -1,0 +1,4 @@
+ZeroDivisionError: Division by zero.
+  Line: 25
+  Column: 8
+25 | purr(n // z)

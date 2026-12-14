@@ -2,6 +2,7 @@
 #include "gc.h"
 #include "fuzz_sandbox.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -31,6 +32,96 @@ static void fuzz_bytes_check(Interp *I, size_t extra) {
 }
 #endif
 
+/* Small objects (<= SMALL_CLASSES*16 bytes) come from per-class free lists of earlier dead objects
+ * instead of calloc/free, which are the biggest cost of string/list churn on Windows. Every small
+ * block is allocated at its full class size, so any block in a list fits any object of that class.
+ * Only string/list/tuple/dict/set objects are recycled (their free size always equals their alloc
+ * size); everything else is freed normally. Off under ASan (so it still sees use-after-free); under
+ * --gc-stress it stays on with poison checks (small_check_poison). Accounting (I->bytes) still counts the exact object size. */
+/* Each class parks at most SMALL_CLASS_BYTES of dead blocks (about one GC_MIN_THRESHOLD cycle of churn); a fixed
+ * 2048 blocks per class lost about half of a cycle's dead small objects to free(). */
+#define SMALL_CLASS_BYTES ((size_t)1024 * 1024)
+
+/* True when every byte after the link word of the parked class-c block b is still the 0xDD fill
+ * (exported for tests/unit/test_gc.c). */
+bool gc_small_poison_intact(const void *b, size_t c) {
+    const unsigned char *p = (const unsigned char *)b;
+    for (size_t i = sizeof(void *); i < (c << 4); i++)
+        if (p[i] != 0xDD) return false;
+    return true;
+}
+
+#ifdef NYA_SMALL_POOL_ON
+/* --gc-stress keeps the pool on: a parked block's bytes after the link word are filled with 0xDD and
+ * checked on reuse, so a use-after-free write into a recycled block aborts with a message. */
+static void small_check_poison(const void *b, size_t c) {
+    if (!gc_small_poison_intact(b, c)) {
+        fprintf(stderr, "nyathon: GC bug: a freed small object was written to (class %zu)\n", c);
+        abort();
+    }
+}
+#endif
+
+static Obj *small_alloc(Interp *I, size_t size) {
+#ifdef NYA_SMALL_POOL_ON
+    if (size <= SMALL_CLASSES * 16) {
+        size_t c = (size + 15) >> 4;
+        void *b = I->small_free[c];
+        if (b) {
+            I->small_free[c] = *(void **)b;
+            I->small_free_n[c]--;
+            if (I->gc_stress) small_check_poison(b, c); /* a write after free landed in the block */
+            memset(b, 0, size);
+            return (Obj *)b;
+        }
+        size = c << 4;
+    }
+#else
+    (void)I;
+#endif
+    Obj *o = calloc(1, size);
+    if (!o) buf_oom();
+    return o;
+}
+
+/* Parks the dead object's block on a free list when it is recyclable (true); else false and the caller
+ * frees it. Must run before the caller poisons the object: it reads o->type. */
+static bool small_park(Interp *I, Obj *o, size_t size) {
+#ifdef NYA_SMALL_POOL_ON
+    if (size <= SMALL_CLASSES * 16) {
+        switch (o->type) {
+        case OBJ_STR: case OBJ_LIST: case OBJ_TUPLE: case OBJ_DICT: case OBJ_SET: {
+            size_t c = (size + 15) >> 4;
+            NYA_ASSERT(c >= 1 && c <= SMALL_CLASSES); /* pooled types: free size == alloc size, so same class */
+            if ((size_t)I->small_free_n[c] * (c << 4) < SMALL_CLASS_BYTES) {
+                if (I->gc_stress) memset((char *)o + sizeof(void *), 0xDD, (c << 4) - sizeof(void *));
+                *(void **)o = I->small_free[c];
+                I->small_free[c] = o;
+                I->small_free_n[c]++;
+                return true;
+            }
+            break;
+        }
+        default: break;
+        }
+    }
+#else
+    (void)I; (void)o; (void)size;
+#endif
+    return false;
+}
+
+static void small_drain(Interp *I) {
+    for (int c = 0; c <= SMALL_CLASSES; c++) {
+        while (I->small_free[c]) {
+            void *b = I->small_free[c];
+            I->small_free[c] = *(void **)b;
+            free(b);
+        }
+        I->small_free_n[c] = 0;
+    }
+}
+
 Obj *gc_alloc_obj(Interp *I, size_t size, ObjType t) {
     NYA_ASSERT(size >= sizeof(Obj));
 #ifdef NYA_FUZZ
@@ -38,8 +129,7 @@ Obj *gc_alloc_obj(Interp *I, size_t size, ObjType t) {
 #endif
     if (!I->in_gc && (I->gc_stress || I->bytes + size > I->next_gc))
         gc_collect(I);
-    Obj *o = calloc(1, size);
-    if (!o) buf_oom();
+    Obj *o = small_alloc(I, size);
     o->type = t;
     o->marked = false;
     o->next = I->objects;
@@ -72,21 +162,13 @@ void *gc_realloc(Interp *I, void *p, size_t old_size, size_t new_size) {
 
 /* ---- roots ---- */
 
-void gc_push_root(Interp *I, Value v) {
-    if (I->nroots == I->roots_cap) {
-        int ncap = I->roots_cap ? I->roots_cap * 2 : 64;
-        if (ncap < I->roots_cap) buf_oom();
-        Value *r = realloc(I->roots, size_mul((size_t)ncap, sizeof(Value)));
-        if (!r) buf_oom();
-        I->roots = r;
-        I->roots_cap = ncap;
-    }
-    I->roots[I->nroots++] = v;
-}
-
-void gc_pop_roots(Interp *I, int n) {
-    NYA_ASSERT(n >= 0 && n <= I->nroots);
-    I->nroots -= n;
+void gc_roots_grow(Interp *I) {
+    int ncap = I->roots_cap ? I->roots_cap * 2 : 64;
+    if (ncap < I->roots_cap) buf_oom();
+    Value *r = realloc(I->roots, size_mul((size_t)ncap, sizeof(Value)));
+    if (!r) buf_oom();
+    I->roots = r;
+    I->roots_cap = ncap;
 }
 
 /* ---- marking ---- */
@@ -231,6 +313,10 @@ static void mark_roots(Interp *I) {
         gc_mark_obj(I, (Obj *)I->defers[i].module);
     }
     gc_mark_value(I, I->error);
+    /* recycled call envs waiting on the free lists (object.h env_release): kept alive while listed;
+     * they are clean, so marking them keeps nothing else alive */
+    for (int c = 0; c <= ENV_POOL_MAX_SLOTS; c++)
+        for (int i = 0; i < I->env_pool_n[c]; i++) gc_mark_obj(I, (Obj *)I->env_pool[c][i]);
     zoom_loop_mark(I); /* every task of the running zoomies loop (its stacks' roots, results, errors) */
     for (int i = 0; i < 32; i++) {
         gc_mark_obj(I, (Obj *)I->type_clans[i]);
@@ -319,6 +405,7 @@ static void free_obj(Interp *I, Obj *o) {
     NYA_ASSERT(I->bytes >= size);
     I->bytes -= size;
     I->total_frees++;
+    if (small_park(I, o, size)) return; /* under --gc-stress the parked block is poisoned there */
     if (I->gc_stress) poison_memset(o, 0xDD, size);
     free(o);
 }
@@ -352,11 +439,13 @@ void gc_collect(Interp *I) {
 
 void gc_free_all(Interp *I) {
     I->in_gc = true; /* frees never collect */
+    memset(I->env_pool_n, 0, sizeof I->env_pool_n); /* the listed envs are freed below with the rest */
     while (I->objects) {
         Obj *o = I->objects;
         I->objects = o->next;
         free_obj(I, o);
     }
+    small_drain(I);
     table_free(I, &I->modules);
     table_free(I, &I->native_clans);
     table_free(I, &I->builtins);

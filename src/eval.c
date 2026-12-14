@@ -153,6 +153,41 @@ static bool repeat(Interp *I, Value seq, int64_t n, Value *out) {
     return true;
 }
 
+/* int OP int for + - * // % (a TokenType). The one home of the integer rules: overflow checks,
+ * floor division and modulo signs, and their errors. Used by arith() and by the inline int path
+ * in N_BINARY, which keeps the error text and type the same. Both operands are plain ints, so
+ * nothing here needs a GC root. */
+static inline bool int_arith(Interp *I, int op, int64_t x, int64_t y, Value *out) {
+    int64_t r;
+    switch (op) {
+    case TOK_PLUS:
+        if (__builtin_add_overflow(x, y, &r)) return overflow(I, op);
+        *out = V_INT(r);
+        return true;
+    case TOK_MINUS:
+        if (__builtin_sub_overflow(x, y, &r)) return overflow(I, op);
+        *out = V_INT(r);
+        return true;
+    case TOK_STAR:
+        if (__builtin_mul_overflow(x, y, &r)) return overflow(I, op);
+        *out = V_INT(r);
+        return true;
+    case TOK_SLASH_SLASH:
+        if (y == 0) return zero_div(I);
+        if (x == INT64_MIN && y == -1) return overflow(I, op);
+        r = x / y;
+        if ((x % y != 0) && ((x < 0) != (y < 0))) r--;
+        *out = V_INT(r);
+        return true;
+    default: /* TOK_PERCENT */
+        if (y == 0) return zero_div(I);
+        r = y == -1 ? 0 : x % y;
+        if (r != 0 && ((r < 0) != (y < 0))) r += y;
+        *out = V_INT(r);
+        return true;
+    }
+}
+
 /* Binary arithmetic/bitwise operator `op` (a TokenType). a and b are rooted by
  * the caller. */
 static bool arith(Interp *I, int op, Value a, Value b, Value *out);
@@ -202,38 +237,24 @@ static bool arith(Interp *I, int op, Value a, Value b, Value *out) {
     double p = as_dbl(a), q = as_dbl(b);
     switch (op) {
     case TOK_PLUS:
-        if (ints) {
-            int64_t r;
-            if (__builtin_add_overflow(x, y, &r)) return overflow(I, op);
-            *out = V_INT(r);
-        } else *out = V_FLOAT(p + q);
+        if (ints) return int_arith(I, op, x, y, out);
+        *out = V_FLOAT(p + q);
         return true;
     case TOK_MINUS:
-        if (ints) {
-            int64_t r;
-            if (__builtin_sub_overflow(x, y, &r)) return overflow(I, op);
-            *out = V_INT(r);
-        } else *out = V_FLOAT(p - q);
+        if (ints) return int_arith(I, op, x, y, out);
+        *out = V_FLOAT(p - q);
         return true;
     case TOK_STAR:
-        if (ints) {
-            int64_t r;
-            if (__builtin_mul_overflow(x, y, &r)) return overflow(I, op);
-            *out = V_INT(r);
-        } else *out = V_FLOAT(p * q);
+        if (ints) return int_arith(I, op, x, y, out);
+        *out = V_FLOAT(p * q);
         return true;
     case TOK_SLASH:
         if (q == 0) return zero_div(I);
         *out = V_FLOAT(p / q);
         return true;
     case TOK_SLASH_SLASH:
-        if (ints) {
-            if (y == 0) return zero_div(I);
-            if (x == INT64_MIN && y == -1) return overflow(I, op);
-            int64_t d = x / y;
-            if ((x % y != 0) && ((x < 0) != (y < 0))) d--;
-            *out = V_INT(d);
-        } else {
+        if (ints) return int_arith(I, op, x, y, out);
+        else {
             if (q == 0) return zero_div(I);
             double mod = fmod(p, q), div = (p - mod) / q, fl;
             if (mod != 0) {
@@ -247,12 +268,8 @@ static bool arith(Interp *I, int op, Value a, Value b, Value *out) {
         }
         return true;
     case TOK_PERCENT:
-        if (ints) {
-            if (y == 0) return zero_div(I);
-            int64_t r = y == -1 ? 0 : x % y;
-            if (r != 0 && ((r < 0) != (y < 0))) r += y;
-            *out = V_INT(r);
-        } else {
+        if (ints) return int_arith(I, op, x, y, out);
+        else {
             if (q == 0) return zero_div(I);
             double r = fmod(p, q);
             if (r == 0) r = copysign(0.0, q);
@@ -674,6 +691,47 @@ static Value *global_ref(Table *t, const char *name) {
     return table_get_str(t, name, len, str_hash_bytes(name, len));
 }
 
+/* Cached by-name lookup of a global (a depth -1 name node) in the running module's globals,
+ * and, when `builtins`, in the builtins after it. NULL if absent (misses are never cached).
+ * The node remembers the Value slot it found. It stays valid only while the globals table it was
+ * found in is this module's table at the same version (table.h: the version moves on every new
+ * key, delete or rebuild, never on an overwrite, and is unique across all tables). A builtins hit
+ * also needs the builtins at the same version, and the globals unchanged: a new global of that
+ * name bumps the globals' version. A globals hit never needs the builtins. The general lookup
+ * (global_ref) stays the reference. */
+static Value *global_lookup_slow(Interp *I, Node *n, bool builtins) {
+    Table *gt = &I->module->globals;
+    if (!n->as.name.hashed) {
+        n->as.name.len = strlen(n->as.name.name);
+        n->as.name.hash = str_hash_bytes(n->as.name.name, n->as.name.len);
+        n->as.name.hashed = true;
+    }
+    Value *g = table_get_str(gt, n->as.name.name, n->as.name.len, n->as.name.hash);
+    bool inb = false;
+    if (!g && builtins) {
+        g = table_get_str(&I->builtins, n->as.name.name, n->as.name.len, n->as.name.hash);
+        inb = true;
+    }
+    if (g) {
+        n->as.name.gtab = gt;
+        n->as.name.gver = gt->version;
+        n->as.name.bver = I->builtins.version;
+        n->as.name.slotp = g;
+        n->as.name.in_builtins = inb;
+    }
+    return g;
+}
+
+static inline Value *global_lookup(Interp *I, Node *n, bool builtins) {
+    Table *gt = &I->module->globals;
+    if (n->as.name.gtab == gt && n->as.name.gver == gt->version) {
+        if (!n->as.name.in_builtins) return n->as.name.slotp;
+        if (!builtins) return NULL; /* globals still lack the name */
+        if (n->as.name.bver == I->builtins.version) return n->as.name.slotp;
+    }
+    return global_lookup_slow(I, n, builtins);
+}
+
 static bool no_value(Interp *I, Node *n) {
     I->cur_node = n;
     return nya_raise(I, ERR_NAME, "'%s' is declared but has no value yet.", n->as.name.name);
@@ -784,8 +842,7 @@ static bool read_name(Interp *I, Node *n, Value *out) {
         *out = v;
         return true;
     }
-    Value *g = global_ref(&I->module->globals, n->as.name.name);
-    if (!g) g = global_ref(&I->builtins, n->as.name.name);
+    Value *g = global_lookup(I, n, true);
     if (!g && strcmp(n->as.name.name, "is_main") == 0) { /* answered per module */
         *out = V_BOOL(I->module->is_main);
         return true;
@@ -803,6 +860,12 @@ static void set_flag_table(Interp *I, Table *t, ObjStr *key, bool on, Value v) {
         bool found;
         table_delete(I, t, V_OBJ(key), &found);
     }
+}
+
+/* nfixed / ntyped mirror the live entries of the two flag tables; call after any set_flag_table. */
+static void sync_flag_counts(ObjModule *m) {
+    m->nfixed = m->global_fixed.live;
+    m->ntyped = m->global_types.live;
 }
 
 /* Declared type of local `slot` of env `e` (param annotation or `cat x: T`), or
@@ -835,16 +898,19 @@ static bool bind_name(Interp *I, Node *n, Value v, const BindCtx *c) {
         e->slots[n->as.name.slot] = v;
         return true;
     }
-    Value *g = global_ref(&I->module->globals, name);
+    ObjModule *m = I->module;
+    Value *g = global_lookup(I, n, false);
     if (!c->decl) {
         if (g) { /* plain assignment to an existing global */
-            if (global_ref(&I->module->global_fixed, name)) {
+            if (m->nfixed && global_ref(&m->global_fixed, name)) {
                 I->cur_node = n;
                 return nya_raise(I, ERR_TYPE, "'%s' is fixed and can't be changed.", name);
             }
-            Value *tv = global_ref(&I->module->global_types, name);
-            if (tv && !check_declared(I, (Node *)(intptr_t)tv->as.i, v, name, n)) return false;
-            g = global_ref(&I->module->globals, name);
+            if (m->ntyped) {
+                Value *tv = global_ref(&m->global_types, name);
+                if (tv && !check_declared(I, (Node *)(intptr_t)tv->as.i, v, name, n)) return false;
+                g = global_lookup(I, n, false); /* the check may have run user code */
+            }
             *g = v;
             return true;
         }
@@ -858,7 +924,7 @@ static bool bind_name(Interp *I, Node *n, Value v, const BindCtx *c) {
         return false;
     }
     /* create the global, or rebind it through a declaration */
-    bool flags = c->decl && (c->fixed || c->type || I->module->global_fixed.count || I->module->global_types.count);
+    bool flags = c->decl && (c->fixed || c->type || m->nfixed || m->ntyped);
     if (g && !flags) {
         *g = v;
         return true;
@@ -869,6 +935,7 @@ static bool bind_name(Interp *I, Node *n, Value v, const BindCtx *c) {
         set_flag_table(I, &I->module->global_fixed, key, c->fixed, V_BOOL(true));
         set_flag_table(I, &I->module->global_types, key, c->type != NULL,
                        V_INT((int64_t)(intptr_t)c->type));
+        sync_flag_counts(I->module);
     }
     return true;
 }
@@ -1046,8 +1113,18 @@ static bool kw_add(Interp *I, ObjDict *kw, ObjStr *key, Value v, Node *at) {
 static bool eval_call(Interp *I, Node *n, Value callee, Value *out) {
     NodeList *args = &n->as.call.args;
     size_t cap = args->count ? (size_t)args->count : 1;
-    Value *argv = malloc(size_mul(cap, sizeof(Value)));
-    if (!argv) buf_oom();
+    /* A short argument list lives in this frame; only a longer one, or one that grows through a
+     * `*` spread, moves to malloc'd memory (heap). Neither array is scanned by the GC: every value
+     * in it is pushed on the root stack as it is stored (nroot), exactly as with the old malloc'd
+     * array. The callee copies what it keeps (bind_args, tuples, lists), never the pointer. */
+    Value small[8];
+    Value *argv = small;
+    bool heap = false;
+    if (cap > 8) {
+        argv = malloc(size_mul(cap, sizeof(Value)));
+        if (!argv) buf_oom();
+        heap = true;
+    }
     int argc = 0, nroot = 0; /* every root pushed below is popped together at the end */
     ObjDict *kw = NULL;
     bool ok = true;
@@ -1102,8 +1179,16 @@ static bool eval_call(Interp *I, Node *n, Value callee, Value *out) {
             ROOT(I, V_OBJ(items)); /* keeps every spread value alive */
             nroot++;
             cap = size_add(cap, (size_t)items->count);
-            Value *nv = realloc(argv, size_mul(cap, sizeof(Value)));
-            if (!nv) buf_oom();
+            Value *nv;
+            if (heap) {
+                nv = realloc(argv, size_mul(cap, sizeof(Value)));
+                if (!nv) buf_oom();
+            } else { /* the first spread: leave the frame array for a bigger one */
+                nv = malloc(size_mul(cap, sizeof(Value)));
+                if (!nv) buf_oom();
+                memcpy(nv, small, (size_t)argc * sizeof(Value));
+                heap = true;
+            }
             argv = nv;
             for (int j = 0; j < items->count; j++) argv[argc++] = items->items[j];
         } else {
@@ -1119,7 +1204,7 @@ static bool eval_call(Interp *I, Node *n, Value callee, Value *out) {
         ok = call_value(I, callee, argc, argv, kw, out);
     }
     UNROOT(I, nroot);
-    free(argv);
+    if (heap) free(argv);
     return ok;
 }
 
@@ -1196,29 +1281,54 @@ static bool eval_compare(Interp *I, Node *n, Value *out) {
     NodeList *ops = &n->as.cmp.operands;
     Value left;
     if (!eval_expr(I, ops->items[0], &left)) return false;
-    ROOT(I, left);
+    bool lr = IS_OBJ(left); /* is left on the root stack? Non-objects need no root. */
+    if (lr) ROOT(I, left);
     *out = V_BOOL(true);
     for (int i = 1; i < ops->count; i++) {
         Value right;
         if (!eval_expr(I, ops->items[i], &right)) {
-            UNROOT(I, 1);
+            if (lr) UNROOT(I, 1);
             return false;
         }
-        ROOT(I, right);
+        int op = n->as.cmp.ops[i - 1];
         I->cur_node = n;
         bool res;
-        bool ok = compare_op(I, n->as.cmp.ops[i - 1], left, right, &res);
-        UNROOT(I, 2);
+        bool ok;
+        /* Fast path: int vs int for < <= > >= == != cannot fail and needs no roots. Each
+         * operand was still evaluated once, in order. Bools are not ints and take the general
+         * path, as do `in`, `is` and every other operand type. */
+        if (IS_INT(left) && IS_INT(right) &&
+            (op == TOK_LESS || op == TOK_LESS_EQUAL || op == TOK_GREATER ||
+             op == TOK_GREATER_EQUAL || op == TOK_EQUAL_EQUAL || op == TOK_BANG_EQUAL)) {
+            int64_t x = left.as.i, y = right.as.i;
+            switch (op) {
+            case TOK_LESS: res = x < y; break;
+            case TOK_LESS_EQUAL: res = x <= y; break;
+            case TOK_GREATER: res = x > y; break;
+            case TOK_GREATER_EQUAL: res = x >= y; break;
+            case TOK_EQUAL_EQUAL: res = x == y; break;
+            default: res = x != y; break;
+            }
+            ok = true;
+        } else {
+            if (!lr) ROOT(I, left);
+            ROOT(I, right);
+            ok = compare_op(I, op, left, right, &res);
+            UNROOT(I, 2);
+            lr = false;
+        }
         if (!ok) return false;
         if (!res) {
             *out = V_BOOL(false);
             return true;
         }
         left = right;
-        if (i + 1 < ops->count) ROOT(I, left);
-        else return true;
+        if (i + 1 < ops->count) {
+            lr = IS_OBJ(left);
+            if (lr) ROOT(I, left);
+        } else return true;
     }
-    UNROOT(I, 1);
+    if (lr) UNROOT(I, 1);
     return true;
 }
 
@@ -1251,7 +1361,11 @@ bool eval_expr(Interp *I, Node *n, Value *out) {
     case N_FLOAT: *out = V_FLOAT(n->as.fval); return true;
     case N_BOOL: *out = V_BOOL(n->as.bval); return true;
     case N_VOID: *out = V_VOID; return true;
-    case N_STRING: *out = V_OBJ(str_new(I, n->as.str.s, (size_t)n->as.str.len)); return true;
+    case N_STRING: /* one interned value per literal node; the intern table is a strong GC root */
+        if (!n->as.str.obj) n->as.str.obj = str_intern(I, n->as.str.s, (size_t)n->as.str.len);
+        else if (I->gc_stress && !I->in_gc) gc_collect(I); /* as a fresh allocation would (env_acquire) */
+        *out = V_OBJ(n->as.str.obj);
+        return true;
     case N_TEMPLATE: return eval_template(I, n, out);
     case N_NAME: return read_name(I, n, out);
     case N_MYSELF: *out = env_at(I, n->as.name.depth)->slots[n->as.name.slot]; return true;
@@ -1277,13 +1391,25 @@ bool eval_expr(Interp *I, Node *n, Value *out) {
     case N_BINARY: {
         Value a, b;
         if (!eval_expr(I, n->as.bin.a, &a)) return false;
-        ROOT(I, a);
+        /* A non-object left value (int, float, bool, void) needs no GC root. */
+        bool ra = IS_OBJ(a);
+        if (ra) ROOT(I, a);
         if (!eval_expr(I, n->as.bin.b, &b)) {
-            UNROOT(I, 1);
+            if (ra) UNROOT(I, 1);
             return false;
         }
-        ROOT(I, b);
         I->cur_node = n;
+        /* Fast path: int OP int for + - * // % runs inline, before any rooting. int_arith
+         * holds the same overflow and floor rules as arith(), and I->cur_node is already n,
+         * so errors point where they always did. Everything else takes the general path. */
+        if (IS_INT(a) && IS_INT(b)) {
+            int op = n->as.bin.op;
+            if (op == TOK_PLUS || op == TOK_MINUS || op == TOK_STAR || op == TOK_SLASH_SLASH ||
+                op == TOK_PERCENT)
+                return int_arith(I, op, a.as.i, b.as.i, out);
+        }
+        if (!ra) ROOT(I, a);
+        ROOT(I, b);
         bool ok = arith(I, n->as.bin.op, a, b, out);
         UNROOT(I, 2);
         return ok;
@@ -1342,13 +1468,14 @@ static bool bind_decl_name(Interp *I, Node *fn, const char *name, int slot, Valu
         I->env->slots[slot] = v;
         return true;
     }
-    if (global_ref(&I->module->global_fixed, name)) {
+    if (I->module->nfixed && global_ref(&I->module->global_fixed, name)) {
         I->cur_node = fn;
         return nya_raise(I, ERR_TYPE, "'%s' is fixed and can't be changed.", name);
     }
     ObjStr *key = str_intern(I, name, strlen(name)); /* strong */
     if (!table_set(I, &I->module->globals, V_OBJ(key), v)) return false;
     set_flag_table(I, &I->module->global_types, key, false, V_VOID); /* like a plain `cat`: no type */
+    sync_flag_counts(I->module);
     return true;
 }
 
@@ -1725,12 +1852,13 @@ static bool shoo_name(Interp *I, Node *n) {
     }
     if (!global_ref(&I->module->globals, name))
         return nya_raise(I, ERR_NAME, "'%s' has no value to remove.", name);
-    if (global_ref(&I->module->global_fixed, name))
+    if (I->module->nfixed && global_ref(&I->module->global_fixed, name))
         return nya_raise(I, ERR_TYPE, "'%s' is fixed and can't be removed.", name);
     ObjStr *key = str_intern(I, name, strlen(name));
     bool found;
     if (!table_delete(I, &I->module->globals, V_OBJ(key), &found)) return false;
     set_flag_table(I, &I->module->global_types, key, false, V_VOID);
+    sync_flag_counts(I->module);
     return true;
 }
 

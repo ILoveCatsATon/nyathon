@@ -1,0 +1,33 @@
+clan Vec:
+    cat x: int
+    cat y: int
+
+    think add(o):
+        bring_back Vec(myself.x + o.x, myself.y + o.y)
+
+    think dot(o):
+        bring_back myself.x * o.x + myself.y * o.y
+
+clan Counter:
+    think born(step):
+        myself.step = step
+        myself.n = 0
+
+    think bump():
+        myself.n += myself.step
+        bring_back myself.n
+
+think work(n):
+    cat c = Counter(3)
+    cat acc = Vec(0, 0)
+    cat total = 0
+    for i in range(n):
+        cat v = Vec(i % 10, i % 7)
+        acc = acc.add(v)
+        total += v.dot(acc) % 1000
+        total += c.bump() % 11
+        if i % 1000 == 0:
+            acc = Vec(0, 0)
+    bring_back total
+
+purr(work(6500000))

@@ -1,0 +1,14 @@
+# str_new copies, counts code points and hashes in one pass: the hash, len and slicing of ASCII,
+# empty, 2/3/4-byte UTF-8 and mixed strings must be exactly what the old three-pass code gave.
+cat samples = ["", "a", "cat-7-purr", "x" * 200, "é", "aé", "éa", "日本語", "a😀b", "😀😀", "ß" * 33, "z" * 16 + "ñ"]
+for s in samples:
+    purr(len(s), hash(s), s[::-1] == s[::-1], len(s[1:]))
+purr(hash("a" + "b") == hash("ab"), hash("é" + "x") == hash("éx"), hash("ab"[0:1]) == hash("a"))
+purr("é".upper(), "日本語"[1], "a😀b"[1], "a😀b"[2:], "ñ" * 3 + "n")
+cat d = {}
+for i in range(40):
+    d["k{i}é" if i % 2 else "k{i}"] = i
+purr(list(d.keys())[:6], d["k3é"], d["k4"], len(d))
+cat joined = ",".join(["é", "", "日", "a"])
+purr(joined, len(joined), hash(joined))
+purr("\xff", len("\xff"), hash("\xff"), "\xe9a", hash("\xe9a"))

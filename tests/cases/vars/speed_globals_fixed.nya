@@ -1,0 +1,9 @@
+# A `fixed` global assigned in a loop that has already read it many times.
+# The resolver rejects it before anything runs: this pins that error.
+fixed LIMIT = 3
+cat seen = 0
+for i in 0..<10:
+    seen += LIMIT
+    if i == 6:
+        LIMIT = 4
+purr(seen)

@@ -1,0 +1,9 @@
+fixed k = 1
+cat t = 0
+for i in 0..<3:
+    t += k
+
+for i in 0..<3:
+    k = i
+
+t

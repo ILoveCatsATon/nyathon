@@ -26,6 +26,13 @@ typedef struct TbEntry {
 } TbEntry;
 void nya_free_tb(TbEntry *tb, int n); /* frees a detached traceback snapshot (errors.c) */
 
+/* Recycled call envs (env_acquire/env_release, object.h): only for slot counts 0..ENV_POOL_MAX_SLOTS,
+ * at most ENV_POOL_PER_COUNT envs per slot count. */
+#define ENV_POOL_MAX_SLOTS 16
+#define ENV_POOL_PER_COUNT 64
+/* Small-object free lists (gc.c): object sizes up to SMALL_CLASSES*16 bytes, by 16-byte class. */
+#define SMALL_CLASSES 10
+
 typedef struct DeferEntry {
     Node *expr;
     ObjEnv *env;
@@ -46,6 +53,15 @@ struct Interp {
     Obj **gray; /* mark work list; plain malloc, outside the GC heap */
     size_t ngray, gray_cap;
     bool in_gc;
+    /* Free lists of released call envs, by slot count (env_pool_n[c] envs in env_pool[c][0..]).
+     * Every listed env is an ordinary live GC object (still on `objects`) that mark_roots marks, so
+     * it is never swept while listed. A listed env is clean: slots V_UNDEF, parent/fn/owner NULL. */
+    ObjEnv *env_pool[ENV_POOL_MAX_SLOTS + 1][ENV_POOL_PER_COUNT];
+    int env_pool_n[ENV_POOL_MAX_SLOTS + 1];
+    /* Free lists of dead small GC objects (gc.c small_alloc/small_release), by 16-byte size class.
+     * Blocks are plain malloc memory outside the object list; the first word links the next. */
+    void *small_free[SMALL_CLASSES + 1];
+    int small_free_n[SMALL_CLASSES + 1];
     /* runtime */
     ObjModule *module;      /* the running module (GC root); its tables are the globals */
     ObjModule *main_module; /* the main script's module (GC root: stays reachable while another module runs) */

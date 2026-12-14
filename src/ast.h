@@ -107,7 +107,9 @@ struct Node {
         int64_t ival;                                    /* N_INT */
         double fval;                                     /* N_FLOAT */
         bool bval;                                       /* N_BOOL (awake = true) */
-        struct { const char *s; int len; } str;          /* N_STRING, decoded, NUL-terminated */
+        struct { const char *s; int len; struct ObjStr *obj; } str; /* N_STRING, decoded, NUL-terminated;
+                                                         * obj: its interned value, set on first eval;
+                                                         * an AST is evaluated by one Interp only (obj belongs to its heap) */
         /* N_TEMPLATE: literal parts are N_STRING; expression parts are
          * N_BINARY with op OP_FORMAT, a = expr, b = format-spec N_STRING or NULL.
          * Debug-style `{x=}` parts use op OP_FORMAT_DEBUG instead (the
@@ -116,7 +118,21 @@ struct Node {
         struct { NodeList parts; } tmpl;
         /* N_NAME: resolver fills depth/slot; depth -1 = global. The parser
          * initializes depth = -1 and slot = -1. */
-        struct { const char *name; int depth, slot; } name;
+        struct {
+            const char *name;
+            int depth, slot;
+            /* Global lookup cache, used only for depth -1 and filled lazily by eval.c (all zero from
+             * the arena). len/hash are of `name` (hashed says they are set). A hit is valid only
+             * while `gtab` is the running module's globals table and its version is `gver`; a hit
+             * in the builtins also needs the builtins' version `bver` (in_builtins). `slotp` is the
+             * Value slot found. Never a GC root: tables never move values without a version bump. */
+            size_t len;
+            uint64_t hash;
+            struct Table *gtab;
+            struct Value *slotp;
+            uint64_t gver, bver;
+            bool hashed, in_builtins;
+        } name;
         /* N_UNARY (a = operand, b NULL), N_BINARY, N_AUG_ASSIGN (op = the
          * augmented token, a = target, b = value), N_AND/N_OR/N_COALESCE
          * (a, b), N_NOT/N_STARRED/N_DOUBLESTARRED (a), N_WALRUS (a = N_NAME,
@@ -170,6 +186,11 @@ struct Node {
             bool is_static, is_property, is_setter; /* parser: @static / @property / @NAME.setter on a method */
             int myself_slot; /* resolver: hidden `myself` slot right after the params (methods only) */
             const char *doc; /* parser: cleaned help note, or NULL */
+            /* resolver: false only when nothing in the function's own scope (body, parameter
+             * defaults and types, return type; not nested functions) can keep its call env past
+             * the call, so call_function may recycle the env (env_acquire/env_release, object.h).
+             * ast_new sets it true; resolve_function computes it. */
+            bool env_escapes;
         } func;
         /* kind: 0 normal, 1 *args, 2 **kw, 3 bare `*`. name NULL for bare `*`. */
         /* slot: resolver; the parameter's slot in the function's env, -1 for a bare `*`. */

@@ -1,0 +1,14 @@
+# A recycled call env must start with every local unassigned: a local set only on one branch,
+# read after the branch, first with the branch taken, then not.
+think maybe(flag):
+    if flag:
+        cat x = 41
+    bring_back x + 1
+
+purr(maybe(awake))
+investigate:
+    purr(maybe(asleep))
+catch NameError as e:
+    purr("caught", e)
+purr(maybe(awake))
+purr(maybe(asleep))

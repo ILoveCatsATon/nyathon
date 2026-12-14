@@ -6,6 +6,8 @@
 #define NYA_OBJECT_H
 
 #include "buf.h"
+#include "common.h"
+#include "gc.h"
 #include "interp.h"
 #include "value.h"
 
@@ -20,6 +22,35 @@ ObjDict *dict_new(Interp *I);
 ObjSet *set_new(Interp *I);
 ObjRange *range_new(Interp *I, int64_t start, int64_t end, int64_t step, bool exclusive);
 ObjEnv *env_new(Interp *I, ObjEnv *parent, int count); /* slots start undef */
+
+/* Recycled call envs, used by call_function only for functions whose env never escapes
+ * (func.env_escapes false, set by the resolver). env_acquire gives an env exactly like
+ * env_new(I, parent, count) would (slots V_UNDEF, fn/owner NULL, unmarked), taken from the free
+ * list of that slot count when it has one: no allocation then, so no collection. env_release
+ * hands back an env no one can reach any more (called once, after a call that returned normally);
+ * it clears it (slots V_UNDEF, parent/fn/owner NULL, so it keeps nothing alive) and lists it, or,
+ * past the limits (interp.h ENV_POOL_*), leaves it to the GC. Listed envs are GC roots (gc.c). */
+static inline ObjEnv *env_acquire(Interp *I, ObjEnv *parent, int count) {
+    if (count <= ENV_POOL_MAX_SLOTS && I->env_pool_n[count] > 0) {
+        if (I->gc_stress && !I->in_gc) gc_collect(I); /* as a fresh allocation would (env_new) */
+        ObjEnv *e = I->env_pool[count][--I->env_pool_n[count]];
+        NYA_ASSERT(e->obj.type == OBJ_ENV && !e->obj.marked && e->count == count && !e->fn);
+        e->parent = parent;
+        return e;
+    }
+    return env_new(I, parent, count);
+}
+
+static inline void env_release(Interp *I, ObjEnv *e) {
+    NYA_ASSERT(e->fn); /* in use (call_function set it); a listed env has fn NULL: no double release */
+    int c = e->count;
+    if (c > ENV_POOL_MAX_SLOTS || I->env_pool_n[c] >= ENV_POOL_PER_COUNT) return; /* the GC frees it */
+    for (int i = 0; i < c; i++) e->slots[i] = V_UNDEF;
+    e->parent = NULL;
+    e->fn = NULL;
+    e->owner = NULL;
+    I->env_pool[c][I->env_pool_n[c]++] = e;
+}
 /* `name` must outlive the object (static string). */
 ObjNative *native_new(Interp *I, const char *name, NativeFn fn, int min_args, int max_args);
 ObjClan *clan_new(Interp *I, ObjStr *name, ObjClan *parent);

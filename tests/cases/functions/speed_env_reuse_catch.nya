@@ -1,0 +1,27 @@
+# A function that catches an error inside its own body, called several times in a loop: each call
+# starts from fresh locals, and the state left by the caught error does not leak into the next.
+think safe_div(a, b):
+    cat note = "start"
+    investigate:
+        cat q = a // b
+        note = "ok"
+    catch ZeroDivisionError as e:
+        cat q = -1
+        note = "caught: " + str(e)
+    bring_back (q, note)
+
+for i in range(5):
+    purr(i, safe_div(10, i - 2))
+
+think first_bad(items):
+    cat seen = 0
+    for it in items:
+        investigate:
+            seen += int(it)
+        catch ValueError:
+            bring_back (seen, it)
+    bring_back (seen, void)
+
+purr(first_bad(["1", "2", "x", "4"]))
+purr(first_bad(["5", "6"]))
+purr(first_bad(["y"]))

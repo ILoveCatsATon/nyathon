@@ -1,0 +1,4 @@
+5
+TypeError: 'score' is declared int but got str "odd".
+TypeError: 'score' is declared int but got str "odd".
+2 4

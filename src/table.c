@@ -16,7 +16,17 @@ static int entries_cap(const Table *t) {
     return (int)((int64_t)t->index_cap * 2 / 3);
 }
 
+/* Every version ever handed out comes from here, so (table address, version) never repeats, even
+ * when a table is freed and a new one lands on the same address (no ABA). The counter would have
+ * to wrap past 2^64 structural changes first (never). Single-threaded interpreter, plain counter. */
+static uint64_t table_epoch;
+
+static void table_touch(Table *t) {
+    t->version = ++table_epoch;
+}
+
 void table_init(Table *t) {
+    table_touch(t);
     t->entries = NULL;
     t->count = 0;
     t->live = 0;
@@ -140,7 +150,7 @@ static void table_grow(Interp *I, Table *t, Value key, Value value) {
     int32_t *old_index = t->index;
     int old_index_cap = t->index_cap;
 
-    Table nt = {ne, 0, 0, ni, new_index_cap};
+    Table nt = {.entries = ne, .index = ni, .index_cap = new_index_cap};
     for (int i = 0; i < old_count; i++) {
         if (old[i].deleted) continue;
         ne[n] = old[i];
@@ -154,6 +164,7 @@ static void table_grow(Interp *I, Table *t, Value key, Value value) {
     t->index_cap = new_index_cap;
     t->count = n;
     t->live = n;
+    table_touch(t); /* slots moved */
 }
 
 bool table_set(Interp *I, Table *t, Value key, Value value) {
@@ -174,6 +185,7 @@ bool table_set(Interp *I, Table *t, Value key, Value value) {
     index_insert(t, h, t->count);
     t->count++;
     t->live++;
+    table_touch(t); /* a new key */
     return true;
 }
 
@@ -189,6 +201,7 @@ bool table_delete(Interp *I, Table *t, Value key, bool *found) {
         en->key = V_VOID;
         en->value = V_VOID;
         t->live--;
+        table_touch(t); /* the slot is dead */
     }
     return true;
 }

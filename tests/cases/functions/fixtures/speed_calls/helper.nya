@@ -1,0 +1,35 @@
+cat hits = 0
+
+think add2(a, b):
+    bring_back a + b
+
+think count_args(*xs):
+    bring_back len(xs)
+
+think show(a, b = 10, *rest, **kw):
+    bring_back [a, b, list(rest), kw]
+
+think bump():
+    pride hits
+    hits += 1
+    bring_back hits
+
+think inner(x):
+    bring_back 100 // x
+
+think wrap(x):
+    bring_back inner(x) + 1
+
+think twice(f, x):
+    bring_back f(f(x))
+
+think chain(n):
+    if n == 0:
+        bring_back inner(0)
+    bring_back chain(n - 1)
+
+clan Box:
+    think born(v):
+        myself.v = v
+    think plus(a, b):
+        bring_back myself.v + a + b

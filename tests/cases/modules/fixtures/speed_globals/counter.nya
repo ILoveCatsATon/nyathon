@@ -1,0 +1,11 @@
+cat n = 100
+cat calls = 0
+think tick():
+    pride n, calls
+    n += 1
+    calls += 1
+    bring_back n
+think peek():
+    bring_back n
+think use_len(x):
+    bring_back len(x)

@@ -1,0 +1,19 @@
+think work(n):
+    cat words = []
+    for i in range(1000):
+        words.append("w{i * 37 % 1000}")
+    cat counts = {}
+    for i in range(n):
+        cat w = words[i % 1000]
+        counts[w] = counts.get(w, 0) + 1
+    cat other = {}
+    for i in range(n // 4):
+        other[i % 5000] = i
+    cat total = len(counts) + len(other)
+    for w in words:
+        total += counts[w] * len(w)
+    for k in other:
+        total += other[k] % 10
+    bring_back total
+
+purr(work(24000000))

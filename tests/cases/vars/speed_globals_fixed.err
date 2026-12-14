@@ -1,0 +1,8 @@
+HISS! TypeError: 'LIMIT' is fixed and can't be changed.
+
+  File: tests/cases/vars/speed_globals_fixed.nya
+  Line: 8
+  Column: 9
+
+    8 |         LIMIT = 4
+      |         ^^^^^

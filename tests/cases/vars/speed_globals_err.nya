@@ -1,0 +1,22 @@
+# Typed globals assigned inside loops: the first write of the wrong type must raise exactly as
+# before, however many good writes went before it, and a caught error must leave the global as it was.
+cat score: int = 0
+for i in 0..<5:
+    score = score + 1
+purr(score)
+think put(v):
+    pride score
+    score = v
+cat tries = 0
+for i in 0..<4:
+    investigate:
+        put(i * 2 if i % 2 == 0 else "odd")
+    catch TypeError as e:
+        tries += 1
+        purr(e)
+purr(tries, score)
+for i in 0..<6:
+    score = score + 1
+    if i == 3:
+        score = 2.5
+purr("not reached")

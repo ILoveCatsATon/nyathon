@@ -79,6 +79,11 @@ typedef struct Table {
     int count, live;
     int32_t *index;
     int index_cap;
+    /* Changes whenever a slot may move or vanish: a new key, a delete, a rebuild, a free (never on
+     * an overwrite). Always drawn from one process-wide counter, so no two tables, and no two
+     * states of one table, ever share a version (see table.c). Caches of `Value *` slots compare
+     * it. */
+    uint64_t version;
 } Table;
 
 typedef bool (*NativeFn)(Interp *I, Value self, int argc, Value *argv,
@@ -261,6 +266,7 @@ struct ObjModule {
     char *display;     /* path shown in messages and tracebacks; malloc'd */
     char *frame_name;  /* "<module games.snake>" (CallFrame.name); malloc'd */
     Table globals, global_fixed, global_types;
+    int nfixed, ntyped; /* live entries of global_fixed / global_types: assignment skips those lookups at 0 */
     ModState state;
     bool is_main, is_builtin, is_package;
     char *src;         /* file modules: owned source, kept until the module is swept */

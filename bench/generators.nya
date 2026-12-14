@@ -1,0 +1,22 @@
+think naturals(limit):
+    cat n = 0
+    while n < limit:
+        drop n
+        n += 1
+
+think squares(src):
+    for x in src:
+        drop x * x
+
+think evens(src):
+    for x in src:
+        if x % 2 == 0:
+            drop x
+
+think work(n):
+    cat total = 0
+    for v in evens(squares(naturals(n))):
+        total += v % 1000
+    bring_back total
+
+purr(work(18000000))

@@ -44,6 +44,7 @@ ObjModule *module_new(Interp *I, ObjStr *name, ObjStr *path) {
     table_init(&m->globals);
     table_init(&m->global_fixed);
     table_init(&m->global_types);
+    m->nfixed = m->ntyped = 0;
     m->state = MOD_LOADING;
     return m;
 }

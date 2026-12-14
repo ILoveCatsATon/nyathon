@@ -34,11 +34,26 @@ uint64_t str_hash_bytes(const char *s, size_t len) {
 
 ObjStr *str_new(Interp *I, const char *s, size_t len) {
     ObjStr *o = (ObjStr *)gc_alloc_obj(I, size_add(size_add(sizeof(ObjStr), len), 1), OBJ_STR);
-    if (len) memcpy(o->chars, s, len);
+    /* One pass: copy + FNV-1a (same function as str_hash_bytes) + OR of the bytes. All-ASCII,
+     * the common case, needs no utf8_count; anything else still takes the old utf8_count path. */
+    uint64_t h = 14695981039346656037ULL;
+    unsigned char hi = 0;
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)s[i];
+        o->chars[i] = (char)c;
+        hi |= c;
+        h ^= c;
+        h *= 1099511628211ULL;
+    }
     o->chars[len] = '\0';
     o->len = len;
-    o->ncp = utf8_count(s, len, &o->ascii);
-    o->hash = str_hash_bytes(s, len);
+    o->hash = h;
+    if (hi < 0x80) {
+        o->ncp = len;
+        o->ascii = true;
+    } else {
+        o->ncp = utf8_count(s, len, &o->ascii);
+    }
     return o;
 }
 

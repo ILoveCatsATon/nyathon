@@ -1,6 +1,6 @@
 # Nyathon
 
-Nyathon is a cat-themed interpreted programming language written in C11. It reads like Python with cat words (`think` defines a function, `bring_back` returns, `purr` prints), and it has clans (classes), breeds (enums that carry data), `match`, generators, async (`zoom think`, `wait_for`), a standard library of 14 modules, a `gui` module, a REPL with `help()`, and a VS Code extension. This is version 1.0.0. See `STATUS.md` for exactly what is built and tested.
+Nyathon is a cat-themed interpreted programming language written in C11. It reads like Python with cat words (`think` defines a function, `bring_back` returns, `purr` prints), and it has clans (classes), breeds (enums that carry data), `match`, generators, async (`zoom think`, `wait_for`), a standard library of 14 modules, a `gui` module, a REPL with `help()`, and a VS Code extension. This is version 1.1.0. See `STATUS.md` for exactly what is built and tested.
 
 ## A taste
 
@@ -28,9 +28,9 @@ Every example in the docs is run by the test suite.
 
 ## Install on Windows
 
-Download `nyathon-<version>-windows-x64.zip` from the [Nyathon releases page](https://github.com/ILoveCatsATon/nyathon/releases/latest) (the current file is `nyathon-1.0.0-windows-x64.zip`) together with `SHA256SUMS.txt` from the same page, and extract the zip. Then, in this order:
+Download `nyathon-<version>-windows-x64.zip` from the [Nyathon releases page](https://github.com/ILoveCatsATon/nyathon/releases/latest) (the current file is `nyathon-1.1.0-windows-x64.zip`) together with `SHA256SUMS.txt` from the same page, and extract the zip. Then, in this order:
 
-1. Check the download (recommended): `Get-FileHash .\nyathon-1.0.0-windows-x64.zip` in PowerShell, in the folder that holds the zip, prints a hash that should match the line for that file in `SHA256SUMS.txt` (capital or small letters make no difference). The checksums come from the same page as the zip, so this catches a broken download, not a file changed on purpose together with its checksum line.
+1. Check the download (recommended): `Get-FileHash .\nyathon-1.1.0-windows-x64.zip` in PowerShell, in the folder that holds the zip, prints a hash that should match the line for that file in `SHA256SUMS.txt` (capital or small letters make no difference). The checksums come from the same page as the zip, so this catches a broken download, not a file changed on purpose together with its checksum line.
 2. Double-click `install.cmd` in the extracted folder, or open a terminal in that folder and type `.\install.cmd`. Per-user, no admin rights, nothing to build.
 3. If Windows says "Windows protected your PC", that is a real warning: it appears for programs that are new or have no signature (a stamp from a company that shows who made the program), and Nyathon has none yet. Only when the zip came from the official download page and the hash matched in step 1, click "More info", then "Run anyway", for this one file only. Without an internet connection Windows may show an "Open File - Security Warning" box ("The publisher could not be verified") instead; the same rule applies, then click "Run".
 
@@ -42,7 +42,7 @@ The zip holds `nyathon.exe`, `nyathon.ico`, `install.cmd`, `install.ps1`, this R
 
 ## Install on Linux
 
-Download `nyathon-<version>-source.zip` from the [Nyathon releases page](https://github.com/ILoveCatsATon/nyathon/releases/latest) (the current file is `nyathon-1.0.0-source.zip`), unpack it, and work inside the unpacked folder. Needs gcc or clang and make. X11 is optional and only the `gui` module uses it: install `libx11-dev` and `pkg-config` (Debian/Ubuntu) for it, or build without it with `make NYA_X11=0`.
+Download `nyathon-<version>-source.zip` from the [Nyathon releases page](https://github.com/ILoveCatsATon/nyathon/releases/latest) (the current file is `nyathon-1.1.0-source.zip`), unpack it, and work inside the unpacked folder. Needs gcc or clang and make. X11 is optional and only the `gui` module uses it: install `libx11-dev` and `pkg-config` (Debian/Ubuntu) for it, or build without it with `make NYA_X11=0`.
 
     make
     make test                              # under a desktop, or: xvfb-run -a -s "-noreset" make test
@@ -58,6 +58,8 @@ Windows (PowerShell, gcc on PATH). If script execution is disabled on your machi
 
     powershell -ExecutionPolicy Bypass -File build.ps1          # build build\nyathon.exe
     powershell -ExecutionPolicy Bypass -File build.ps1 test     # build, run unit, golden and docs tests
+    powershell -ExecutionPolicy Bypass -File build.ps1 test -Jobs 8   # the same, golden cases in 8 parallel shards (-Jobs 0: min(8, cores-2))
+    # (golden cases that write files must live in tests/cases/files, lib_fs or lib_json, or SHARD_PINNED in tests/runner.c must be updated)
     powershell -ExecutionPolicy Bypass -File build.ps1 clean
 
 Linux (see "Install on Linux" above):
@@ -65,6 +67,7 @@ Linux (see "Install on Linux" above):
     make
     make test
     make clean
+    make LTO=0           # build without link-time optimisation (the default is on for the normal build)
 
 The `gui` module on Linux needs the X11 development files (`libx11-dev` on Debian/Ubuntu, plus `pkg-config`); the Makefile switches the X11 backend on by itself when `pkg-config --exists x11` succeeds (`make NYA_X11=0` forces it off and `make test` then skips the gui tests; `NYA_X11=1` forces it on, linking `-lX11` directly when there is no `pkg-config`). Without a desktop, run the tests under Xvfb with server resets off, since every golden is its own process and could race an Xvfb reset: `xvfb-run -a -s "-noreset" make test`.
 

@@ -1,0 +1,117 @@
+# Calls of a function whose locals never outlive the call may reuse one env after another.
+# None of this may change what the program prints: each call starts from fresh locals, and
+# kittens, generators and zoom calls made inside a hot loop keep their own captured values.
+adopt zoomies
+
+think add(a, b):
+    cat s = a + b
+    cat t = s * 2
+    bring_back t - s
+
+think maker(v):
+    cat local = v * 3
+    bring_back kitten(x): x + local
+
+think counter(start):
+    cat n = start
+    for k in range(3):
+        drop n + k
+
+zoom think later(v):
+    bring_back v + 1000
+
+think fresh(flag):
+    cat seen = 0
+    if flag:
+        seen = 7
+    bring_back seen
+
+clan Acc:
+    think born():
+        myself.total = 0
+    think add(v):
+        cat before = myself.total
+        myself.total = before + v
+        bring_back myself.total
+
+cat total = 0
+cat kittens = []
+cat gens = []
+cat zooms = []
+cat acc = Acc()
+cat fresh_bad = 0
+for i in range(10000):
+    total = add(total, i)
+    if i % 2000 == 1999:
+        purr("running total", total)
+    cat f = maker(i)
+    if i == 3 or i == 4000 or i == 9999:
+        kittens.append(f)
+    if i < 3:
+        gens.append(counter(i * 10))
+        zooms.append(later(i))
+    acc.add(i % 7)
+    if fresh(i % 2 == 0) != (7 if i % 2 == 0 else 0):
+        fresh_bad += 1
+purr("total", total)
+purr("fresh mismatches", fresh_bad)
+purr("acc", acc.total)
+for k in kittens:
+    purr("kitten", k(1))
+for g in gens:
+    purr("gen", list(g))
+
+zoom think gather():
+    cat out = []
+    for z in zooms:
+        out.append(wait_for z)
+    bring_back out
+purr("zoom", zoomies.run(gather()))
+
+# recursion to depth 500: every level keeps its own n while the deeper levels run
+think depth(n):
+    cat mine = n
+    if n == 0:
+        bring_back 0
+    cat below = depth(n - 1)
+    bring_back below + mine
+purr("depth", depth(500))
+
+# a frame whose callee switches to a generator stack keeps its locals; the generator's own
+# calls of the same function get their own env
+think dbl(v):
+    cat r = v * 2
+    bring_back r
+
+think gen_dbl():
+    for i in range(3):
+        drop dbl(i + 100)
+
+think peek(x, g):
+    cat before = x * 10
+    cat got = next(g)
+    bring_back [x, before, got, x * 10, dbl(x)]
+
+think gen_peek(inner):
+    for i in range(3):
+        drop peek(i + 50, inner)
+
+cat gp = gen_peek(gen_dbl())
+for k in range(3):
+    purr("peek", peek(k, gp))
+
+# zoom tasks calling the same plain function between waits
+think scaled(v, m):
+    cat r = v * m
+    bring_back r
+
+zoom think worker(id):
+    cat got = []
+    for j in range(3):
+        got.append(scaled(id, j))
+        wait_for zoomies.sleep(0)
+    bring_back got
+
+zoom think both():
+    bring_back [wait_for worker(1), wait_for worker(2)]
+purr("workers", zoomies.run(both()))

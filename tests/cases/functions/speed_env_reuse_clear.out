@@ -1,0 +1,3 @@
+42
+caught NameError: 'x' is declared but has no value yet.
+42

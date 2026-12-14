@@ -38,11 +38,13 @@ Known limits kept for 1.0 (listed in STATUS.md "Known bugs and differences"; not
 
 ## Next
 
-Plan 7: the web libraries `spider`, `silk` and `weave` and the data library `hive`.
+Speed 2 (bytecode VM, see the Speed roadmap below) first, then Plan 7: the web libraries `spider`, `silk` and `weave` and the data library `hive`.
 
-Speed roadmap after 1.0 (the order against Plan 7 is not decided yet). Measured 2026-12-09 on Windows against Python 3.14: a 10-million-step loop is about 2x slower, recursive `fib(30)` about 7x slower; start-up is faster (about 55 ms against 90 ms).
+Speed roadmap after 1.0 (Speed 2 is next, then Plan 7). Historical, measured 2026-12-09 before Speed 1 on Windows against Python 3.14: a 10-million-step loop is about 2x slower, recursive `fib(30)` about 7x slower; start-up is faster (about 55 ms against 90 ms).
 
-- [ ] Speed 1, tune the tree-walker: profile first, then cheap call frames (locals in a stack array, not a GC-tracked scope), slot numbers for variables decided before the program runs, fewer small-number objects.
+- [x] Speed 1, tune the tree-walker (1.1.0): profiled first, cheap call frames, local slots (the resolver already numbered locals; module-level names use per-name caches, not slots), inline fast paths for small integers (no GC roots for them). Done, but the goal (every benchmark at most 2x Python) was not reached: worst ratio 3.61 (generators), then methods 3.48, strings 3.41, nbody 3.09, dicts 3.07; we decided to stop tuning here and move to a bytecode interpreter (Speed 2). Numbers and causes: `bench/RESULTS.md` ("1.1.0 final").
 - [ ] Speed 2, bytecode VM: compile the syntax tree to bytecode and run it in a dispatch loop, next to the tree-walker behind a flag (`--vm`). The tree-walker is the answer key: every test runs on both, and the fuzzer flags any program whose output differs. The VM becomes the default once it matches everywhere.
+  - Speed 2 follow-up, generators: try `FIBER_FLAG_FLOAT_SWITCH` off, or a custom context switch (the Windows fiber switch is the suspected cost; an inference, not measured).
+  - Speed 2 follow-up, strings: presize `buf_reserve`, `split` and `join` results; avoid the per-`{i}` `ReprCtx` malloc.
 - [ ] Speed 3, tune the VM: profile again, then specialize hot instructions (for example `+` on two ints).
 - Machine code (JIT): not planned; only as an opt-in experiment later.

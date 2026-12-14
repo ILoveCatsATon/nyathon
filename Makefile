@@ -30,6 +30,16 @@ ifeq ($(SAN),1)
   export LSAN_OPTIONS ?= suppressions=$(CURDIR)/tools/linux/lsan.supp:print_suppressions=0
 endif
 
+# Profiling build: `make prof` builds build-prof/nyathon with the normal flags plus -pg (never mixed with build/, not
+# stripped). Run it from an empty folder: it writes gmon.out there at exit; then `gprof build-prof/nyathon gmon.out`.
+# (For perf, profile a normal build instead.) Tools: bench/README.md, "Profiling".
+PROF ?= 0
+ifeq ($(PROF),1)
+  BUILD = build-prof
+  CFLAGS += -pg
+  LDFLAGS += -pg
+endif
+
 # Fuzz build: `make fuzz-check` builds everything with -DNYA_FUZZ (src/fuzz_sandbox.h: outside-world functions refuse,
 # step and byte budgets) plus ASan+UBSan into build-fuzz/ (never mixed with build/) and runs
 # tools/fuzz/sandbox_test.sh. -Werror is on here as in every test build.
@@ -44,6 +54,16 @@ ifeq ($(FUZZ),1)
   export ASAN_OPTIONS ?= detect_leaks=1:halt_on_error=1:exitcode=86:max_uar_stack_size_log=16
   export UBSAN_OPTIONS ?= halt_on_error=1:print_stacktrace=1:exitcode=86
   export LSAN_OPTIONS ?= suppressions=$(CURDIR)/tools/linux/lsan.supp:print_suppressions=0
+endif
+
+# Link-time optimisation (see "compiler flags" in bench/RESULTS.md) for the normal, test and prof builds; not for the sanitizer and
+# fuzz builds (-O1, they want fast rebuilds). Every compile AND link line carries CFLAGS, so -flto reaches both.
+# gcc: -flto-partition=one (one LTRANS job: with several, the Windows gcc prints a 'serial compilation' warning); clang has no such option.
+# `make LTO=0` builds without link-time optimisation.
+LTO ?= 1
+ifeq ($(SAN)$(FUZZ)$(LTO),001)
+  LTO_FLAGS := $(if $(findstring clang,$(shell $(CC) --version 2>/dev/null)),-flto,-flto -flto-partition=one)
+  CFLAGS += $(LTO_FLAGS)
 endif
 
 # Optional X11 window backend for the gui module (src/gui_backend_x11.c).
@@ -83,12 +103,15 @@ UNIT_BIN = $(patsubst tests/unit/%.c,$(BUILD)/%,$(UNIT_SRC))
 
 PREFIX ?= /usr/local
 
-.PHONY: all test vscode-test clean install uninstall fuzz-check fuzz-lib fuzz-libs
+.PHONY: all prof test vscode-test clean install uninstall fuzz-check fuzz-lib fuzz-libs
 
 all: $(BUILD)/nyathon $(BUILD)/runner
 
 $(BUILD):
 	mkdir -p $(BUILD)
+
+prof:
+	$(MAKE) PROF=1 build-prof/nyathon
 
 # The compiler and flags of the last build: when they change (CC=clang, NYA_X11=0, ...) this file
 # changes and everything below is rebuilt, so objects built with other flags are never mixed in.

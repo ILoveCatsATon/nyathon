@@ -1,0 +1,18 @@
+think work(n):
+    cat total = 0
+    for i in range(n):
+        cat s = "cat-{i}-purr"
+        cat parts = s.split("-")
+        cat joined = ",".join(parts)
+        cat piece = joined[2:9]
+        total += len(piece) + len(joined) + ord(piece[0])
+        if "pur" in s:
+            total += 1
+        if i % 5000 == 0:
+            cat big = ""
+            for k in range(300):
+                big += "x{k}"
+            total += len(big)
+    bring_back total
+
+purr(work(5000000))

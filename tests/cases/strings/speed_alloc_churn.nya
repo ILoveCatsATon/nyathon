@@ -1,0 +1,27 @@
+# Small-object churn: strings, lists, tuples, dicts and sets of many sizes are created and dropped
+# in loops (the GC frees them while new ones are built). Contents must never bleed between objects.
+cat keep = []
+cat total = 0
+for i in range(6000):
+    cat s = "k{i}-" + ("ab" * (i % 40))
+    cat parts = s.split("-")
+    cat joined = ",".join(parts)
+    cat t = (i, s, i % 7)
+    cat d = {"a": i, "b": s}
+    cat st = {i % 5, i % 3}
+    total += len(joined) + len(parts) + len(t[1]) + d["a"] + len(st) + len(s[1:5])
+    if i % 997 == 0:
+        keep.append([s, parts, joined, t, d, sorted(st)])
+purr(total, len(keep))
+for item in keep:
+    purr(item)
+
+cat words = []
+for i in range(300):
+    words.append("w" + str(i % 17) + "é" * (i % 4))
+purr(len(words), words[0], words[17], words[18], words[299], len(words[299]))
+cat acc = ""
+for w in words:
+    acc += w[0:2]
+purr(len(acc), acc[:20], acc[-12:])
+purr("" == "x"[0:0], "a" + "" == "a", len(" ".join(["", "", ""])))

@@ -1,0 +1,25 @@
+cat big = 9223372036854775807
+cat small = -9223372036854775807 - 1
+cat tries = [
+    kitten(): big + 1,
+    kitten(): small - 1,
+    kitten(): small * -1,
+    kitten(): -1 * small,
+    kitten(): big * 2,
+    kitten(): small // -1,
+    kitten(): 5 // 0,
+    kitten(): 5 % 0,
+    kitten(): 0 // 0,
+    kitten(): 0 % 0,
+    kitten(): small % -1,
+    kitten(): big - small,
+    kitten(): small + small
+]
+for t in tries:
+    investigate:
+        purr(t())
+    catch Error as e:
+        purr(e.message)
+cat n = 5
+cat z = 0
+purr(n // z)

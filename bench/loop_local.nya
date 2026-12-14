@@ -1,0 +1,9 @@
+think run(n):
+    cat i = 0
+    cat total = 0
+    while i < n:
+        total = (total + i * 3) % 1000003
+        i += 1
+    bring_back total
+
+purr(run(70000000))

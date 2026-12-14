@@ -37,7 +37,11 @@ for f in src/gui_backend_x11.c src/gui_backend_none.c src/gui_backend_win.c src/
 done
 # Third pass: the files with sanitizer-build-only code (NYA_ASAN or PLAT_STACK_HERE, platform.h), as `make SAN=1` builds them with
 # gcc (__SANITIZE_ADDRESS__). Checked against the stub sanitizer headers in include/sanitizer.
-for f in $(grep -l -E 'NYA_ASAN|PLAT_STACK_HERE' src/*.c src/modules/*.c tests/unit/test_*.c | grep -v platform_win.c); do
+# Headers other than platform.h that use those macros (src/call.h: the inline stack_low) pull in every .c file that includes them.
+sanhdrs=$(grep -l -E 'NYA_ASAN|PLAT_STACK_HERE' src/*.h | grep -v 'src/platform.h' | sed 's|.*/||' | paste -sd'|' -)
+sanfiles=$( { grep -l -E 'NYA_ASAN|PLAT_STACK_HERE' src/*.c src/modules/*.c tests/unit/test_*.c
+              [ -n "$sanhdrs" ] && grep -l -E "#include \"($sanhdrs)\"" src/*.c src/modules/*.c tests/unit/test_*.c; } | sort -u | grep -v platform_win.c)
+for f in $sanfiles; do
     n=$((n + 1))
     out=$(gcc $FL -D__SANITIZE_ADDRESS__=1 "$f" 2>&1)
     if [ -n "$out" ]; then

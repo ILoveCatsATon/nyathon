@@ -168,14 +168,6 @@ bool defers_run(Interp *I, int depth, bool failed) {
 
 /* ---- calls ---- */
 
-bool stack_low(Interp *I) {
-    if (!I->stack_limit) return false;
-    char probe;
-    uintptr_t cur = PLAT_STACK_HERE(probe);
-    size_t used = I->stack_base > cur ? (size_t)(I->stack_base - cur) : 0;
-    return used > I->stack_limit;
-}
-
 bool recursion_error(Interp *I) {
     if (I->running_gen && I->nframes < I->max_depth) {
         nya_raise(I, ERR_RECURSION, "Too much recursion inside the generator '%s'.",
@@ -261,6 +253,21 @@ static bool bind_args(Interp *I, ObjFunction *f, ObjEnv *env, const char *fname,
                       Value *argv, ObjDict *kwargs, Node *site) {
     Node *d = f->decl;
     NodeList *ps = &d->as.func.params;
+    if (!kwargs && argc == ps->count) { /* plain `f(a, b)` into `think f(x, y)`: every parameter is a
+                                           plain one and gets its argument, so no default, no
+                                           *rest and no **kw to look at. Anything else falls to
+                                           the general path below, which re-binds from the start. */
+        int k;
+        for (k = 0; k < argc; k++) {
+            Node *p = ps->items[k];
+            if (p->as.param.kind != 0) break;
+            env->slots[p->as.param.slot] = argv[k];
+        }
+        if (k == argc) {
+            I->cur_node = site;
+            return check_annotations(I, f, env, fname, site);
+        }
+    }
     int npos = 0, required = 0;
     bool seen_star = false;
     Node *varp = NULL, *kwp = NULL;
@@ -406,8 +413,12 @@ static inline bool run_body(Interp *I, ObjFunction *f, ObjEnv *env, Node *site, 
     ROOT(I, prev ? V_OBJ(prev) : V_VOID);
     I->env = env;
     call_frame_push(I, fname, f->file, site);
-    ModuleSwap sw; /* the function runs in the module (and file) it was defined in */
-    module_enter(I, f->module, &sw);
+    /* The function runs in the module (and file) it was defined in. This is module_enter followed
+     * by the file/text override, with the module store skipped in the common case that the callee
+     * lives in the module that is already running (I->module == f->module): then only the file
+     * and text are saved and set, and module_leave below restores all four exactly as before. */
+    ModuleSwap sw = {I->module, I->cur_file, I->cur_src, I->cur_src_len};
+    if (f->module && f->module != I->module) I->module = f->module;
     I->cur_file = f->file;
     I->cur_src = f->src;
     I->cur_src_len = f->src_len;
@@ -477,7 +488,13 @@ static bool call_function(Interp *I, Value callee, int argc, Value *argv, ObjDic
     nroot++;
     ROOT(I, prev ? V_OBJ(prev) : V_VOID);
     nroot++;
-    ObjEnv *env = env_new(I, f->closure, d->as.func.local_count);
+    /* A function whose env never escapes (resolver: no nested think/kitten/clan, comprehension,
+     * defer, outer, drop or zoom in its own scope) takes a recycled env and hands it back after a
+     * normal return. On an error the env is simply dropped and left to the GC. */
+    bool recycle = !d->as.func.env_escapes;
+    NYA_ASSERT(!recycle || (!d->as.func.is_generator && !d->as.func.is_zoom));
+    ObjEnv *env = recycle ? env_acquire(I, f->closure, d->as.func.local_count)
+                          : env_new(I, f->closure, d->as.func.local_count);
     env->fn = d;
     ROOT(I, V_OBJ(env));
     nroot++;
@@ -498,6 +515,7 @@ static bool call_function(Interp *I, Value callee, int argc, Value *argv, ObjDic
     UNROOT(I, nroot);
     I->env = prev;
     if (ok) {
+        if (recycle) env_release(I, env); /* the call is over and nothing else holds env */
         I->cur_node = site;
         *out = ret;
     }

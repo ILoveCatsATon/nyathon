@@ -1,0 +1,20 @@
+# The same global name in two modules: functions keep seeing their own module's globals,
+# also when called from the other module inside a loop.
+adopt counter
+cat n = 0
+think my_n():
+    bring_back n
+cat seen = []
+for i in 0..<6:
+    n += 1
+    seen.append([my_n(), counter.peek(), counter.tick()])
+purr(seen)
+purr(n, counter.n, counter.calls)
+cat lens = []
+for i in 0..<3:
+    lens.append(counter.use_len([1, 2, 3]))
+    if i == 0:
+        think len(x):
+            bring_back "main len"
+lens.append(len([1]))
+purr(lens)

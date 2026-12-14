@@ -43,6 +43,7 @@ static char *dup_n(const char *s, size_t n) {
     return p;
 }
 
+/* Must run before interp_free of the Interp that evaluated these ASTs (cached string objects). */
 void repl_session_end(void) {
     for (int i = 0; i < S.count; i++) {
         free(S.items[i].src);
@@ -292,6 +293,7 @@ static void cmd_clear(Interp *I) {
     table_free(I, &m->globals);
     table_free(I, &m->global_fixed);
     table_free(I, &m->global_types);
+    m->nfixed = m->ntyped = 0;
     puts("Cleared."); /* modules stay cached in I->modules; kept arenas are not freed */
 }
 

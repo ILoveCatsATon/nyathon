@@ -146,11 +146,40 @@ static void test_threshold(void) {
     CHECK_INT(live(&I), 0);
 }
 
+/* Small-object pool under --gc-stress (gc.c): a dead string's block is parked poisoned, the next
+ * same-class allocation gets that same block back, and a write into the parked block is detected. */
+static void test_small_pool_stress(void) {
+#ifdef NYA_SMALL_POOL_ON /* the ASan and NYA_NO_SMALL_POOL builds compile the pool out */
+    Interp I;
+    interp_init(&I);
+    I.gc_stress = true;
+    size_t c = (sizeof(ObjStr) + 2 + 15) >> 4; /* class of a one-char string */
+    ObjStr *a = str_new(&I, "x", 1);
+    void *ab = a;
+    gc_collect(&I); /* a is unrooted: freed, parked */
+    CHECK(I.small_free[c] == ab);
+    CHECK(I.small_free_n[c] >= 1);
+    CHECK(gc_small_poison_intact(ab, c));
+    ObjStr *b = str_new(&I, "y", 1);
+    CHECK((void *)b == ab); /* popped from the pool */
+    CHECK_STR(b->chars, "y");
+    CHECK_INT(b->len, 1);
+    gc_collect(&I); /* parked again */
+    CHECK(I.small_free[c] == ab);
+    ((unsigned char *)ab)[sizeof(void *) + 3] = 0x41; /* a use-after-free write */
+    CHECK(!gc_small_poison_intact(ab, c));
+    ((unsigned char *)ab)[sizeof(void *) + 3] = 0xDD;
+    CHECK(gc_small_poison_intact(ab, c));
+    interp_free(&I);
+#endif
+}
+
 static void run_tests(void) {
     test_basic();
     test_containers_survive();
     test_deep_chain();
     test_threshold();
+    test_small_pool_stress();
 }
 
 UNIT_MAIN()

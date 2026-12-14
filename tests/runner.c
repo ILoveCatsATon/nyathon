@@ -1,6 +1,12 @@
-/* Golden-test runner: runner <exe> <cases_dir> [filter]
+/* Golden-test runner: runner <exe> <cases_dir> [filter | --shard K/N]
  * See the golden test convention in the plan; each .nya case runs twice
- * (normal, then with --gc-stress). */
+ * (normal, then with --gc-stress).
+ *
+ * --shard K/N (K from 0, N >= 1) runs only the areas that belong to shard K of N. The split is a
+ * stable rule on the area folders (see shard_of_areas), so N runners started together cover every
+ * case exactly once; tools/test_parallel.ps1 does that and merges the results. The areas that
+ * write files (SHARD_PINNED) all go to shard 0, so no two shards ever write the same path, and
+ * each shard keeps its own capture files under its own names. */
 #ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L
 #endif
@@ -20,10 +26,63 @@
 #include <sys/wait.h>
 #endif
 
-#define TMP_OUT "nya_test_tmp_out.txt"
-#define TMP_ERR "nya_test_tmp_err.txt"
-#define TMP_IN "nya_test_tmp_in.txt"
 #define TMP_PREFIX "nya_test_tmp"
+
+/* The runner's own capture files. A plain run uses nya_test_tmp_* (swept by cleanup_tmp as before);
+ * a shard uses nya_shard<K>_* instead, which no other shard's sweep can touch. */
+static char TMP_OUT[64] = "nya_test_tmp_out.txt";
+static char TMP_ERR[64] = "nya_test_tmp_err.txt";
+static char TMP_IN[64] = "nya_test_tmp_in.txt";
+static int sharded = 0, shard_k = 0, shard_n = 1;
+
+/* Areas whose cases write files (nya_test_tmp* in the repo folder, or in the system temp folder).
+ * They stay together in shard 0, and only shard 0 sweeps nya_test_tmp*.
+ * RULE: a golden case that writes files (repo folder or temp folder) must live in one of these areas;
+ * if you add such a case elsewhere, add its area here first, or parallel shards can collide. */
+static const char *const SHARD_PINNED[] = {"files", "lib_fs", "lib_json", NULL};
+
+static int is_pinned(const char *area) {
+    for (int i = 0; SHARD_PINNED[i]; i++)
+        if (strcmp(area, SHARD_PINNED[i]) == 0) return 1;
+    return 0;
+}
+
+static int count_cases(const char *dir, const char *area) {
+    char area_dir[1024];
+    snprintf(area_dir, sizeof area_dir, "%s/%s", dir, area);
+    StrList files = {0};
+    int n = 0;
+    if (list_dir(area_dir, &files))
+        for (int i = 0; i < files.count; i++)
+            if (has_suffix(files.items[i], ".nya")) n++;
+    list_free(&files);
+    return n;
+}
+
+/* Fills owner[a] with the shard of areas->items[a]: the pinned areas go to shard 0; the others,
+ * biggest first (ties keep the sorted name order), each to the shard with the fewest cases so far. */
+static void shard_of_areas(const char *dir, const StrList *areas, int n, int *owner) {
+    int *cnt = calloc((size_t)(areas->count ? areas->count : 1), sizeof *cnt);
+    long *load = calloc((size_t)n, sizeof *load);
+    if (!cnt || !load) { fprintf(stderr, "runner: out of memory\n"); exit(2); }
+    for (int a = 0; a < areas->count; a++) {
+        cnt[a] = count_cases(dir, areas->items[a]);
+        owner[a] = -1;
+        if (is_pinned(areas->items[a])) { owner[a] = 0; load[0] += cnt[a]; }
+    }
+    for (;;) {
+        int best = -1;
+        for (int a = 0; a < areas->count; a++)
+            if (owner[a] < 0 && (best < 0 || cnt[a] > cnt[best])) best = a;
+        if (best < 0) break;
+        int k = 0;
+        for (int i = 1; i < n; i++) if (load[i] < load[k]) k = i;
+        owner[best] = k;
+        load[k] += cnt[best];
+    }
+    free(cnt);
+    free(load);
+}
 
 #define quiet runner_quiet /* suppress detail output for pending cases */
 #define say(...) do { if (!quiet) printf(__VA_ARGS__); } while (0)
@@ -68,9 +127,10 @@ static int run_program(const char *exe, int stress, const char *args, int add_fi
         in_path = TMP_IN;
     }
     char cmd[4096];
-    int n = snprintf(cmd, sizeof cmd, "\"%s\"%s%s%s%s%s%s < \"%s\" > \"" TMP_OUT "\" 2> \"" TMP_ERR "\"",
+    int n = snprintf(cmd, sizeof cmd, "\"%s\"%s%s%s%s%s%s < \"%s\" > \"%s\" 2> \"%s\"",
                      exe, stress ? " --gc-stress" : "", args[0] ? " " : "", args,
-                     add_file ? " \"" : "", add_file ? nya_path : "", add_file ? "\"" : "", in_path);
+                     add_file ? " \"" : "", add_file ? nya_path : "", add_file ? "\"" : "", in_path,
+                     TMP_OUT, TMP_ERR);
     if (n < 0 || (size_t)n >= sizeof cmd) return -1;
 #ifdef _WIN32
     /* cmd.exe /c strips the outer quotes when a command starts with one. */
@@ -169,7 +229,7 @@ static int check_run(const char *name, const char *exe, int stress, const char *
     free(got_err);
     free(exp_out);
     free(exp_err);
-    cleanup_tmp();
+    if (!sharded || shard_k == 0) cleanup_tmp(); /* only shard 0 runs cases that leave files behind */
     return ok;
 }
 
@@ -200,7 +260,7 @@ static int needs_gui(const char *base, const char *nya_path) {
 
 int main(int argc, char **argv) {
     if (argc < 3) {
-        fprintf(stderr, "usage: runner <exe> <cases_dir> [filter]\n");
+        fprintf(stderr, "usage: runner <exe> <cases_dir> [filter | --shard K/N]\n");
         return 2;
     }
     if (strcmp(argv[2], "--docs") == 0) {
@@ -211,6 +271,19 @@ int main(int argc, char **argv) {
         return docs_main(argv[1], argv[3], argc > 4 ? argv[4] : NULL);
     }
     const char *exe = argv[1], *dir = argv[2], *filter = argc > 3 ? argv[3] : NULL;
+    if (filter && strcmp(filter, "--shard") == 0) {
+        char extra;
+        if (argc != 5 || sscanf(argv[4], "%d/%d%c", &shard_k, &shard_n, &extra) != 2 || shard_n < 1 ||
+            shard_k < 0 || shard_k >= shard_n) {
+            fprintf(stderr, "usage: runner <exe> <cases_dir> --shard K/N   (0 <= K < N)\n");
+            return 2;
+        }
+        sharded = 1;
+        filter = NULL;
+        snprintf(TMP_OUT, sizeof TMP_OUT, "nya_shard%d_out.txt", shard_k);
+        snprintf(TMP_ERR, sizeof TMP_ERR, "nya_shard%d_err.txt", shard_k);
+        snprintf(TMP_IN, sizeof TMP_IN, "nya_shard%d_in.txt", shard_k);
+    }
     const char *ng = getenv("NYA_TEST_NO_GUI");
     int no_gui = ng && strcmp(ng, "1") == 0;
 
@@ -219,7 +292,11 @@ int main(int argc, char **argv) {
         fprintf(stderr, "runner: cannot read '%s'\n", dir);
         return 2;
     }
+    int *owner = calloc((size_t)(areas.count ? areas.count : 1), sizeof *owner);
+    if (!owner) { fprintf(stderr, "runner: out of memory\n"); return 2; }
+    if (sharded) shard_of_areas(dir, &areas, shard_n, owner);
     for (int a = 0; a < areas.count; a++) {
+        if (sharded && owner[a] != shard_k) continue;
         char area_dir[1024];
         snprintf(area_dir, sizeof area_dir, "%s/%s", dir, areas.items[a]);
         StrList files = {0};
@@ -300,7 +377,13 @@ int main(int argc, char **argv) {
         list_free(&files);
     }
     list_free(&areas);
-    cleanup_tmp();
+    free(owner);
+    if (sharded) {
+        remove(TMP_OUT);
+        remove(TMP_ERR);
+        remove(TMP_IN);
+    }
+    if (!sharded || shard_k == 0) cleanup_tmp();
     printf("%d passed, %d failed, %d pending, %d skipped\n", passed, failed, pending, skipped);
     return failed ? 1 : 0;
 }

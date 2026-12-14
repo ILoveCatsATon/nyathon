@@ -1,0 +1,17 @@
+# Since 1.1.0 equal string literals are one shared object, so `is` on them is awake. Use `==` for strings.
+cat a = "meow"
+cat b = "meow"
+purr("a" is "a")
+purr(a is b)
+purr(a == b)
+purr("a" is "b", "a" == "b")
+think same():
+    bring_back "meow"
+purr(same() is a)
+purr(("me" + "ow") is a, ("me" + "ow") == a)
+cat n = 0
+for i in range(3):
+    cat s = "x"
+    if s is "x":
+        n = n + 1
+purr(n)

@@ -1,0 +1,30 @@
+think make_adder(k):
+    bring_back kitten(x): x + k
+
+think make_counter():
+    cat n = 0
+    think bump():
+        outer n
+        n += 1
+        bring_back n
+    bring_back bump
+
+think apply_twice(f, x):
+    bring_back f(f(x))
+
+think work(n):
+    cat total = 0
+    cat counter = make_counter()
+    for i in range(n):
+        cat add = make_adder(i % 10)
+        total += apply_twice(add, i) % 100
+        total += counter() % 7
+    cat xs = list(range(200000))
+    for round in range(3):
+        cat doubled = map(kitten(x): x * 2 + round, xs)
+        cat kept = filter(kitten(x): x % 3 == 0, doubled)
+        for v in kept:
+            total += v % 5
+    bring_back total
+
+purr(work(5600000))

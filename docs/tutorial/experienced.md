@@ -4,7 +4,7 @@
 
 You are evaluating a language and have an afternoon. This page is the shortest honest route: what is different, how the deeper features behave, what the tooling does, how the implementation is built, and where it is thin. There are no exercises. Every example below is run by the test suite (the runner also runs them under `--gc-stress`), so each output shown is what the interpreter printed. Anything marked "check-only" is parsed with `--check` but never run.
 
-Nyathon is a small, dynamically typed, Python-like language written in C11 as a tree-walking interpreter. It has indentation blocks, first-class functions, closures, single-inheritance classes (called clans), sum types (breeds), pattern matching, generators, cooperative async, optional type annotations that are checked at runtime, and a standard library of 14 modules. The keywords are cat words (`think` is `def`, `bring_back` is `return`, `purr` is `print`). This page describes version 1.0.0.
+Nyathon is a small, dynamically typed, Python-like language written in C11 as a tree-walking interpreter. It has indentation blocks, first-class functions, closures, single-inheritance classes (called clans), sum types (breeds), pattern matching, generators, cooperative async, optional type annotations that are checked at runtime, and a standard library of 14 modules. The keywords are cat words (`think` is `def`, `bring_back` is `return`, `purr` is `print`). This page describes version 1.1.0.
 
 Where to look things up while you read:
 
@@ -526,7 +526,7 @@ Numbering note: an input that fails with a `SyntaxError` does not use up its `<i
 - **Platforms.** Windows 11 (gcc, UCRT64) is the main target, with an installer. Linux (Makefile, gcc and clang, ASan and UBSan runs, X11 gui) is tested on one Arch Linux VM; it has not been checked on real hardware yet. macOS, Wayland without XWayland and musl (`ucontext` is missing) are untested or unsupported.
 - **Size of the suite.** Over a thousand golden programs (each run twice: normally and under `--gc-stress`), dozens of C unit programs, a runner self-check, and this documentation. See [`STATUS.md`](../../STATUS.md) for the current numbers.
 
-A rough speed check, not a benchmark: `fib(27)` written as a recursive `think` plus a 3-million-iteration `for` loop took about 0.3 seconds on the author's Windows 11 machine. Treat it as one data point: nothing here has been compared with other interpreters, and no serious benchmarking has been done.
+A rough speed check: on the author's machine (AMD Ryzen 5 9600X, Windows 11), against Python 3.14.6, the 11 small benchmarks in `bench/` take Nyathon 1.1.0 between 0.67 times (a loop over global names, faster than Python) and 3.61 times (generators) as long as Python; recursive calls (`fib`) are about 1.8 times in the final run (about 2.7 times against the earlier Python timing; Nyathon itself went from 12.43 s to 4.84 s), loops over local names about 1.4 times, and strings, methods, dictionaries and n-body about 3 to 3.5 times. Treat these as rough: run-to-run noise is usually 10 to 30 percent, but Python's fib time moved about 50 percent between two records, and the tree-walking design is the main limit (a bytecode VM is planned). The full table, the method and the causes are in [bench/RESULTS.md](../../bench/RESULTS.md).
 
 ## Limits and known issues
 

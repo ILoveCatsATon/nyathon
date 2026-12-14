@@ -1,0 +1,5 @@
+cat d = {"a": 1}
+for i in 0..20:
+    d[i] = i
+purr(d[19])
+purr(d[99])

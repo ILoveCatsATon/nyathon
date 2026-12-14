@@ -1,0 +1,16 @@
+risky 1
+risky 11
+risky 21
+risky 31
+caught ZeroDivisionError: Division by zero.
+again 101
+again 111
+again 121
+recursion RecursionError: Too much recursion (more than 3000 calls deep).
+deep 4
+deep 6
+deep 8
+recursion again RecursionError: Too much recursion (more than 3000 calls deep).
+ok -34
+ok -50
+ok -100

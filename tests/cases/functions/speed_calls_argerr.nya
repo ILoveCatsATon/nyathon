@@ -1,0 +1,35 @@
+# An error while the arguments are being evaluated (with few arguments, and with more than 8
+# already evaluated before it), and a typed parameter given a good and a bad argument. The call
+# path must report the same errors and keep working afterwards.
+think f(a, b):
+    bring_back a + b
+
+think many(*xs):
+    bring_back len(xs)
+
+investigate:
+    purr(f(1, 1 // 0))
+catch ZeroDivisionError as e:
+    purr("few:", e)
+
+investigate:
+    purr(many(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1 // 0, 12))
+catch ZeroDivisionError as e:
+    purr("many:", e)
+
+investigate:
+    purr(many(1, 2, 3, 4, 5, 6, 7, 8, [1, 2][5]))
+catch IndexError as e:
+    purr("ninth:", e)
+
+purr(f(2, 3), many(1, 2, 3, 4, 5, 6, 7, 8, 9, 10))
+
+think typed(a: int, b):
+    bring_back [a, b]
+
+purr(typed(1, "x"))
+investigate:
+    purr(typed("no", 2))
+catch TypeError as e:
+    purr("typed:", e)
+purr(typed(4, [5]))

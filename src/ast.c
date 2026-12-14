@@ -126,6 +126,7 @@ Node *ast_new(Arena *a, NodeKind k, int line, int col, int span) {
     n->line = line;
     n->col = col;
     n->span = span;
+    if (k == N_FUNC || k == N_LAMBDA) n->as.func.env_escapes = true; /* until the resolver proves otherwise */
     return n;
 }
 

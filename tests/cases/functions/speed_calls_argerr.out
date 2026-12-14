@@ -1,0 +1,7 @@
+few: ZeroDivisionError: Division by zero.
+many: ZeroDivisionError: Division by zero.
+ninth: IndexError: Index 5 is out of range for a list of length 2.
+5 10
+[1, "x"]
+typed: TypeError: typed() argument 'a' should be int but got str "no".
+[4, [5]]

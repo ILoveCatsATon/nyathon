@@ -113,6 +113,7 @@ typedef struct Scope {
     int myself_slot;
     bool is_static;      /* a @static method scope: no `myself`, no `elder` */
     bool in_zoom;        /* inside a zoom think body (comprehensions inherit it; genexps, thinks, kittens don't) */
+    bool escapes;        /* function scope: its own code has a construct that can keep the call env past the call (mark_escape) */
 } Scope;
 
 typedef struct Res {
@@ -630,6 +631,20 @@ static bool assign_target(Res *r, Node *t) {
 
 /* ---- scopes: functions and comprehensions ---- */
 
+/* The construct being resolved can keep the env of the running code alive after the call (a
+ * nested think, kitten or clan captures it; a comprehension or generator expression makes an env
+ * whose parent it is; defer stores it; outer is treated the same way, to stay on the safe side).
+ * Marks the nearest function scope: its func.env_escapes stays true, so its call envs are never
+ * recycled. A comprehension scope passes the mark up, because its env's parent is that function's. */
+static void mark_escape(Res *r) {
+    for (Scope *s = r->cur; s && s->kind != SC_MODULE; s = s->parent) {
+        if (s->kind == SC_FUNC) {
+            s->escapes = true;
+            return;
+        }
+    }
+}
+
 static bool resolve_function(Res *r, Node *f) {
     Scope *s = scope_new(r, SC_FUNC, r->cur);
     NodeList *ps = &f->as.func.params;
@@ -683,12 +698,15 @@ static bool resolve_function(Res *r, Node *f) {
     if (f->as.func.ret_type && !res_node(r, f->as.func.ret_type)) return false;
     s->in_zoom = f->as.func.is_zoom; /* defaults and annotations above run at the call, not in the task */
     if (!res_node(r, f->as.func.body)) return false;
+    /* drop (generator) and zoom keep the env in the generator / zoom call object */
+    f->as.func.env_escapes = s->escapes || s->is_gen || f->as.func.is_zoom;
     r->cur = s->parent;
     return true;
 }
 
 static bool resolve_comp(Res *r, Node *c) {
     NodeList *fors = &c->as.comp.fors;
+    mark_escape(r); /* the comprehension's env has the enclosing env as its parent (a genexp keeps it) */
     /* The first iterable is evaluated in the enclosing scope (like Python). */
     if (fors->count > 0 && !res_node(r, fors->items[0]->as.compfor.iter)) return false;
     Scope *s = scope_new(r, SC_COMP, r->cur);
@@ -811,6 +829,7 @@ static bool res_node(Res *r, Node *n) {
                     "'elder' can only be used directly inside a clan's methods.");
     }
     case N_CLAN:
+        mark_escape(r); /* the clan keeps the env (closure, field envs) and its methods close over it */
         if (n->as.clan.parent && !res_node(r, n->as.clan.parent)) return false;
         n->as.clan.slot = r->cur->kind == SC_MODULE ? -1 : nm_find(&r->cur->vars, n->as.clan.name);
         for (int i = 0; i < n->as.clan.members.count; i++) {
@@ -889,12 +908,17 @@ static bool res_node(Res *r, Node *n) {
                         "'drop' can only be used inside a function.");
         return res_children(r, n);
     case N_FUNC:
+        mark_escape(r); /* the nested think closes over this env */
         n->as.func.slot =
             r->cur->kind == SC_MODULE ? -1 : nm_find(&r->cur->vars, n->as.func.name);
         return resolve_function(r, n);
     case N_LAMBDA:
+        mark_escape(r); /* the kitten closes over this env */
         n->as.func.slot = -1;
         return resolve_function(r, n);
+    case N_DEFER:
+        mark_escape(r); /* the DeferEntry holds the env until the frame's defers run */
+        return res_children(r, n);
     case N_LISTCOMP: case N_SETCOMP: case N_DICTCOMP: case N_GENEXP: return resolve_comp(r, n);
     case N_DECORATED:
         return res_list(r, &n->as.deco.decorators) && res_node(r, n->as.deco.target);
@@ -940,6 +964,7 @@ static bool res_node(Res *r, Node *n) {
             return fail(r, "NameError", nm, nm->span,
                         "No enclosing function has a variable named '%s'.", nm->as.name.name);
         }
+        mark_escape(r);
         return res_outer_stmt(r, n);
     case N_TRY:
         if (!res_node(r, n->as.try_.body)) return false;

@@ -1,0 +1,31 @@
+# Burst churn: tens of thousands of small strings, lists and tuples die between collections, more
+# than a free list holds, so the allocator has to fall back and refill. Contents must never bleed
+# between objects, and kept samples must survive intact.
+cat keep = []
+cat total = 0
+for i in range(60000):
+    cat s = "cat-{i}-purr"
+    cat parts = s.split("-")
+    cat joined = ",".join(parts)
+    cat piece = joined[2:9]
+    cat t = (i, piece)
+    total += len(piece) + len(joined) + ord(piece[0]) + len(parts) + t[0] % 3
+    if "pur" in s:
+        total += 1
+    if i % 9973 == 0:
+        keep.append([s, parts, joined, piece, t])
+purr(total, len(keep))
+for item in keep:
+    purr(item)
+
+cat grid = []
+for i in range(30000):
+    grid.append(["é{i}", "z" * (i % 50), (i, i + 1)])
+cat chk = 0
+for row in grid:
+    chk += len(row[0]) + len(row[1]) + row[2][1]
+purr(len(grid), chk, grid[0], grid[29999], grid[12345][0])
+cat acc = ""
+for k in range(400):
+    acc += "x{k}"
+purr(len(acc), acc[:12], acc[-9:])

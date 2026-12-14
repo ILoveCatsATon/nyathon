@@ -1,0 +1,82 @@
+# A call must not change what it prints: 0, 1, 8, 9 and 20 positional arguments, spreads and
+# keywords, methods, calls into an imported module, and recursion that returns through 3 levels.
+adopt helper
+
+think zero():
+    bring_back "zero"
+think one(a):
+    bring_back a
+think eight(a, b, c, d, e, f, g, h):
+    bring_back [a, b, c, d, e, f, g, h]
+think nine(a, b, c, d, e, f, g, h, i):
+    bring_back a + b + c + d + e + f + g + h + i
+think many(*xs):
+    bring_back [len(xs), xs[0], xs[19]]
+
+purr(zero())
+purr(one("x"))
+purr(eight(1, 2, 3, 4, 5, 6, 7, 8))
+purr(nine(1, 2, 3, 4, 5, 6, 7, 8, 9))
+purr(many(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20))
+purr(helper.count_args())
+purr(helper.count_args(1, 2, 3, 4, 5, 6, 7, 8))
+purr(helper.count_args(1, 2, 3, 4, 5, 6, 7, 8, 9))
+
+cat pair = [5, 6]
+cat opts = {"p": 1, "q": "two"}
+purr(helper.show(1))
+purr(helper.show(1, 2, 3, 4))
+purr(helper.show(0, *pair, 7, *pair, 8))
+purr(helper.show(1, **opts))
+purr(helper.show(*pair, 9, **opts, r = 3))
+purr(helper.show(a = 4, b = 5))
+purr(helper.add2(*pair))
+purr(many(*pair, *pair, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16))
+
+cat b = helper.Box(10)
+purr(b.plus(1, 2))
+cat m = b.plus
+purr(m(3, 4))
+purr(helper.twice(one, "t"))
+purr(helper.twice(kitten(x): x + 1, 5))
+
+think fact(n):
+    if n <= 1:
+        bring_back 1
+    bring_back n * fact(n - 1)
+purr(fact(3), fact(10))
+
+think a3(n):
+    bring_back n + 1
+think b3(n):
+    bring_back a3(n) * 2
+think c3(n):
+    bring_back b3(n) + 3
+purr(c3(1))
+
+# module state: globals of the callee's module, and back in main afterwards
+cat hits = "main hits"
+purr(helper.bump(), helper.bump(), hits)
+purr(helper.hits)
+
+# an error raised in a callee, caught by the caller, then the function runs again
+for d in [5, 0, 20]:
+    investigate:
+        purr(helper.wrap(d))
+    catch ZeroDivisionError as e:
+        purr("caught", e)
+    always:
+        purr("done", d)
+
+# an argument error and a wrong count
+investigate:
+    purr(zero(1))
+catch TypeError as e:
+    purr(e)
+investigate:
+    purr(eight(1, 2))
+catch TypeError as e:
+    purr(e)
+
+# the uncaught error shows the whole chain
+purr(helper.chain(2))

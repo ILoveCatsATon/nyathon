@@ -1,0 +1,8 @@
+0 (-5, "ok")
+1 (-10, "ok")
+2 (-1, "caught: ZeroDivisionError: Division by zero.")
+3 (10, "ok")
+4 (5, "ok")
+(3, "x")
+(11, void)
+(0, "y")

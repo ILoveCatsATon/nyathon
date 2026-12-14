@@ -1,0 +1,16 @@
+think work(n):
+    cat xs = []
+    cat seed = 12345
+    for i in range(n):
+        seed = (seed * 1103515245 + 12345) % 2147483648
+        xs.append(seed % 1000000)
+    cat a = sorted(xs)
+    cat b = sorted(xs, key=kitten(x): x % 1000)
+    cat c = sorted(xs, key=kitten(x): -x)
+    cat words = []
+    for i in range(n // 4):
+        words.append("k{xs[i]}")
+    words.sort()
+    bring_back a[0] + a[n // 2] + b[0] % 1000 + b[n - 1] + c[0] + len(words[0]) + len(words[n // 8])
+
+purr(work(2400000))
