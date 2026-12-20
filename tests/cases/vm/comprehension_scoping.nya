@@ -1,0 +1,71 @@
+# Comprehension scoping and errors: loop variables stay inside, nested comprehensions, closures made
+# inside one, a walrus, the tuple targets, and exact error positions from the middle of one.
+cat x = "outer"
+cat squares = [x * x for x in range(4)]
+purr(squares, x)
+
+think nested(n):
+    bring_back [[i * j for j in range(n) if j <= i] for i in range(n)]
+purr(nested(4))
+
+think flat(rows):
+    bring_back [v for row in rows for v in row if v % 2 == 1]
+purr(flat([[1, 2, 3], [4, 5], [7]]))
+
+think closures():
+    cat base = 100
+    cat fs = [kitten(): base + i for i in range(3)]
+    base = 200
+    bring_back [f() for f in fs]
+purr(closures())
+
+think counter_in_comp():
+    cat seen = 0
+    cat out = [(seen := seen + k) for k in [5, 6, 7]]
+    bring_back out, seen
+purr(counter_in_comp())
+
+think pairs(d):
+    bring_back {k: v for k, v in d.items() if v > 1}, {a + b for a, b in [(1, 2), (2, 1)]}
+purr(pairs({"a": 1, "b": 2, "c": 3}))
+
+think inner_names(items):
+    cat total = 0
+    for item in items:
+        total += sum([item * k for k in range(3)])
+    bring_back total, [k for k in "ab"]
+purr(inner_names([1, 2]))
+
+purr([n for n in range(3)], [m for m in []], {w: 1 for w in "aab"})
+
+# errors from the middle of a comprehension
+think divide(xs):
+    bring_back [10 // x for x in xs]
+investigate:
+    divide([5, 0, 2])
+catch Error as e:
+    purr("caught", e)
+
+cat bad = [1, 2, void]
+investigate:
+    purr([v + 1 for v in bad])
+catch TypeError as e:
+    purr("caught", e)
+investigate:
+    purr([a + b for a, b in [(1, 2), (3, 4, 5)]])
+catch ValueError as e:
+    purr("caught", e)
+investigate:
+    purr([q for q in 5])
+catch TypeError as e:
+    purr("caught", e)
+investigate:
+    purr({[1]: 1 for _ in range(1)})
+catch TypeError as e:
+    purr("caught", e)
+
+think boom(i):
+    if i == 2:
+        hiss ValueError("boom {i}")
+    bring_back i
+purr([boom(i) for i in range(5)])

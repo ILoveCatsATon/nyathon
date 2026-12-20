@@ -1,0 +1,2 @@
+# REPL session (stdin): every error that is reported where the tree-walker last left its
+# position, at the top level and inside functions; the .err holds each one with line and column.

@@ -854,6 +854,7 @@ static bool res_node(Res *r, Node *n) {
         }
         return true;
     case N_BREED:
+        mark_escape(r); /* breed_define evaluates the variant values against the env, and binds the name in it */
         n->as.breed.slot = r->cur->kind == SC_MODULE ? -1 : nm_find(&r->cur->vars, n->as.breed.name);
         for (int i = 0; i < n->as.breed.variants.count; i++) {
             Node *v = n->as.breed.variants.items[i];

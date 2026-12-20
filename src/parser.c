@@ -935,6 +935,10 @@ static Node *parse_try(Parser *p) {
                 const Token *name = p_peek(p);
                 if (!p_expect(p, TOK_NAME, "a name after 'as'")) return NULL;
                 c->as.catch_.name = p_text(p, name);
+                Node *nm = ast_new(p->arena, N_NAME, c->line, c->col, c->span);
+                nm->as.name.name = c->as.catch_.name;
+                nm->as.name.depth = nm->as.name.slot = -1;
+                c->as.catch_.nm = nm;
             }
         }
         if (!expect_colon(p, "the catch clause") || !(c->as.catch_.body = parse_block(p))) return NULL;

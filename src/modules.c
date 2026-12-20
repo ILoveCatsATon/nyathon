@@ -15,6 +15,7 @@
 #include "lexer.h"
 #include "object.h"
 #include "table.h"
+#include "vm.h"
 #include "parser.h"
 #include "platform.h"
 #include "resolver.h"
@@ -193,7 +194,7 @@ bool module_exec_source(Interp *I, ObjModule *m, char *src, size_t len, bool pus
             I->program = prog;
             Value ret = V_VOID;
             const char *label = NULL;
-            ok = exec_stmt(I, prog, &ret, &label) != EXEC_ERROR;
+            ok = (vm_enabled(I) ? vm_run_module(I, prog, &ret) : exec_stmt(I, prog, &ret, &label)) != EXEC_ERROR;
             if (I->ndefers > 0 && I->defers[I->ndefers - 1].frame >= I->nframes)
                 ok = defers_run(I, I->nframes, !ok) && ok; /* this module's top-level defers */
         }

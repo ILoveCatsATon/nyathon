@@ -1,0 +1,15 @@
+normal ["enter a", "enter b", "body a!b!", "leave b void", "leave a void"]
+returned r!
+early return ["enter r", "enter s", "leave s void", "leave r void"]
+fell through
+early fall ["enter r", "enter s", "leave s void", "after s", "leave r void"]
+loops ["enter l0", "iter 0", "leave l0 void", "enter l1", "leave l1 void", "enter l2", "leave l2 void"]
+error ["enter e1", "enter e2", "leave e2 ValueError: body e2!", "leave e1 ValueError: body e2!", "caught body e2!"]
+leave raises on a normal exit ["enter ok", "body", "leave ok void", "caught leave ok"]
+leave raises while an error is pending ["enter x", "leave x ValueError: first", "caught ValueError: first"]
+enter raises ["enter inner", "enter bad", "leave inner ValueError: enter bad", "caught enter bad"]
+bad target ["enter t", "leave t ValueError: Expected 3 values to unpack but got 2.", "caught ValueError: Expected 3 values to unpack but got 2."]
+Can't use a value of type int with 'with': it needs enter() and leave() methods (no enter() found).
+generator finished ["enter g", "got 1", "got 2", "leave g void", "got 3"]
+generator closed ["enter g", "leave g void"]
+generator abandoned in a loop ["enter g", "leave g void"]

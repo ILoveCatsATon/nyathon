@@ -1,0 +1,66 @@
+# Method calls that run in the VM's own loop: myself and elder in register and env methods, a
+# default argument that reads myself, `-> T` checks, bound and unbound calls, kwargs, spreads,
+# errors with their traceback lines, and deep recursion through methods.
+clan Counter:
+    cat n = 0
+    think bump(by = 1, scale = 2) -> int:
+        myself.n += by * scale
+        bring_back myself.n
+    think peek(extra = myself.n * 10) => extra + myself.n
+    think bad_type() -> int:
+        bring_back "not an int"
+    think depth(k):
+        if k == 0:
+            bring_back myself.n
+        myself.n += 1
+        bring_back myself.depth(k - 1)
+    think each(xs) => [myself.bump(x) for x in xs]
+    think later() => kitten(x): x + myself.n
+    think boom(x):
+        if x > 1:
+            bring_back myself.boom(x - 1)
+        hiss ValueError("boom at the bottom")
+
+cat c = Counter()
+purr(c.bump(), c.bump(5), c.bump(scale = 3), c.bump(*[1], **{"scale": 10}))
+purr(c.peek(), c.peek(1))
+purr(c.each([1, 2, 3]), c.later()(1))
+cat f = c.bump
+purr(f(1), Counter.bump(c, 2, scale = 1))
+purr(c.depth(50), c.n)
+investigate:
+    c.bad_type()
+catch TypeError as e:
+    purr("caught:", e.message)
+investigate:
+    c.bump(1, 2, 3)
+catch TypeError as e:
+    purr("caught:", e.message)
+investigate:
+    Counter.bump(5)
+catch TypeError as e:
+    purr("caught:", e.message)
+investigate:
+    c.boom(3)
+catch ValueError as e:
+    purr("caught:", e.message)
+investigate:
+    c.depth(100000)
+catch RecursionError as e:
+    purr("recursion caught")
+purr(c.bump())
+
+clan Animal:
+    think sound() => "..."
+    think describe(n) => "{n}: {myself.sound()}"
+clan Cat(Animal):
+    think sound() => "meow " + elder.sound()
+    think describe(n) => elder.describe(n) + "!"
+    think loud() => [elder.sound() for i in range(2)]
+clan Kitten(Cat):
+    think sound() => "mew " + elder.sound()
+cat k = Kitten()
+purr(k.describe(1), k.loud())
+purr(Animal().describe(2))
+Cat().describe(3)
+c.boom(2)

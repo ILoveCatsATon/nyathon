@@ -5,5 +5,7 @@
 #include "interp.h"
 
 void builtins_init(Interp *I);
+/* Is v the built-in next()? (The VM resumes frame generators for it in its own loop.) */
+bool builtin_is_next(Value v);
 
 #endif

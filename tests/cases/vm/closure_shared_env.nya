@@ -1,0 +1,102 @@
+# Closures share the env they were made in: counters, closures made in a loop, a closure that
+# changes a captured variable after the outer function returned, decorator stacks, comprehensions.
+think make_counter():
+    cat n = 0
+    think bump():
+        outer n
+        n += 1
+        bring_back n
+    think peek():
+        bring_back n
+    bring_back bump, peek
+
+cat bump, peek = make_counter()
+bump()
+bump()
+purr(peek(), bump(), peek())
+cat bump2, peek2 = make_counter()
+bump2()
+purr(peek(), peek2())
+
+think adders():
+    cat out = []
+    for i in range(3):
+        cat k = i * 10
+        out.append(kitten(x): x + k + i)
+    bring_back out
+
+purr([f(1) for f in adders()])
+
+think late():
+    cat x = 1
+    think show():
+        bring_back x
+    x = 5
+    bring_back show
+
+purr(late()())
+
+think cell_holder():
+    cat cell = [0]
+    think set(v):
+        cell[0] = v
+    think get():
+        bring_back cell[0]
+    bring_back set, get
+
+cat set, get = cell_holder()
+set(42)
+purr(get())
+
+think tag(label):
+    think deco(f):
+        think wrapper(*args):
+            bring_back "{label}({f(*args)})"
+        bring_back wrapper
+    bring_back deco
+
+@tag("outer")
+@tag("inner")
+think add(a, b):
+    bring_back a + b
+
+purr(add(1, 2))
+
+think make_deco_stack():
+    cat calls = []
+    think logged(f):
+        think w(x):
+            calls.append(x)
+            bring_back f(x)
+        bring_back w
+    @logged
+    @logged
+    think twice(x):
+        bring_back x * 2
+    bring_back twice, calls
+
+cat twice, calls = make_deco_stack()
+purr(twice(4), calls)
+
+think total_of(xs, bonus):
+    bring_back sum([x + bonus for x in xs if x % 2 == 1]) + sum({x * 2 for x in xs}) + len({x: bonus for x in xs})
+
+purr(total_of([1, 2, 3, 4, 5], 10))
+
+cat {name, age} = {"name": "Mochi", "age": 3}
+purr(name, age)
+cat pairs = [(1, (2, 3)), (4, (5, 6))]
+for a, (b, c) in pairs:
+    purr(a + b + c)
+think unpack_in(d):
+    cat {first, second} = d
+    bring_back first + second
+purr(unpack_in({"first": 1, "second": 2}))
+investigate:
+    unpack_in({"first": 1})
+catch KeyError as e:
+    purr("missing", e)
+investigate:
+    cat {zed} = [1]
+catch TypeError as e:
+    purr(e)

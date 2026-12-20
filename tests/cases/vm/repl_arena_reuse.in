@@ -1,0 +1,25 @@
+clan A:
+    cat n: int = 1 + 1
+
+A().n
+clan B:
+    cat n: int = [1, 2, 3][1]
+
+B().n
+clan C:
+    cat n: int = 1 +
+
+clan C:
+    cat n: int = 5 * 5
+
+C().n
+think f(x = 3, y: int = x + 1) => y * 2
+
+f()
+clan D:
+    cat n: int = {"a": 1}["a"]
+
+D().n
+think g(x: B = 5) => x
+
+g()

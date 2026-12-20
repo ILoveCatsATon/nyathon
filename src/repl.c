@@ -18,6 +18,7 @@
 #include "parser.h"
 #include "platform.h"
 #include "resolver.h"
+#include "vm.h"
 
 /* One kept input: its text, AST arena and `<input N>` name (functions, defers and error snapshots
  * point into all three, so they live until the session ends). */
@@ -171,7 +172,7 @@ static ReplStatus run_unit(Interp *I, char *src, size_t tlen, char *name, bool f
             UNROOT(I, 1);
         }
     } else {
-        ok = exec_stmt(I, prog, &ret, &label) != EXEC_ERROR;
+        ok = (vm_enabled(I) ? vm_run_module(I, prog, &ret) : exec_stmt(I, prog, &ret, &label)) != EXEC_ERROR;
     }
     if (I->ndefers > 0) ok = defers_run(I, 0, !ok) && ok; /* this input's top-level defers */
     module_main_end(I, m);

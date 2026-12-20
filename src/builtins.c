@@ -861,6 +861,8 @@ static void add_native(Interp *I, const char *name, NativeFn fn, int min_args, i
     UNROOT(I, 1);
 }
 
+bool builtin_is_next(Value v) { return IS_NATIVE(v) && AS_NATIVE(v)->fn == b_next; }
+
 void builtins_init(Interp *I) {
     add_native(I, "purr", native_purr, 0, -1);
     /* these validate their own arguments (args_bind), so the native only checks nothing */

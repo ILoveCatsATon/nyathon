@@ -13,6 +13,8 @@
 #include "handle.h"
 #include "table.h"
 #include "zoom.h"
+#include "code.h"
+#include "vm.h"
 
 /* ---- allocation ---- */
 
@@ -218,6 +220,7 @@ static void blacken(Interp *I, Obj *o) {
         gc_mark_obj(I, (Obj *)f->name);
         gc_mark_obj(I, (Obj *)f->owner);
         gc_mark_obj(I, (Obj *)f->module);
+        gc_mark_obj(I, (Obj *)f->code);
         break;
     }
     case OBJ_PROPERTY: {
@@ -293,6 +296,7 @@ static void blacken(Interp *I, Obj *o) {
     case OBJ_MODULE: module_mark(I, (ObjModule *)o); break;
     case OBJ_HANDLE: handle_mark(I, (ObjHandle *)o); break;
     case OBJ_ZOOM: zoom_mark(I, (ObjZoom *)o); break;
+    case OBJ_CODE: code_mark(I, (ObjCode *)o); break;
     }
 }
 
@@ -317,6 +321,7 @@ static void mark_roots(Interp *I) {
      * they are clean, so marking them keeps nothing else alive */
     for (int c = 0; c <= ENV_POOL_MAX_SLOTS; c++)
         for (int i = 0; i < I->env_pool_n[c]; i++) gc_mark_obj(I, (Obj *)I->env_pool[c][i]);
+    vm_mark(I);
     zoom_loop_mark(I); /* every task of the running zoomies loop (its stacks' roots, results, errors) */
     for (int i = 0; i < 32; i++) {
         gc_mark_obj(I, (Obj *)I->type_clans[i]);
@@ -356,6 +361,7 @@ static size_t obj_size(const Obj *o) {
     case OBJ_MODULE: return sizeof(ObjModule);
     case OBJ_HANDLE: return sizeof(ObjHandle);
     case OBJ_ZOOM: return sizeof(ObjZoom);
+    case OBJ_CODE: return sizeof(ObjCode);
     }
     NYA_ASSERT(0);
     return 0;
@@ -393,6 +399,7 @@ static void free_obj(Interp *I, Obj *o) {
     case OBJ_MODULE: module_free(I, (ObjModule *)o); break;
     case OBJ_HANDLE: handle_free(I, (ObjHandle *)o); break;
     case OBJ_ZOOM: break;
+    case OBJ_CODE: code_free_arrays(I, (ObjCode *)o); break;
     case OBJ_FILE: {
         ObjFile *f = (ObjFile *)o;
         if (f->fp && !f->closed && f->fp != stdin && f->fp != stdout &&

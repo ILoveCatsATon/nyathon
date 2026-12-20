@@ -59,7 +59,7 @@ try {
     }
     # Cross-check against an independent count of the cases, made the way runner.c decides what a case is:
     # every Cases\<area>\NAME.nya; NAME.only of the other platform = skipped; any other .only word or a .needs
-    # that is not "gui" = BAD (one failure, not run); NAME.pending = pending; the rest run twice.
+    # that is not "gui" = BAD (one failure, not run); NAME.pending = pending; the rest run four times (two engines, each plain and under --gc-stress).
     $expRun = 0; $expBad = 0; $expPend = 0; $expSkip = 0
     foreach ($area in Get-ChildItem $Cases -Directory) {
         foreach ($f in Get-ChildItem $area.FullName -Filter "*.nya" -File) {
@@ -76,12 +76,12 @@ try {
             $expRun++
         }
     }
-    $expPF = 2 * $expRun + $expBad
+    $expPF = 4 * $expRun + $expBad   # tree, tree+stress, vm, vm+stress
     if (($passed + $failed) -ne $expPF -or $pending -ne $expPend -or $skipped -ne $expSkip) {
         Write-Host "CROSS-CHECK FAILED: merged passed+failed=$($passed + $failed) pending=$pending skipped=$skipped, independent count passed+failed=$expPF pending=$expPend skipped=$expSkip"
         $bad = $true
     } else {
-        Write-Host "cross-check: ok ($expRun cases x 2 + $expBad bad, $expPend pending, $expSkip skipped)"
+        Write-Host "cross-check: ok ($expRun cases x 4 + $expBad bad, $expPend pending, $expSkip skipped)"
     }
     $line = "$passed passed, $failed failed, $pending pending, $skipped skipped"
     if ($Out -ne "") { [IO.File]::WriteAllText($Out, $all.ToString() + $line + "`n", (New-Object Text.UTF8Encoding($false))) }

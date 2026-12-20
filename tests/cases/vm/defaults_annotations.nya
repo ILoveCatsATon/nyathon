@@ -1,0 +1,69 @@
+# Parameter defaults and type annotations: a default that reads a global changed between calls, a
+# default that raises (position and traceback), failing parameter, return and field checks, and a
+# catch clause with a clan type.
+cat base = 1
+
+think add(x, y = base * 10) => x + y
+purr(add(1))
+base = 2
+purr(add(1), add(1, 5))
+
+think later(x, y = x * 2, z = y + base) => [x, y, z]
+purr(later(1), later(2, 3))
+
+think bad_default(n = [1, 2][base]) => n
+investigate:
+    purr(bad_default())
+catch IndexError as e:
+    purr("caught:", e.message)
+purr(bad_default(7))
+
+think typed(n: int, s: str = "x", *rest) -> str:
+    bring_back s * n
+purr(typed(2), typed(1, "ab", 1, 2))
+investigate:
+    typed("2")
+catch TypeError as e:
+    purr("caught:", e.message)
+investigate:
+    typed(1, 5)
+catch TypeError as e:
+    purr("caught:", e.message)
+
+think wrong_return() -> int => "text"
+investigate:
+    wrong_return()
+catch TypeError as e:
+    purr("caught:", e.message)
+
+clan Oops:
+    cat code: int = 0
+clan Fine:
+    cat code: int = 1
+think pick(c: Oops | Fine) => c.code
+purr(pick(Fine()), pick(Oops()))
+investigate:
+    pick(5)
+catch TypeError as e:
+    purr("caught:", e.message)
+investigate:
+    Oops("x")
+catch TypeError as e:
+    purr("caught:", e.message)
+
+clan AppError(Error):
+    cat detail = "none"
+think fail_with(k):
+    if k == 0:
+        hiss AppError("app")
+    hiss ValueError("value")
+for k in [0, 1]:
+    investigate:
+        fail_with(k)
+    catch AppError as e:
+        purr("app error:", e.message)
+    catch ValueError as e:
+        purr("value error:", e.message)
+
+think boom(n: int = 1 // (base - 2)) => n
+boom()

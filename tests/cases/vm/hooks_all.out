@@ -1,0 +1,21 @@
+Bag[1, 2, 3] Bag[3, 4] Bag[1, 2, 3]
+3 awake asleep awake
+awake
+[2, 4, 6] [3, 4] 6 3
+4 4
+Bag[1, 2, 3, 10, 3, 4]
+Bag[1, 2, 10]
+Bag[3, 4, 3, 4]
+2.0 2 1 16
+awake asleep awake
+awake asleep awake asleep awake
+Bag[4, 3]
+1 10
+Bag[99, 2, 3, 10]
+2 Bag[99, 2]
+Bag[99, 2, 3, 4]
+[Bag[], Bag[3, 4], Bag[99, 2, 3, 4]]
+a
+2
+[3, 2, 1] 2
+["derived and base hello", 9, [2, 4]]

@@ -1,0 +1,6 @@
+# The iterate hook called by a spread in call arguments is reported at that line, not the previous statement.
+clan Box:
+    think iterate() => nope
+cat b = Box()
+purr(1)
+purr(1, *b)

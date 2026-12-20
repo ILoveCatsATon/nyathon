@@ -1,0 +1,5 @@
+purr("right top level")
+for i in range(2):
+    purr("right loop", i)
+adopt left
+purr("right after left")

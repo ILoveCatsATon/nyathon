@@ -1,0 +1,13 @@
+[0, 1, 4, 9] outer
+[[0], [0, 1], [0, 2, 4], [0, 3, 6, 9]]
+[1, 3, 5, 7]
+[202, 202, 202]
+([5, 11, 18], 18)
+({"b": 2, "c": 3}, {3})
+(9, ["a", "b"])
+[0, 1, 2] [] {"a": 1, "b": 1}
+caught ZeroDivisionError: Division by zero.
+caught TypeError: Can't use '+' with void and int.
+caught ValueError: Expected 2 values to unpack but got 3.
+caught TypeError: Can't loop over int.
+caught TypeError: unhashable type: 'list'

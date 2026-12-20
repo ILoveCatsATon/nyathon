@@ -1,0 +1,16 @@
+HISS! RecursionError: Too much recursion (more than 200 calls deep).
+  Check that your recursive function has a case where it stops.
+
+  Line: 6
+  Column: 16
+
+    6 |     cat rest = down(n - 1)
+      |                ^^^^
+
+  Traceback (most recent call last):
+deep_recursion.nya:13  in <main>
+deep_recursion.nya:9  in pick()
+deep_recursion.nya:6  in down()
+deep_recursion.nya:6  in down()
+deep_recursion.nya:6  in down()
+    ... (the line above repeats 196 more times)

@@ -1,0 +1,57 @@
+# Generators that resume generators, thousands deep: drop from, a for loop and next(), on the
+# main stack and inside zoomies tasks. Each level is one call deep, so up to the call limit
+# (3000) every depth works, the same on both engines; closing such a chain early works too.
+adopt zoomies
+
+think walk(n):
+    if n == 0:
+        drop 0
+    else:
+        drop from walk(n - 1)
+        drop n
+
+think relay(n):
+    investigate:
+        if n == 0:
+            drop 0
+            drop -1
+        else:
+            for x in relay(n - 1):
+                drop x
+    always:
+        if n % 1000 == 0:
+            purr("relay closed", n)
+
+think chain(n):
+    if n == 0:
+        drop 0
+    else:
+        drop next(chain(n - 1)) + 1
+
+think total(d):
+    cat t = 0
+    for x in walk(d):
+        t += x
+    bring_back t
+
+think first_of(d):
+    for x in relay(d):
+        bring_back x
+
+zoom think spawned(d):
+    bring_back [total(d), first_of(d), next(chain(d))]
+
+zoom think main():
+    for d in [1000, 2000, 2900]:
+        investigate:
+            purr("task", d, wait_for zoomies.gather(spawned(d)))
+        catch RecursionError as e:
+            purr("task", d, "rec:", e.message)
+
+for d in [1000, 2000, 2900]:
+    purr("main", d, total(d), first_of(d), next(chain(d)))
+zoomies.run(main())
+investigate:
+    total(3100)
+catch RecursionError as e:
+    purr("too deep:", e.message)

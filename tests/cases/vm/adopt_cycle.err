@@ -1,0 +1,5 @@
+ImportError: circular import: tests/cases/vm/fixtures/adopt_cycle/main.nya → tests/cases/vm/fixtures/adopt_cycle/left.nya → tests/cases/vm/fixtures/adopt_cycle/right.nya → tests/cases/vm/fixtures/adopt_cycle/left.nya
+Line: 4
+tests/cases/vm/fixtures/adopt_cycle/main.nya:4  in <main>
+tests/cases/vm/fixtures/adopt_cycle/left.nya:5  in <module left>
+tests/cases/vm/fixtures/adopt_cycle/right.nya:4  in <module right>

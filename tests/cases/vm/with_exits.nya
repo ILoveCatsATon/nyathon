@@ -1,0 +1,109 @@
+# `with` on user clans: every way out of a with block leaves it (normal end, bring_back, scratch,
+# leap, an error, os.exit-free signals such as a generator close), in the reverse order of entering;
+# leave() sees the error or void; an error from leave() counts only when nothing else is pending.
+cat log = []
+
+clan Res:
+    cat name: str
+    cat fail_enter: bool = asleep
+    cat fail_leave: bool = asleep
+    think enter():
+        log.append("enter " + myself.name)
+        if myself.fail_enter:
+            hiss ValueError("enter " + myself.name)
+        bring_back myself.name + "!"
+    think leave(err):
+        log.append("leave " + myself.name + " " + str(err))
+        if myself.fail_leave:
+            hiss KeyError("leave " + myself.name)
+
+think flush(title):
+    purr(title, log)
+    log.clear()
+
+think normal():
+    with Res("a") as x, Res("b") as y:
+        log.append("body " + x + y)
+    flush("normal")
+
+think early(n):
+    with Res("r") as x:
+        with Res("s"):
+            if n == 0:
+                bring_back "returned " + x
+        log.append("after s")
+    bring_back "fell through"
+
+think loops():
+    for i in range(4):
+        with Res("l" + str(i)):
+            if i == 1:
+                leap
+            if i == 2:
+                scratch
+            log.append("iter " + str(i))
+    flush("loops")
+
+think errors():
+    investigate:
+        with Res("e1"), Res("e2") as v:
+            hiss ValueError("body " + v)
+    catch ValueError as e:
+        log.append("caught " + e.message)
+    flush("error")
+    investigate:
+        with Res("ok", asleep, awake):
+            log.append("body")
+    catch KeyError as e:
+        log.append("caught " + e.message)
+    flush("leave raises on a normal exit")
+    investigate:
+        with Res("x", asleep, awake) as v:
+            hiss ValueError("first")
+    catch Error as e:
+        log.append("caught " + str(e))
+    flush("leave raises while an error is pending")
+    investigate:
+        with Res("inner"), Res("bad", awake), Res("never"):
+            log.append("not reached")
+    catch ValueError as e:
+        log.append("caught " + e.message)
+    flush("enter raises")
+    investigate:
+        with Res("t") as (p, q, r):
+            log.append("not reached")
+    catch Error as e:
+        log.append("caught " + str(e))
+    flush("bad target")
+    investigate:
+        with 5 as z:
+            nap
+    catch TypeError as e:
+        purr(e.message)
+
+think gen_with():
+    with Res("g"):
+        drop 1
+        drop 2
+    drop 3
+
+think gens():
+    for v in gen_with():
+        log.append("got " + str(v))
+    flush("generator finished")
+    cat g = gen_with()
+    next(g)
+    g.close()
+    flush("generator closed")
+    for v in gen_with():
+        scratch
+    flush("generator abandoned in a loop")
+
+normal()
+purr(early(0))
+flush("early return")
+purr(early(1))
+flush("early fall")
+loops()
+errors()
+gens()

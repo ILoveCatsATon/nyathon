@@ -1,0 +1,3 @@
+# REPL session (stdin): default arguments (also ones that read earlier parameters or call a
+# function), keyword arguments, *rest, **extra, typed parameters, and argument-count and argument
+# errors (one JSON record each in the .err).

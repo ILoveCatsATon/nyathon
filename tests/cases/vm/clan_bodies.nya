@@ -1,0 +1,58 @@
+# Clan and breed bodies and field defaults: attributes, variant values, decorators, defaults that
+# read a global changed after the clan was defined, lambdas and comprehensions in defaults, and a
+# default that raises (its frame in the traceback).
+cat scale = 2
+
+think tag(c):
+    c.tagged = "yes"
+    bring_back c
+
+think shout(f):
+    bring_back kitten(*a): f(*a) + "!"
+
+@tag
+clan Tagged:
+    cat id = 7
+
+purr(Tagged.tagged, Tagged().id)
+
+clan Defaults:
+    cat a: int = scale * 10
+    cat items = [x * scale for x in range(3)]
+    cat fn = kitten(me, v): v + scale
+    cat names = {k: len(k) for k in ["a", "bb"]}
+    fixed LIMIT = scale + 100
+    think hi() => "hi"
+    @shout
+    think loud() => "meow"
+
+cat d = Defaults()
+purr(d.a, d.items, d.fn(1), d.names, Defaults.LIMIT, d.loud())
+scale = 5
+cat e = Defaults()
+purr(e.a, e.items, e.fn(1), Defaults.LIMIT)
+
+clan Kid(Defaults):
+    cat b = d.a + 1
+purr(Kid().b, Kid().a)
+
+breed Level:
+    LOW = scale
+    MID = scale * 2
+    HIGH(x) = 99
+    PLAIN
+purr(Level.LOW.value, Level.MID.value, Level.PLAIN.value, Level.HIGH(3))
+
+clan Broken:
+    cat ok: int = 1
+    cat bad: int = [1, 2, 3][scale]
+
+purr("defined")
+investigate:
+    Broken()
+catch IndexError as err:
+    purr("caught:", err.message)
+scale = 0
+purr(Broken().bad)
+scale = 9
+Broken()

@@ -1,0 +1,1 @@
+# A function defined in one REPL input keeps working after inputs that failed; :clear forgets it.

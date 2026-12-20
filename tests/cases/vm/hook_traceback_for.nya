@@ -1,0 +1,7 @@
+# The iterate hook called by a for loop is reported at that line, not the previous statement.
+clan Box:
+    think iterate() => nope
+cat b = Box()
+purr(1)
+for m in b:
+    purr(m)

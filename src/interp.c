@@ -18,10 +18,13 @@
 #include "parser.h"
 #include "resolver.h"
 #include "types.h"
+#include "vm.h"
 
 
 void interp_init(Interp *I) {
     memset(I, 0, sizeof *I);
+    I->use_vm = true;
+    I->vm_call_scale = 1;
     I->next_gc = GC_MIN_THRESHOLD;
     I->error = V_VOID;
     I->handling = V_VOID;
@@ -35,6 +38,7 @@ void interp_init(Interp *I) {
 
 void interp_free(Interp *I) {
     gc_free_all(I);
+    vm_free(I);
     nya_free_traceback(I);
     free(I->roots);
     free(I->gray);
@@ -142,7 +146,8 @@ int interp_run_source(Interp *I, const char *file, const char *src, size_t len) 
     int code = 0;
     Value ret = V_VOID;
     const char *label = NULL;
-    bool ran_ok = exec_stmt(I, prog, &ret, &label) != EXEC_ERROR;
+    bool ran_ok = (vm_enabled(I) ? vm_run_module(I, prog, &ret)
+                                 : exec_stmt(I, prog, &ret, &label)) != EXEC_ERROR;
     if (I->ndefers > 0) ran_ok = defers_run(I, 0, !ran_ok) && ran_ok; /* top-level defers */
     if (!ran_ok) code = (I->has_error && I->error_kind == ERR_EXIT) ? I->exit_code : 1;
     module_main_end(I, m);

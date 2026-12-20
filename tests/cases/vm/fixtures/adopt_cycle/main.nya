@@ -1,0 +1,5 @@
+# the program the adopt_cycle case runs: two modules whose top levels run code before they adopt each other
+purr("main starts")
+think shout(s) => s + "!"
+adopt left
+purr("not reached", shout("x"))

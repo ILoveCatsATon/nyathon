@@ -1,0 +1,14 @@
+a ok
+b failed: failed b1
+forever ended: CancelledError: The task 'forever' was cancelled.
+main done
+enter forever
+enter a1
+enter a2
+enter b1
+enter b2
+leave a2 void
+leave a1 void
+leave b2 ValueError: failed b1
+leave b1 ValueError: failed b1
+leave forever void

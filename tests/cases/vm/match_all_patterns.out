@@ -1,0 +1,26 @@
+zero
+the string cat
+small
+even teen
+other
+one-two
+x then [1, 2]
+starts 4 5
+starts 7 8
+dict 9 a
+id only 4
+big 500
+str dog dog
+float choice
+yes
+other
+even teen
+low 7 high 99
+MatchError: No case matched int 30.
+five
+1 [2, 3] [1, 2, 3] keep
+other 5 keep
+fell through the guard
+saw 1
+saw 2
+done

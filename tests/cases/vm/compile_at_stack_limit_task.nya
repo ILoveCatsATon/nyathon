@@ -1,0 +1,46 @@
+# Recursion to the stack limit inside spawned zoomies tasks, then a function compiled for the first
+# time at that depth (the bare catch runs at the deepest frame): the engines end in the same
+# RecursionError or recover the same way, never in an internal error.
+adopt zoomies
+
+think helper(n):
+    cat s = "helper ran"
+    bring_back s
+
+think dive(n):
+    investigate:
+        bring_back dive(n + 1)
+    catch:
+        bring_back helper(n)
+
+cat used = asleep
+
+think endless(n):
+    cat m = n + 1
+    bring_back endless(m)
+
+think dive_once(n):
+    investigate:
+        bring_back dive_once(n + 1)
+    catch:
+        pride used
+        if used:
+            hiss
+        used = awake
+        bring_back endless(n)
+
+zoom think caught_then_fresh():
+    bring_back dive(0)
+
+zoom think uncaught_fresh():
+    bring_back dive_once(0)
+
+zoom think main():
+    purr(wait_for zoomies.spawn(caught_then_fresh()))
+    investigate:
+        purr(wait_for zoomies.spawn(uncaught_fresh()))
+    catch RecursionError as e:
+        purr("caught: {e}")
+    bring_back "main done"
+
+purr(zoomies.run(main()))

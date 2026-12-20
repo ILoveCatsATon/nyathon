@@ -1,0 +1,17 @@
+HISS! SyntaxError: Expected an expression, found the end of the line.
+
+  Line: 2
+  Column: 21
+
+    2 |     cat n: int = 1 +
+      |                     ^
+HISS! TypeError: g() argument 'x' should be B but got int 5.
+
+  Line: 1
+  Column: 1
+
+    1 | g()
+      | ^
+
+  Traceback (most recent call last):
+<input 12>:1  in <main>

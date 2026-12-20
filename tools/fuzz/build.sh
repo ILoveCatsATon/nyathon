@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the three libFuzzer targets fuzz_parse, fuzz_check and fuzz_run (clang, ASan + UBSan,
+# Builds the four libFuzzer targets fuzz_parse, fuzz_check, fuzz_run and fuzz_diff (clang, ASan + UBSan,
 # -DNYA_FUZZ, -Werror) into build-libfuzzer/ (never mixed with build/ or build-fuzz/). Run it in the Linux VM
 # from anywhere: sh tools/fuzz/build.sh. The interpreter's source list and flags come from the Makefile
 # (its FUZZ=1 section); this script only adds libFuzzer's coverage instrumentation and links.
@@ -22,3 +22,9 @@ for m in "parse 0" "check 1" "run 2"; do
         $OUT/fuzz_target_$1.o $OUT/fuzz_core.o $OBJS -o $OUT/fuzz_$1 $LIBS
     echo "built $OUT/fuzz_$1"
 done
+# fuzz_diff runs every input on both engines (fuzz_diff.c has its own entry point).
+clang $CF -c tools/fuzz/fuzz_diff.c -o $OUT/fuzz_diff.o
+# shellcheck disable=SC2086
+clang -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined \
+    $OUT/fuzz_diff.o $OUT/fuzz_core.o $OBJS -o $OUT/fuzz_diff $LIBS
+echo "built $OUT/fuzz_diff"

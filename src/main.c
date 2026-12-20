@@ -36,7 +36,7 @@ static const char *const HELP_TEXT =
     "  nyathon --check - [--stdin-name NAME]  check code read from stdin\n"
     "  nyathon --test file_or_dir    run `testing` tests\n"
     "  nyathon -c \"purr(1 + 2)\"      run a snippet\n"
-    "  dev flags: --gc-stress  --max-depth N  --error-format=machine|json  --help-json  --repl-check FILE  --help-markdown DIR\n";
+    "  dev flags: --gc-stress  --max-depth N  --tree  --error-format=machine|json  --help-json  --repl-check FILE  --help-markdown DIR\n";
 
 typedef struct {
     const char *file;
@@ -52,15 +52,16 @@ typedef struct {
     bool interactive; /* repl: stdin is a console */
     bool help_examples; /* --help-examples: run the help text examples, no program */
     bool repl_check;    /* --repl-check FILE: file = display name, src/len = the normalised text */
+    bool use_vm;        /* false: --tree */
 } RunJob;
 
 /* Runs on the big-stack thread: the whole interpreter lives here. */
 static int run_job(void *p) {
     RunJob *job = p;
-    if (job->help_examples) return help_run_examples_ex(stdout, job->gc_stress) ? 1 : 0;
+    if (job->help_examples) return help_run_examples_ex(stdout, job->gc_stress, job->use_vm) ? 1 : 0;
     if (job->repl_check) {
         int total = 0;
-        int failed = help_check_repl_text(stdout, job->file, job->src, job->gc_stress, &total);
+        int failed = help_check_repl_text(stdout, job->file, job->src, job->gc_stress, job->use_vm, &total);
         printf("%d examples, %d failed\n", total, failed);
         fflush(stdout);
         return failed ? 1 : 0;
@@ -68,6 +69,7 @@ static int run_job(void *p) {
     Interp I;
     interp_init(&I);
     I.gc_stress = job->gc_stress;
+    I.use_vm = job->use_vm;
     I.debug = job->debug;
     I.error_format = job->machine;
     I.max_depth = job->max_depth;
@@ -151,6 +153,7 @@ typedef struct {
     bool gc_stress;
     int machine;
     int max_depth;
+    bool use_vm;
 } TestJob;
 
 static const char *plural(int n, const char *one, const char *many) { return n == 1 ? one : many; }
@@ -204,6 +207,7 @@ static int test_job(void *p) {
         Interp I;
         interp_init(&I);
         I.gc_stress = job->gc_stress;
+        I.use_vm = job->use_vm;
         I.error_format = job->machine;
         I.max_depth = job->max_depth;
         I.test_mode = true;
@@ -257,8 +261,8 @@ static int test_job(void *p) {
     return failed ? 1 : 0;
 }
 
-static int run_tests_cli(const char *path, bool gc_stress, int machine, int max_depth) {
-    TestJob job = {{NULL, 0, 0}, gc_stress, machine, max_depth};
+static int run_tests_cli(const char *path, bool gc_stress, int machine, int max_depth, bool use_vm) {
+    TestJob job = {{NULL, 0, 0}, gc_stress, machine, max_depth, use_vm};
     int kind = plat_path_kind(path);
     if (kind == 0) {
         fprintf(stderr, "HISS! Can't open file '%s'.\n", path);
@@ -322,7 +326,7 @@ static int cli_main(int argc_in, char **argv_in) {
     const char *file = NULL;
     const char *snippet = NULL;
     bool dump_tokens = false, dump_ast = false, check = false, gc_stress = false, debug = false;
-    bool help_examples = false;
+    bool help_examples = false, use_vm = true;
     const char *repl_check_path = NULL;
     int machine = ERRFMT_HUMAN;
     const char *test_path = NULL;
@@ -353,6 +357,8 @@ static int cli_main(int argc_in, char **argv_in) {
             continue;
         }
         if (strcmp(a, "--gc-stress") == 0) { gc_stress = true; continue; }
+        if (strcmp(a, "--tree") == 0) { use_vm = false; continue; }
+        if (strcmp(a, "--vm") == 0) continue; /* the default engine: kept so old scripts work */
         if (strcmp(a, "--help-examples") == 0) { help_examples = true; continue; }
         if (strcmp(a, "--repl-check") == 0) {
             if (i + 1 >= argc) {
@@ -418,7 +424,7 @@ static int cli_main(int argc_in, char **argv_in) {
     /* The dev flags win over everything else on the line, like --help-markdown (which returns as soon as it is
        parsed): first --help-examples, then --repl-check, only then --test and a file. */
     if (help_examples) { /* dev flag: check every example in the help texts (runs on the big stack) */
-        RunJob job = {NULL, NULL, 0, gc_stress, false, false, 0, NULL, max_depth, false, false, true, false};
+        RunJob job = {NULL, NULL, 0, gc_stress, false, false, 0, NULL, max_depth, false, false, true, false, use_vm};
         int rc = plat_run_big_stack(run_job, &job, (size_t)64 * 1024 * 1024);
         if (rc == PLAT_STACK_FAILED) {
             fputs("HISS! Internal error: couldn't create the interpreter thread.\n", stderr);
@@ -439,7 +445,7 @@ static int cli_main(int argc_in, char **argv_in) {
         for (size_t r = 0; r < rlen; r++)
             if (!(rsrc[r] == '\r' && r + 1 < rlen && rsrc[r + 1] == '\n')) rsrc[w++] = rsrc[r];
         rsrc[w] = 0;
-        RunJob job = {repl_check_path, rsrc, w, gc_stress, false, false, 0, NULL, max_depth, false, false, false, true};
+        RunJob job = {repl_check_path, rsrc, w, gc_stress, false, false, 0, NULL, max_depth, false, false, false, true, use_vm};
         int rc = plat_run_big_stack(run_job, &job, (size_t)64 * 1024 * 1024);
         free(rbuf);
         if (rc == PLAT_STACK_FAILED) {
@@ -453,7 +459,7 @@ static int cli_main(int argc_in, char **argv_in) {
                 file ? file : "-c");
         return 64;
     }
-    if (test_path) return run_tests_cli(test_path, gc_stress, machine, max_depth);
+    if (test_path) return run_tests_cli(test_path, gc_stress, machine, max_depth, use_vm);
     if (!file && !snippet) {
         if (dump_tokens || dump_ast || check) {
             fprintf(stderr, "HISS! %s needs a file. Try 'nyathon --help'.\n",
@@ -461,7 +467,7 @@ static int cli_main(int argc_in, char **argv_in) {
             return 64;
         }
         RunJob job = {NULL, NULL, 0, gc_stress, debug, machine, 0, NULL, max_depth, true,
-                      plat_stdin_interactive(), false, false};
+                      plat_stdin_interactive(), false, false, use_vm};
         int rc = plat_run_big_stack(run_job, &job, (size_t)64 * 1024 * 1024);
         if (rc == PLAT_STACK_FAILED) {
             fputs("HISS! Internal error: couldn't create the interpreter thread.\n", stderr);
@@ -490,7 +496,7 @@ static int cli_main(int argc_in, char **argv_in) {
     }
     if (len >= 3 && memcmp(src, "\xEF\xBB\xBF", 3) == 0) { src += 3; len -= 3; } /* BOM, once */
     if (!dump_tokens && !dump_ast && !check) {
-        RunJob job = {file, src, len, gc_stress, debug, machine, script_argc, script_argv, max_depth, false, false, false, false};
+        RunJob job = {file, src, len, gc_stress, debug, machine, script_argc, script_argv, max_depth, false, false, false, false, use_vm};
         int rc = plat_run_big_stack(run_job, &job, (size_t)64 * 1024 * 1024);
         free(buf);
         if (rc == PLAT_STACK_FAILED) {

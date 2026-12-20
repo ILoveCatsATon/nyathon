@@ -1,0 +1,13 @@
+2 12 15 25
+275 26
+[27, 31, 37] 38
+39 41
+91 91
+caught: bad_type() should bring back int but brought back str "not an int".
+caught: bump() takes 0 to 2 arguments but got 3.
+caught: Counter.bump() needs a Counter as its first argument, got int 5.
+caught: boom at the bottom
+recursion caught
+3093
+1: mew meow ...! ["...", "..."]
+2: ...

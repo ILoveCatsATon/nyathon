@@ -11,4 +11,4 @@ Usage: nyathon [options] [file.nya] [args...]
   nyathon --check - [--stdin-name NAME]  check code read from stdin
   nyathon --test file_or_dir    run `testing` tests
   nyathon -c "purr(1 + 2)"      run a snippet
-  dev flags: --gc-stress  --max-depth N  --error-format=machine|json  --help-json  --repl-check FILE  --help-markdown DIR
+  dev flags: --gc-stress  --max-depth N  --tree  --error-format=machine|json  --help-json  --repl-check FILE  --help-markdown DIR

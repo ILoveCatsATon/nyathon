@@ -1,0 +1,57 @@
+# 'shoo x' or 'cat x' without a value inside a case, in a loop or a try body: a later read of x
+# is a NameError on both engines (the case bodies count when the loop head and the handler are compiled).
+think while_shoo():
+    cat x = 1
+    cat i = 0
+    while i < 2:
+        purr("pass", i, x)
+        match i:
+            case 0:
+                shoo x
+        i += 1
+
+think for_decl():
+    cat x = 1
+    for i in range(2):
+        purr("pass", i, x)
+        match i:
+            case 0:
+                cat x
+            case _:
+                nap
+
+think try_shoo():
+    cat x = 1
+    investigate:
+        match 1:
+            case 1:
+                shoo x
+        hiss ValueError("boom")
+    catch ValueError:
+        purr("handler", x)
+
+think nested_case():
+    cat x = 1
+    repeat 2:
+        purr("repeat", x)
+        match 1:
+            case 1:
+                match 2:
+                    case 2:
+                        shoo x
+investigate:
+    while_shoo()
+catch NameError as e:
+    purr("NameError:", e.message)
+investigate:
+    for_decl()
+catch NameError as e:
+    purr("NameError:", e.message)
+investigate:
+    try_shoo()
+catch NameError as e:
+    purr("NameError:", e.message)
+investigate:
+    nested_case()
+catch NameError as e:
+    purr("NameError:", e.message)

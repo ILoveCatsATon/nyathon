@@ -1,0 +1,83 @@
+# One case per pattern kind, with guards, `as`, captures, and a subject nothing matches.
+think kind(v):
+    match v:
+        case 0:
+            bring_back "zero"
+        case "cat":
+            bring_back "the string cat"
+        case 1..5:
+            bring_back "small"
+        case 10..20 if v % 2 == 0:
+            bring_back "even teen"
+        case [1, 2]:
+            bring_back "one-two"
+        case [first, *rest] if first == "x":
+            bring_back "x then {rest}"
+        case [a, b, *_]:
+            bring_back "starts {a} {b}"
+        case (p, q):
+            bring_back "pair {p} {q}"
+        case {"id": ident, "tags": [t, *_]}:
+            bring_back "dict {ident} {t}"
+        case {"id": ident}:
+            bring_back "id only {ident}"
+        case int(n) if n > 100:
+            bring_back "big {n}"
+        case str(s) as whole:
+            bring_back "str {s} {whole}"
+        case 7.5 | 8.5:
+            bring_back "float choice"
+        case awake:
+            bring_back "yes"
+        case _:
+            bring_back "other"
+
+for v in [0, "cat", 3, 12, 13, [1, 2], ["x", 1, 2], [4, 5, 6], (7, 8), {"id": 9, "tags": ["a", "b"]}, {"id": 4}, 500, "dog", 8.5, awake, void, 14]:
+    purr(kind(v))
+
+think arrow(v):
+    bring_back match v:
+        case 1 | 2 => "low"
+        case [x, y] => x + y
+        case n if n > 50 => "high {n}"
+
+purr(arrow(2), arrow([3, 4]), arrow(99))
+investigate:
+    arrow(30)
+catch MatchError as e:
+    purr(e)
+
+cat limit = 5
+cat shown = match limit:
+    case 5 => "five"
+    case _ => "no"
+purr(shown)
+
+think captures(v):
+    cat before = "keep"
+    match v:
+        case [head, *tail] as all:
+            purr(head, tail, all, before)
+        case other:
+            purr("other", other, before)
+    bring_back before
+
+captures([1, 2, 3])
+captures(5)
+match 3:
+    case 3 if asleep:
+        purr("never")
+    case 3:
+        purr("fell through the guard")
+
+think find(xs):
+    for x in xs:
+        match x:
+            case 0:
+                leap
+            case 9:
+                scratch
+            case n:
+                purr("saw", n)
+    bring_back "done"
+purr(find([1, 0, 2, 9, 3]))

@@ -1,0 +1,31 @@
+# A walrus inside a match (arm body, expression arm, subject, guard) in a function whose locals live
+# in registers: the operand read before the walrus keeps its old value, as on the tree-walker.
+think f():
+    cat x = 1
+    match 1:
+        case 1:
+            purr(x + (x := 5))
+think g(x) => match 1:
+    case 1 => x + (x := 5)
+think h():
+    cat x = 1
+    cat y = match 7:
+        case x => x * 10
+    purr(y, x)
+think s():
+    cat x = 2
+    match x + (x := 3):
+        case 5:
+            purr("subject", x)
+        case _:
+            purr("other", x)
+think gd():
+    cat x = 2
+    match 1:
+        case 1 if x + (x := 4) == 6:
+            purr("guard", x)
+f()
+purr(g(1))
+h()
+s()
+gd()

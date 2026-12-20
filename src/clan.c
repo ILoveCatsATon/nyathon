@@ -20,6 +20,7 @@
 #include "modules.h"
 #include "object.h"
 #include "table.h"
+#include "vm.h"
 
 /* ---- lookup ---- */
 
@@ -126,7 +127,7 @@ bool decorate(Interp *I, NodeList *ds, DecoMake make, void *arg, Value *out) {
     int nroot = 0;
     bool ok = true;
     for (int i = 0; i < ds->count && ok; i++) {
-        ok = eval_expr(I, ds->items[i], &dv[i]);
+        ok = vm_eval(I, ds->items[i], &dv[i]);
         if (ok) {
             ROOT(I, dv[i]);
             nroot++;
@@ -233,7 +234,7 @@ bool clan_define(Interp *I, Node *n, Value *out) {
     int nroot = 0;
     if (n->as.clan.parent) { /* `clan Lion(Cat):` the parent is evaluated now */
         Value pv;
-        if (!eval_expr(I, n->as.clan.parent, &pv)) return false;
+        if (!vm_eval(I, n->as.clan.parent, &pv)) return false;
         I->cur_node = n;
         if (!IS_CLAN(pv))
             return nya_raise(I, ERR_TYPE, "A clan can only inherit from another clan, got %s.",
@@ -299,7 +300,7 @@ bool clan_define(Interp *I, Node *n, Value *out) {
             continue;
         }
         Value v;
-        ok = eval_expr(I, m->as.decl.value, &v);
+        ok = vm_eval(I, m->as.decl.value, &v);
         if (!ok) break;
         ROOT(I, v);
         if (m->as.decl.type) { /* `fixed X: T = v` */
@@ -336,7 +337,7 @@ static bool field_default(Interp *I, ObjInstance *inst, const ClanField *f, Node
     field_source(I, f);
     Value v;
     call_frame_push(I, "<field default>", I->cur_file, site); /* the default shows as a frame */
-    bool ok = eval_expr(I, f->def, &v);
+    bool ok = vm_eval(I, f->def, &v);
     I->nframes--;
     module_leave(I, &sw);
     I->env = prev;

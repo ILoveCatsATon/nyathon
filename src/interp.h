@@ -47,6 +47,17 @@ struct Interp {
     Obj *objects;
     size_t bytes, next_gc;
     bool gc_stress;
+    bool use_vm;    /* the bytecode VM runs the program (default; --tree selects the tree-walker) */
+    /* bytecode VM (vm.c): the frame stack (a GC root, vm_mark) and the register stack, a list of
+     * malloc'd chunks so that a frame's register window never moves while the frame lives */
+    struct VMFrame *vm_frames;
+    int vm_nframes, vm_frames_cap;
+    struct VMChunk *vm_chunk; /* chunk of the newest window */
+    Value *vm_top;            /* first free register in vm_chunk */
+    size_t vm_first_cap;      /* values in the first chunk of this C stack's register stack (0: the default) */
+    size_t vm_call_scale;     /* times VM_CALL_STACK a frame pushed in the loop is charged (a big task stack scales it) */
+    struct ObjCode **vm_codes; /* every code object cached in a decl (GC roots) */
+    int vm_ncodes, vm_codes_cap;
     size_t total_allocs, total_frees, collections;
     Value *roots;
     int nroots, roots_cap;
@@ -154,15 +165,50 @@ bool eval_expr(Interp *I, Node *n, Value *out);   /* false = error raised; *out 
 /* `a < b` with the interpreter's ordering rules (mixed types raise TypeError). */
 bool value_less(Interp *I, Value a, Value b, bool *res);
 ExecStatus exec_stmt(Interp *I, Node *n, Value *ret, const char **label);
+/* Pieces of the evaluator shared with the bytecode VM (vm.c), each exactly as eval_expr/exec_stmt
+ * use them, so both engines raise the same errors. Values are rooted by the caller. */
+bool unary_value(Interp *I, int op, Value a, Value *out);              /* -a +a ~a */
+bool compare_values(Interp *I, int op, Value a, Value b, bool *res);   /* one link of a comparison */
+bool eval_read_name(Interp *I, Node *n, Value *out);                   /* the value of a name node */
+bool name_no_value(Interp *I, Node *n);        /* "'x' is declared but has no value yet." at n */
+/* Checks v against the declared type t of variable `name`; the TypeError is positioned at `at`. */
+bool check_declared(Interp *I, Node *t, Value v, const char *name, Node *at);
+bool repeat_count_check(Interp *I, Value c);   /* a `repeat` count must be an int >= 0 */
+void expr_stmt_done(Value v);                  /* an expression statement's value: warns about an unrun zoom call */
+bool call_kw_add(Interp *I, ObjDict *kw, ObjStr *key, Value v, Node *at); /* one keyword argument */
+bool call_kw_merge(Interp *I, Node *a, Value d, ObjDict *kw);          /* `**d` argument (a = its node) */
+bool call_spread_check(Interp *I, Node *a, Value sq);                  /* `*sq` must be iterable */
+bool shoo_name(Interp *I, Node *n);             /* `shoo x` */
+bool shoo_slot(Interp *I, Node *n, Value *slot); /* `shoo x` for the local x held in *slot */
+/* The current value of `x.a` for `x.a OP= v` (qq: `??=`, where a declared field with no value is void). */
+bool aug_attr_current(Interp *I, Node *target, Value obj, bool qq, Value *cur);
 /* Binds a module-level name of the running module like `cat` does (create or rebind; a `fixed`
  * name refuses with TypeError). Errors are positioned at `at`. */
 bool bind_global_name(Interp *I, Node *at, const char *name, Value v);
+/* `@d think f` / `@d clan X` at the statement n (the VM runs decorated statements through this). */
+bool exec_decorated(Interp *I, Node *n);
+/* `with` items: v.enter / v.leave, or the TypeError for a value without the protocol. */
+bool eval_with_method(Interp *I, Value v, const char *name, Value *out);
+/* A `clan` / `breed` statement in I->env: defines it and binds its name (the VM runs them through these). */
+bool exec_clan(Interp *I, Node *n);
+bool exec_breed(Interp *I, Node *n);
+/* `elder.name` at node n: found from the parent of `owner` (the clan that defined the running method), bound to `self`. */
+bool elder_get(Interp *I, Node *n, ObjClan *owner, Value self, Value *out);
 /* Type annotations (exported for call.c). value_brief appends `str "x"`. */
 bool type_matches(Interp *I, Node *t, Value v, bool *match);
 /* Same for a catch clause type: a non-type raises the catch-specific TypeError. */
 bool catch_matches(Interp *I, Node *t, Value v, bool *match);
+/* `hiss` (the VM's HISS): exec_hiss without evaluating the value. hiss_bare re-raises the error being
+ * handled; hiss_value raises v, which must be an error instance (else the TypeError). Both at node n. */
+bool hiss_bare(Interp *I, Node *n);
+bool hiss_value(Interp *I, Node *n, Value v);
+/* A failed `insist` at n: raises its message (msg, or the text of the condition when NULL). */
+bool insist_fail(Interp *I, Node *n, const Value *msg);
 /* The binary operator `op` (a TOK_ value) applied like `a op b` (used by sum). */
 bool arith_values(Interp *I, int op, Value a, Value b, Value *out);
+/* Integer overflow / division by zero errors of the arithmetic operators (always return false). */
+bool arith_overflow(Interp *I, int op);
+bool arith_zero_div(Interp *I);
 void type_text(const Node *t, Buf *b);
 bool value_brief(Interp *I, Value v, Buf *b);
 

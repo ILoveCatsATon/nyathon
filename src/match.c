@@ -389,6 +389,15 @@ bool match_pattern(Interp *I, Node *pat, Value v, bool *matched) {
 
 /* ---- match statements and expressions ---- */
 
+bool match_no_case(Interp *I, Node *n, Value subj) {
+    Buf b;
+    buf_init(&b);
+    I->cur_node = n;
+    if (value_brief(I, subj, &b)) fail(I, n, ERR_MATCH, "No case matched %s.", b.data ? b.data : "");
+    buf_free(&b);
+    return false;
+}
+
 static ExecStatus run_match(Interp *I, Node *n, Value *ret, const char **label, Value *out) {
     bool want = n->as.match.is_expr;
     Value subj;
@@ -423,11 +432,7 @@ static ExecStatus run_match(Interp *I, Node *n, Value *ret, const char **label, 
         }
     }
     if (st == EXEC_OK && !chosen && want) {
-        Buf b;
-        buf_init(&b);
-        I->cur_node = n;
-        if (value_brief(I, subj, &b)) fail(I, n, ERR_MATCH, "No case matched %s.", b.data ? b.data : "");
-        buf_free(&b);
+        match_no_case(I, n, subj);
         st = EXEC_ERROR;
     }
     UNROOT(I, 1);

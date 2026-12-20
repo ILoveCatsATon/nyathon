@@ -103,6 +103,7 @@ typedef struct NodeList {
 struct Node {
     NodeKind kind;
     int line, col, span;
+    struct ObjCode *vmexpr; /* vm.c vm_eval: this expression compiled (rooted in Interp.vm_codes); NULL = not yet */
     union {
         int64_t ival;                                    /* N_INT */
         double fval;                                     /* N_FLOAT */
@@ -191,6 +192,7 @@ struct Node {
              * the call, so call_function may recycle the env (env_acquire/env_release, object.h).
              * ast_new sets it true; resolve_function computes it. */
             bool env_escapes;
+            struct ObjCode *vmcode; /* vm.c: the compiled code, shared by every closure of this decl (rooted in Interp.vm_codes) */
         } func;
         /* kind: 0 normal, 1 *args, 2 **kw, 3 bare `*`. name NULL for bare `*`. */
         /* slot: resolver; the parameter's slot in the function's env, -1 for a bare `*`. */
@@ -200,7 +202,7 @@ struct Node {
         struct { Node *body; NodeList catches; Node *always; } try_;
         /* type: the (union) type expression, NULL for a bare catch;
          * name: the `as` name or NULL. */
-        struct { Node *type; const char *name; Node *body; int slot; } catch_; /* slot: resolver, -1 = global */
+        struct { Node *type; const char *name; Node *body; int slot; Node *nm; } catch_; /* slot: resolver, -1 = global; nm: the `as` name as an N_NAME node (the bytecode compiler binds it) */
         /* items: pairs (expr, target-or-NULL) at even/odd indexes; a NULL
          * entry means the item has no `as` target. */
         struct { NodeList items; Node *body; } with;

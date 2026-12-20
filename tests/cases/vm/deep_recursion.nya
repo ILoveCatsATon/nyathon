@@ -1,0 +1,13 @@
+# Recursion right up to --max-depth (200): the deepest calls that still fit, then one more level,
+# which stops with the RecursionError at the same depth and with the same traceback in both engines.
+think down(n):
+    if n == 0:
+        bring_back 0
+    cat rest = down(n - 1)
+    bring_back rest + 1
+
+think pick(n) => down(n - 1) if n % 2 == 0 else down(n)
+
+purr(down(199))
+purr(pick(198))
+purr(pick(199))

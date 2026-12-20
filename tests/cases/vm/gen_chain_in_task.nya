@@ -1,0 +1,24 @@
+# A generator chain resumed by a builtin (sum) at depth 1000, 2000 and 2900 inside a spawned task
+# (one that runs on the small task stack on the tree-walker), and past the call limit.
+adopt zoomies
+
+think walk(n):
+    if n == 0:
+        drop 0
+    else:
+        drop sum(walk(n - 1)) + 1
+
+zoom think go(d):
+    bring_back next(walk(d))
+
+zoom think main():
+    for d in [1000, 2000, 2900]:
+        cat t = zoomies.spawn(go(d))
+        purr(d, wait_for t)
+    cat t = zoomies.spawn(go(100000))
+    investigate:
+        purr(wait_for t)
+    catch RecursionError as e:
+        purr("caught", e.message)
+
+purr(zoomies.run(main()))

@@ -61,6 +61,7 @@ def main(argv):
     ap.add_argument("--only", default=None)
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--timeout", type=float, default=120, metavar="SECONDS")
+    ap.add_argument("--nya-args", default="", metavar="ARGS", help="extra arguments for every Nyathon run, e.g. --tree")
     ap.add_argument("--record", default=None, metavar="LABEL")
     try:
         args = ap.parse_args(argv)
@@ -83,7 +84,7 @@ def main(argv):
     rows = []
     for name in names:
         base = os.path.join(args.dir, name)
-        nya_s, nya_c, nya_e = bench(name, [nya_exe, base + ".nya"], args.runs, args.timeout)
+        nya_s, nya_c, nya_e = bench(name, [nya_exe] + shlex.split(args.nya_args) + [base + ".nya"], args.runs, args.timeout)
         py_s, py_c, py_e = bench(name, py_cmd + [base + ".py"], args.runs, args.timeout)
         if nya_e or py_e:
             if nya_e:

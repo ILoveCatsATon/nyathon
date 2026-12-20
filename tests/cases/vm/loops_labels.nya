@@ -1,0 +1,37 @@
+# Labelled scratch/leap across nested loops, repeat, and a for over a dict.
+cat trace = []
+for i in 1..4 named rows:
+    cat j = 0
+    while j < 5 named inner:
+        j += 1
+        leap inner if j % 2 == 0
+        scratch rows if i == 3 and j == 3
+        trace.append("{i}.{j}")
+purr(trace)
+
+cat d = {"a": 1, "b": 2, "c": 3, "d": 4}
+cat acc = ""
+for k in d named keys:
+    repeat d[k] named twice:
+        leap keys if k == "b"
+        acc += k
+    scratch keys if k == "c"
+    acc += "|"
+purr(acc)
+
+cat n = 0
+repeat 3:
+    for x in [10, 20, 30] named xs:
+        until n > 100 named grow:
+            n += x
+            scratch xs if n > 115
+        n -= 90
+purr(n)
+
+for a in 0..<3 named la:
+    for b in 0..<3 named lb:
+        for c in 0..<3:
+            leap la if c == 1 and a == 1
+            scratch lb if b == 2
+            purr(a, b, c)
+purr("done")

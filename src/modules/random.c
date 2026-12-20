@@ -230,8 +230,12 @@ FN(r_gauss) {
 bool mod_random_init(Interp *I, ObjModule *m) {
     if (!I->rng_seeded) {
         uint64_t seed;
+#ifdef NYA_FUZZ
+        seed = 0x6e79617468306e21ULL; /* fixed: both engines, and a second run, draw the same numbers */
+#else
         if (!plat_entropy(&seed, sizeof seed))
             return nya_raise(I, ERR_ERROR, "Couldn't get random numbers from the system.");
+#endif
         rng_seed(&I->rng, seed);
         I->rng_seeded = true;
     }

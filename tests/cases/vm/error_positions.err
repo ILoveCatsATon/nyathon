@@ -1,0 +1,59 @@
+{"file":"<input 14>","line":1,"col":12,"span":2,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 15>","line":1,"col":16,"span":2,"severity":"error","kind":"ValueError","message":"Expected at least 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 16>","line":1,"col":19,"span":1,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 3.","hint":"","stage":"run"}
+{"file":"<input 17>","line":1,"col":15,"span":1,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 3.","hint":"","stage":"run"}
+{"file":"<input 18>","line":1,"col":17,"span":1,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 19>","line":1,"col":35,"span":1,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 3.","hint":"","stage":"run"}
+{"file":"<input 20>","line":1,"col":13,"span":1,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 21>","line":1,"col":13,"span":2,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 22>","line":1,"col":15,"span":2,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 23>","line":1,"col":8,"span":1,"severity":"error","kind":"TypeError","message":"repeat needs a whole number, got str.","hint":"","stage":"run"}
+{"file":"<input 24>","line":1,"col":8,"span":1,"severity":"error","kind":"ValueError","message":"repeat needs a number that isn't negative, got -1.","hint":"","stage":"run"}
+{"file":"<input 25>","line":1,"col":15,"span":3,"severity":"error","kind":"TypeError","message":"repeat needs a whole number, got str.","hint":"","stage":"run"}
+{"file":"<input 26>","line":1,"col":5,"span":1,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 27>","line":1,"col":3,"span":3,"severity":"error","kind":"AttributeError","message":"dict has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 28>","line":1,"col":5,"span":1,"severity":"error","kind":"AttributeError","message":"tuple has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 29>","line":1,"col":14,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 30>","line":1,"col":2,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 31>","line":1,"col":7,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 32>","line":1,"col":7,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 33>","line":1,"col":7,"span":2,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 34>","line":1,"col":6,"span":5,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 35>","line":1,"col":2,"span":1,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 36>","line":1,"col":4,"span":5,"severity":"error","kind":"AttributeError","message":"str has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 37>","line":1,"col":3,"span":1,"severity":"error","kind":"AttributeError","message":"str has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 38>","line":1,"col":6,"span":1,"severity":"error","kind":"AttributeError","message":"bool has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 39>","line":1,"col":11,"span":1,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 40>","line":1,"col":1,"span":2,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 41>","line":1,"col":3,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'z'.","hint":"","stage":"run"}
+{"file":"<input 42>","line":1,"col":3,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'z'.","hint":"","stage":"run"}
+{"file":"<input 44>","line":2,"col":16,"span":2,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 45>","line":2,"col":20,"span":2,"severity":"error","kind":"ValueError","message":"Expected at least 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 46>","line":2,"col":23,"span":1,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 3.","hint":"","stage":"run"}
+{"file":"<input 47>","line":4,"col":19,"span":1,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 3.","hint":"","stage":"run"}
+{"file":"<input 48>","line":5,"col":21,"span":1,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 49>","line":2,"col":39,"span":1,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 3.","hint":"","stage":"run"}
+{"file":"<input 50>","line":2,"col":17,"span":1,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 51>","line":2,"col":17,"span":2,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 52>","line":2,"col":19,"span":2,"severity":"error","kind":"ValueError","message":"Expected 2 values to unpack but got 1.","hint":"","stage":"run"}
+{"file":"<input 53>","line":2,"col":12,"span":1,"severity":"error","kind":"TypeError","message":"repeat needs a whole number, got str.","hint":"","stage":"run"}
+{"file":"<input 54>","line":2,"col":12,"span":1,"severity":"error","kind":"ValueError","message":"repeat needs a number that isn't negative, got -1.","hint":"","stage":"run"}
+{"file":"<input 55>","line":2,"col":19,"span":3,"severity":"error","kind":"TypeError","message":"repeat needs a whole number, got str.","hint":"","stage":"run"}
+{"file":"<input 56>","line":2,"col":20,"span":1,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 57>","line":2,"col":18,"span":3,"severity":"error","kind":"AttributeError","message":"dict has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 58>","line":2,"col":20,"span":1,"severity":"error","kind":"AttributeError","message":"tuple has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 59>","line":2,"col":29,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 60>","line":2,"col":17,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 61>","line":2,"col":22,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 62>","line":2,"col":22,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 63>","line":2,"col":22,"span":2,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 64>","line":2,"col":21,"span":5,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 65>","line":2,"col":17,"span":1,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 66>","line":2,"col":19,"span":5,"severity":"error","kind":"AttributeError","message":"str has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 67>","line":2,"col":18,"span":1,"severity":"error","kind":"AttributeError","message":"str has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 68>","line":2,"col":21,"span":1,"severity":"error","kind":"AttributeError","message":"bool has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 69>","line":3,"col":26,"span":1,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 70>","line":2,"col":16,"span":2,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 71>","line":2,"col":7,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'z'.","hint":"","stage":"run"}
+{"file":"<input 72>","line":2,"col":7,"span":1,"severity":"error","kind":"AttributeError","message":"int has no attribute 'z'.","hint":"","stage":"run"}
+{"file":"<input 73>","line":3,"col":20,"span":1,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}

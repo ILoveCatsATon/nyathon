@@ -1,0 +1,14 @@
+cat base = 5
+think f(n):
+    bring_back n * base
+
+f(2)
+f("a", 1)
+boom = nope + 1
+f(3)
+cat g = f
+:clear
+f(1)
+g
+cat f = 7
+f

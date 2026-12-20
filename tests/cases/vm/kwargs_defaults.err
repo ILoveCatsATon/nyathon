@@ -1,0 +1,13 @@
+{"file":"<input 20>","line":1,"col":1,"span":3,"severity":"error","kind":"TypeError","message":"two() is missing argument 'b'.","hint":"","stage":"run"}
+{"file":"<input 21>","line":1,"col":1,"span":3,"severity":"error","kind":"TypeError","message":"two() takes 2 arguments but got 3.","hint":"","stage":"run"}
+{"file":"<input 22>","line":1,"col":1,"span":3,"severity":"error","kind":"TypeError","message":"two() got multiple values for argument 'a'.","hint":"","stage":"run"}
+{"file":"<input 23>","line":1,"col":1,"span":3,"severity":"error","kind":"TypeError","message":"two() got an unexpected argument 'c'. Did you mean 'a'?","hint":"","stage":"run"}
+{"file":"<input 24>","line":1,"col":1,"span":3,"severity":"error","kind":"TypeError","message":"two() got an unexpected argument 'bb'. Did you mean 'b'?","hint":"","stage":"run"}
+{"file":"<input 25>","line":1,"col":1,"span":3,"severity":"error","kind":"TypeError","message":"opt() is missing argument 'a'.","hint":"","stage":"run"}
+{"file":"<input 26>","line":1,"col":1,"span":3,"severity":"error","kind":"TypeError","message":"opt() takes 1 to 3 arguments but got 4.","hint":"","stage":"run"}
+{"file":"<input 27>","line":1,"col":1,"span":4,"severity":"error","kind":"TypeError","message":"rest() is missing argument 'a'.","hint":"","stage":"run"}
+{"file":"<input 28>","line":1,"col":1,"span":5,"severity":"error","kind":"TypeError","message":"named() takes 1 argument but got 2.","hint":"","stage":"run"}
+{"file":"<input 29>","line":1,"col":1,"span":5,"severity":"error","kind":"TypeError","message":"typed() argument 'n' should be int but got str \"3\".","hint":"","stage":"run"}
+{"file":"<input 30>","line":1,"col":1,"span":5,"severity":"error","kind":"TypeError","message":"typed() argument 's' should be str but got int 4.","hint":"","stage":"run"}
+{"file":"<input 10>","line":1,"col":21,"span":2,"severity":"error","kind":"ZeroDivisionError","message":"Division by zero.","hint":"","stage":"run"}
+{"file":"<input 11>","line":1,"col":20,"span":3,"severity":"error","kind":"TypeError","message":"badret() should bring back str but brought back int 1.","hint":"","stage":"run"}

@@ -12,6 +12,7 @@
 #include "gc.h"
 #include "object.h"
 #include "table.h"
+#include "vm.h"
 
 static const BreedVariant *bv_of(const ObjVariant *v) { return &v->breed->variants[v->index]; }
 
@@ -47,7 +48,7 @@ bool breed_define(Interp *I, Node *n, Value *out) {
         }
         if (vn->as.variant.value) {
             Value v;
-            if (!eval_expr(I, vn->as.variant.value, &v)) {
+            if (!vm_eval(I, vn->as.variant.value, &v)) {
                 UNROOT(I, 1);
                 return false;
             }

@@ -5,7 +5,7 @@
 # written, nothing is deleted). Never run it on Windows.
 #
 #   sh tools/fuzz/hunt.sh TARGET SECONDS [CORPUS_FOLDER]
-#       TARGET = parse | check | run (or fuzz_parse ...); the corpus folder defaults to a fresh
+#       TARGET = parse | check | run | diff (or fuzz_parse ...; diff compares the two engines, give it the run corpus); the corpus folder defaults to a fresh
 #       make_corpus.sh folder. Prints the hunt folder; crashes are kept in <hunt folder>/crashes/TARGET/.
 #   sh tools/fuzz/hunt.sh minimize HUNT_FOLDER TARGET CRASH_FILE
 #       Minimizes one crash input (-minimize_crash=1) and prints the stack of the minimized input; the
@@ -24,9 +24,9 @@ positive() { case $2 in ''|*[!0-9]*|0|0[0-9]*) die "$1 must be a whole number gr
 
 target_name() {
     case $1 in
-        parse|check|run) echo "$1" ;;
-        fuzz_parse|fuzz_check|fuzz_run) echo "${1#fuzz_}" ;;
-        *) die "unknown target '$1' (parse, check or run)" ;;
+        parse|check|run|diff) echo "$1" ;;
+        fuzz_parse|fuzz_check|fuzz_run|fuzz_diff) echo "${1#fuzz_}" ;;
+        *) die "unknown target '$1' (parse, check, run or diff)" ;;
     esac
 }
 

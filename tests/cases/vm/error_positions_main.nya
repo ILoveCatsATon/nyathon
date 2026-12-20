@@ -1,0 +1,12 @@
+# A whole program stopped by an unpack error on the second pass of a loop: it is reported at the
+# loop's iterable (not wherever the first pass ended), with the same traceback in both engines.
+cat rows = [[1, 2], [3]]
+
+think total(rows):
+    cat sum = 0
+    for a, b in rows:
+        sum += a + b
+        purr(sum)
+    bring_back sum
+
+purr(total(rows))

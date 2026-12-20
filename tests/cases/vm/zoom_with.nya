@@ -1,0 +1,45 @@
+# `with` inside zoom tasks: a task pauses in the body; a cancelled task leaves its
+# blocks (leave() gets void for the cancel signal); an error in one task does not touch another's.
+adopt zoomies
+
+cat log = []
+
+clan Res:
+    cat name: str
+    think enter():
+        log.append("enter " + myself.name)
+        bring_back myself
+    think leave(err):
+        log.append("leave " + myself.name + " " + str(err))
+
+zoom think worker(tag, fail):
+    with Res(tag + "1") as r, Res(tag + "2"):
+        wait_for zoomies.sleep(0.003)
+        if fail:
+            hiss ValueError("failed " + r.name)
+        bring_back tag + " ok"
+
+zoom think forever():
+    with Res("forever"):
+        repeat 1000:
+            wait_for zoomies.sleep(0.01)
+
+zoom think main():
+    cat f = zoomies.spawn(forever())
+    cat a = zoomies.spawn(worker("a", asleep))
+    cat b = zoomies.spawn(worker("b", awake))
+    purr(wait_for a)
+    investigate:
+        wait_for b
+    catch ValueError as e:
+        purr("b failed:", e.message)
+    f.cancel()
+    investigate:
+        wait_for f
+    catch Error as e:
+        purr("forever ended:", str(e))
+    bring_back "main done"
+
+purr(zoomies.run(main()))
+for line in log:
+    purr(line)

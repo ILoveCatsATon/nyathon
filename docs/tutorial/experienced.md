@@ -4,7 +4,7 @@
 
 You are evaluating a language and have an afternoon. This page is the shortest honest route: what is different, how the deeper features behave, what the tooling does, how the implementation is built, and where it is thin. There are no exercises. Every example below is run by the test suite (the runner also runs them under `--gc-stress`), so each output shown is what the interpreter printed. Anything marked "check-only" is parsed with `--check` but never run.
 
-Nyathon is a small, dynamically typed, Python-like language written in C11 as a tree-walking interpreter. It has indentation blocks, first-class functions, closures, single-inheritance classes (called clans), sum types (breeds), pattern matching, generators, cooperative async, optional type annotations that are checked at runtime, and a standard library of 14 modules. The keywords are cat words (`think` is `def`, `bring_back` is `return`, `purr` is `print`). This page describes version 1.1.0.
+Nyathon is a small, dynamically typed, Python-like language written in C11 as a bytecode virtual machine (the older tree-walking interpreter is kept for checking). It has indentation blocks, first-class functions, closures, single-inheritance classes (called clans), sum types (breeds), pattern matching, generators, cooperative async, optional type annotations that are checked at runtime, and a standard library of 14 modules. The keywords are cat words (`think` is `def`, `bring_back` is `return`, `purr` is `print`). This page describes version 1.2.0.
 
 Where to look things up while you read:
 
@@ -148,7 +148,7 @@ Python words are caught with a pointer to the Nyathon word (`def` gives "Nyathon
 
 ## Generators
 
-A `think` that contains `drop` is a generator function: calling it gives a lazy iterator, and `drop` hands out a value and pauses. Generators are stackful, so `drop` works at any depth of the generator's own body, inside loops, `investigate` blocks and `with`.
+A `think` that contains `drop` is a generator function: calling it gives a lazy iterator, and `drop` hands out a value and pauses. `drop` works at any depth of the generator's own body, inside loops, `investigate` blocks and `with`.
 
 ```nya
 think naturals():
@@ -518,15 +518,15 @@ Numbering note: an input that fails with a `SyntaxError` does not use up its `<i
 
 ## Implementation notes for a tester
 
-- **Tree-walking interpreter.** Source goes through a lexer, a parser, a resolver and then an evaluator walking the syntax tree. There is no bytecode. `--tokens` and `--ast` dump the first two stages.
+- **Bytecode VM.** Source goes through a lexer, a parser and a resolver. A compiler then turns each function into register bytecode that a dispatch loop runs (computed goto on gcc and clang, a `switch` elsewhere). Generators are paused frames of that loop, not separate C stacks; async tasks (`zoom think`) still run on their own stacks. The older tree-walking evaluator is kept as the answer key: `--tree` selects it, and the test suite runs every program on both engines and compares the output. `--tokens` and `--ast` dump the first two stages.
 - **Garbage collector.** Mark-and-sweep, precise (no stack scanning) and non-moving; native code protects values it holds with explicit roots. `--gc-stress` collects at every allocation, and the whole test suite runs every case twice, normally and under it. `--debug` prints allocation, free and collection counts when the run ends.
-- **Stackful coroutines.** Each generator and each async task has its own C stack (Windows Fibers, POSIX `ucontext` with a guard page). That is why `drop` and `wait_for` work anywhere in a body, and also why the depth available inside them is smaller: a generator reserves 1 MB of stack (a few hundred nested calls) and a spawned task has about 900 KB.
+- **Coroutines.** Generators are paused frames of the VM and need no stack of their own. Each async task (`zoom think`) has its own C stack (Windows Fibers, POSIX `ucontext` with a guard page), which is why `wait_for` works anywhere in a body, and also why the depth available inside a task is smaller: a spawned task has about 900 KB. (With `--tree`, generators have their own 1 MB stacks as well.)
 - **Numbers and text.** Integers are 64-bit with checked overflow; floats are doubles. Strings are UTF-8, indexed and counted by character, but case conversion and `is_alpha`-style checks are ASCII only, and `\xHH` means the code point U+00HH. The lexer treats every byte of 0x80 or above as part of an identifier.
 - **Random.** `random` is a built-in xoshiro256** generator, so a seeded sequence is identical on Windows and Linux.
 - **Platforms.** Windows 11 (gcc, UCRT64) is the main target, with an installer. Linux (Makefile, gcc and clang, ASan and UBSan runs, X11 gui) is tested on one Arch Linux VM; it has not been checked on real hardware yet. macOS, Wayland without XWayland and musl (`ucontext` is missing) are untested or unsupported.
 - **Size of the suite.** Over a thousand golden programs (each run twice: normally and under `--gc-stress`), dozens of C unit programs, a runner self-check, and this documentation. See [`STATUS.md`](../../STATUS.md) for the current numbers.
 
-A rough speed check: on the author's machine (AMD Ryzen 5 9600X, Windows 11), against Python 3.14.6, the 11 small benchmarks in `bench/` take Nyathon 1.1.0 between 0.67 times (a loop over global names, faster than Python) and 3.61 times (generators) as long as Python; recursive calls (`fib`) are about 1.8 times in the final run (about 2.7 times against the earlier Python timing; Nyathon itself went from 12.43 s to 4.84 s), loops over local names about 1.4 times, and strings, methods, dictionaries and n-body about 3 to 3.5 times. Treat these as rough: run-to-run noise is usually 10 to 30 percent, but Python's fib time moved about 50 percent between two records, and the tree-walking design is the main limit (a bytecode VM is planned). The full table, the method and the causes are in [bench/RESULTS.md](../../bench/RESULTS.md).
+A rough speed check: on the author's machine (AMD Ryzen 5 9600X, Windows 11), against Python 3.14.6, the 11 small benchmarks in `bench/` take Nyathon 1.2.0 between 0.43 times (a loop over global names, faster than Python) and 2.90 times (methods) as long as Python; start-up is faster than Python's (9.1 ms against 37.8 ms). Against 1.1.0's tree-walker on the same build (alternating runs) the bytecode VM is clearly faster on 10 of the 11 and level on `sort` (about 2 percent ahead, inside the noise); for example generators go from 4.69 s to 1.62 s and `fib` from 4.90 s to 2.99 s. Treat these as rough: run-to-run noise is usually 10 to 30 percent. Three of the 11 (lists and the two loops) beat Python; the rest do not yet; tuning the VM is the next step. The full table, the method and the causes are in [bench/RESULTS.md](../../bench/RESULTS.md).
 
 ## Limits and known issues
 
@@ -535,7 +535,7 @@ This is a summary; [`STATUS.md`](../../STATUS.md) is the full and current list.
 **Language**
 
 - Integers are 64-bit with no big integers; `int("1_000")` is rejected; floats from `1e15` up print as `1e+15`; float `round()` is slow.
-- Recursion stops at 3000 calls by default (`--max-depth`); less inside generators and tasks.
+- Recursion stops at 3000 calls by default (`--max-depth`); less inside a spawned task, and with `--tree` also inside generators.
 - `isinstance` is exact. `(d?.a).b` gives void (parentheses do not end a `?.` chain). Tuples have no `+` or `*`. A range slice gives a list.
 - Method hooks and clans: `elder` works only in a method of the clan that defines it; a decorated `born` that returns a non-function breaks instantiation; hooks look only at the clan chain.
 - `adopt` works only at the top level of a file.

@@ -1,0 +1,2 @@
+RecursionError: Too much recursion inside the generator 'walk'.
+Line: 4

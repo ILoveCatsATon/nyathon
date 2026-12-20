@@ -42,7 +42,7 @@ endif
 
 # Fuzz build: `make fuzz-check` builds everything with -DNYA_FUZZ (src/fuzz_sandbox.h: outside-world functions refuse,
 # step and byte budgets) plus ASan+UBSan into build-fuzz/ (never mixed with build/) and runs
-# tools/fuzz/sandbox_test.sh. -Werror is on here as in every test build.
+# tools/fuzz/sandbox_test.sh and the differential selftest (build-fuzz/fuzz_diff_selftest, 3 fixed programs). -Werror is on here as in every test build.
 FUZZ ?= 0
 FUZZ_COV ?=
 ifeq ($(FUZZ),1)
@@ -137,9 +137,13 @@ $(BUILD)/test_%: tests/unit/test_%.c $(LIB_OBJ) $(HEADERS) tests/unit/unit.h $(F
 $(BUILD)/run_one: tools/fuzz/run_one.c tools/fuzz/fuzz_core.c tools/fuzz/fuzz_core.h $(LIB_OBJ) $(HEADERS) $(FLAGS_STAMP) | $(BUILD)
 	$(CC) $(CFLAGS) tools/fuzz/run_one.c tools/fuzz/fuzz_core.c $(LIB_OBJ) -o $@ $(LDFLAGS) $(LIBS)
 
+$(BUILD)/fuzz_diff_selftest: tools/fuzz/fuzz_diff.c tools/fuzz/fuzz_core.c tools/fuzz/fuzz_core.h $(LIB_OBJ) $(HEADERS) $(FLAGS_STAMP) | $(BUILD)
+	$(CC) $(CFLAGS) -DFUZZ_DIFF_SELFTEST tools/fuzz/fuzz_diff.c tools/fuzz/fuzz_core.c $(LIB_OBJ) -o $@ $(LDFLAGS) $(LIBS)
+
 fuzz-check:
-	$(MAKE) FUZZ=1 build-fuzz/run_one
+	$(MAKE) FUZZ=1 build-fuzz/run_one build-fuzz/fuzz_diff_selftest
 	sh tools/fuzz/sandbox_test.sh build-fuzz/run_one
+	./build-fuzz/fuzz_diff_selftest </dev/null
 
 # For tools/fuzz/build.sh (libFuzzer targets): the library objects (built with BUILD=... FUZZ_COV=...) and the link libraries.
 fuzz-lib: $(LIB_OBJ)
@@ -157,12 +161,12 @@ endif
 	@mkdir -p $(BUILD)/runner_test && cp -r tests/runner_test/. $(BUILD)/runner_test/
 	@printf ' posix \r\n' > $(BUILD)/runner_test/area/runs_here.only
 	@printf 'windows\n' > $(BUILD)/runner_test/area/other.only
-	@out=$$(./$(BUILD)/runner $(BUILD)/nyathon $(BUILD)/runner_test); code=$$?; \
+	@out=$$(./$(BUILD)/runner $(BUILD)/nyathon $(BUILD)/runner_test --engines tree); code=$$?; \
 	if [ $$code -eq 1 ] && printf '%s\n' "$$out" | grep -qx '2 passed, 1 failed, 0 pending, 1 skipped' \
 	   && printf '%s\n' "$$out" | grep -q '^BAD-ONLY area/bad'; then echo "runner self-check: ok"; \
 	else echo "runner self-check: FAILED"; printf '%s\n' "$$out"; exit 1; fi
 	@# Docs self-check: 5 fixture files pass, 8 fail once each (13 passed, 8 failed), nothing written outside temp folders.
-	@out=$$(./$(BUILD)/runner $(BUILD)/nyathon --docs tests/runner_docs_test); code=$$?; ok=1; \
+	@out=$$(./$(BUILD)/runner $(BUILD)/nyathon --docs tests/runner_docs_test --engines tree); code=$$?; ok=1; \
 	[ $$code -eq 1 ] || ok=0; \
 	printf '%s\n' "$$out" | grep -qx 'docs: 13 passed, 8 failed, 0 skipped' || ok=0; \
 	if printf '%s\n' "$$out" | grep -q '^reference:'; then ok=0; fi; \

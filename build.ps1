@@ -147,7 +147,7 @@ function Test-All {
     }
     $runnerCode = $LASTEXITCODE
     # Runner self-check: platform skip markers (expects exit 1, exact summary, BAD-ONLY line).
-    $selfOut = & "$Build/runner.exe" "$Build/nyathon.exe" "tests/runner_test" | Out-String
+    $selfOut = & "$Build/runner.exe" "$Build/nyathon.exe" "tests/runner_test" --engines tree | Out-String
     $selfCode = $LASTEXITCODE
     if ($selfCode -eq 1 -and $selfOut -match "(?m)^2 passed, 1 failed, 0 pending, 1 skipped\s*$" -and $selfOut -match "(?m)^BAD-ONLY area/bad") {
         Write-Host "runner self-check: ok"
@@ -157,7 +157,7 @@ function Test-All {
     }
     # Docs self-check: in tests/runner_docs_test 5 files pass and 8 files fail once each (13 passed, 8 failed),
     # the hang is killed after 10 s, and the program that writes made.txt leaves nothing behind.
-    $docsSelfOut = & "$Build/runner.exe" "$Build/nyathon.exe" --docs "tests/runner_docs_test" | Out-String
+    $docsSelfOut = & "$Build/runner.exe" "$Build/nyathon.exe" --docs "tests/runner_docs_test" --engines tree | Out-String
     $docsSelfCode = $LASTEXITCODE
     $docsSelfOk = $docsSelfCode -eq 1 -and $docsSelfOut -match "(?m)^docs: 13 passed, 8 failed, 0 skipped\s*$" -and $docsSelfOut -notmatch "(?m)^reference:"
     foreach ($bad in @("bad_tag", "orphan_output", "wrong_output", "hang", "tag_typo_output", "indented_fence", "tilde_fence", "capital_tag")) {

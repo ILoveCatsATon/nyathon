@@ -1,0 +1,1 @@
+# Runs fixtures/adopt_cycle/main.nya: module top levels with functions and loops that adopt each other in a circle.

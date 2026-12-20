@@ -1,0 +1,12 @@
+# Cancelling many tasks that never started: os.exit with 5000 queued tasks cancels each once per signal strength (a rescan per finishing task was quadratic; 200000 tasks took over a minute).
+adopt zoomies
+adopt os
+zoom think idle(i):
+    wait_for zoomies.sleep(60)
+zoom think main():
+    for i in range(5000):
+        zoomies.spawn(idle(i))
+    purr("spawned")
+    os.exit(4)
+zoomies.run(main())
+purr("after run")

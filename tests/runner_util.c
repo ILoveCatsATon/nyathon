@@ -6,6 +6,8 @@
 
 #include "runner_util.h"
 
+int runner_engines = ENGINE_TREE | ENGINE_VM;
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>

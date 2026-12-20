@@ -18,6 +18,11 @@ typedef struct {
 /* eval.c */
 bool bind_target(Interp *I, Node *t, Value v, const BindCtx *c);
 bool unpack_targets(Interp *I, NodeList *targets, Value v, const BindCtx *c);
+/* Binds v (rooted by the caller) to the name node n like an assignment of the given kind. */
+bool eval_bind_name(Interp *I, Node *n, Value v, const BindCtx *c);
+/* The values `nt` targets with a *star target at `star` (-1: none) would get from v: the same
+ * checks and errors as unpack_targets, items written to out[0..nt) (GC-marked by the caller). */
+bool unpack_values(Interp *I, Value v, int nt, int star, Value *out);
 
 /* Raises OverflowError "Result is too big." when n exceeds 2^30. */
 bool check_size(Interp *I, size_t n);
@@ -93,6 +98,11 @@ bool assign_postfix(Interp *I, Node *t, Value v);
 bool shoo_postfix(Interp *I, Node *t);
 /* Evaluates the lo/hi/step of slice node n and slices `base`. */
 bool eval_slice(Interp *I, Node *n, Value base, Value *out);
+
+/* `*v` inside a list or set literal (star = the N_STARRED node): every item of v added to dst. */
+bool spread_into(Interp *I, Node *star, Value v, Value dst, bool to_set);
+/* `**m` inside a dict literal (kn = the N_DOUBLESTARRED node): m's entries added to d. */
+bool dict_merge_into(Interp *I, Node *kn, Value m, ObjDict *d);
 
 /* List, tuple, set, dict literals and the three comprehensions. */
 bool eval_collection(Interp *I, Node *n, Value *out);

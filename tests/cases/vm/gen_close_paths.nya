@@ -1,0 +1,113 @@
+# Ways a generator ends early: close() with pending always and defer blocks, scratch or bring_back
+# out of a for loop over it, drop from a generator that is already closed, and collection while
+# it is paused (with an open loop and a handled error inside).
+
+think counted(tag):
+    defer purr("defer", tag)
+    investigate:
+        investigate:
+            drop 1
+            drop 2
+        always:
+            purr("inner always", tag)
+    always:
+        purr("outer always", tag)
+    purr("not reached", tag)
+
+# close() while paused inside two tries: both always blocks, then the defer
+cat a = counted("a")
+purr(next(a))
+a.close()
+purr(next(a, "closed"))
+a.close()
+
+# close() before the first next: nothing runs
+cat b = counted("b")
+b.close()
+purr(next(b, "never started"))
+
+# scratch out of a for loop over a generator call closes it
+for x in counted("c"):
+    purr("got", x)
+    scratch
+purr("after c")
+
+# bring_back from inside two loops over generator calls closes both, innermost first
+think first_pair():
+    for x in counted("d"):
+        for y in counted("e"):
+            bring_back [x, y]
+purr(first_pair())
+
+# a loop over a generator held in a variable does not own it: scratch leaves it paused
+cat f = counted("f")
+for x in f:
+    scratch
+purr("f again", next(f))
+f.close()
+
+# drop from a generator that was closed drops nothing
+think inner():
+    drop "i1"
+    drop "i2"
+
+think wrap(src):
+    drop "o1"
+    drop from src
+    drop "o2"
+
+cat i = inner()
+purr(next(i))
+i.close()
+purr(list(wrap(i)))
+
+# drop from a generator closed while the outer one is paused in it
+cat i2 = inner()
+cat o = wrap(i2)
+purr(next(o), next(o))
+i2.close()
+purr(list(o))
+
+# closing a generator paused in drop from closes the inner one it made
+think noisy():
+    investigate:
+        drop 1
+        drop 2
+    always:
+        purr("noisy closed")
+
+think wrap2():
+    drop "start"
+    drop from noisy()
+    drop "end"
+
+cat o2 = wrap2()
+purr(next(o2), next(o2))
+o2.close()
+purr("o2 closed", next(o2, "nothing"))
+
+# a generator expression over a generator, left by scratch
+for v in (n * 10 for n in noisy()):
+    purr("genexp", v)
+    scratch
+purr("after genexp")
+
+# collected while paused: an open for loop and a handled error inside, then made unreachable and a
+# collection forced by allocating
+think holder(tag):
+    for v in range(10):
+        investigate:
+            hiss ValueError(tag + str(v))
+        catch ValueError as e:
+            drop e.message
+
+cat h = holder("h")
+purr(next(h), next(h))
+cat h2 = (x for x in holder("g"))
+purr(next(h2))
+h = void
+h2 = void
+cat junk = []
+repeat 3000:
+    junk.append([1, 2, 3])
+purr("allocated", len(junk))

@@ -1,0 +1,23 @@
+relay closed 0
+relay closed 1000
+main 1000 500500 0 1000
+relay closed 0
+relay closed 1000
+relay closed 2000
+main 2000 2001000 0 2000
+relay closed 0
+relay closed 1000
+relay closed 2000
+main 2900 4206450 0 2900
+relay closed 0
+relay closed 1000
+task 1000 [[500500, 0, 1000]]
+relay closed 0
+relay closed 1000
+relay closed 2000
+task 2000 [[2001000, 0, 2000]]
+relay closed 0
+relay closed 1000
+relay closed 2000
+task 2900 [[4206450, 0, 2900]]
+too deep: Too much recursion (more than 3000 calls deep).

@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define NYA_VERSION "1.1.0"
+#define NYA_VERSION "1.2.0"
 
 /* Both are always defined (1 or 0), so they work in C expressions too, not only in #if. */
 #if defined(_WIN32)

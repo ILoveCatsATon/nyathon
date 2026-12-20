@@ -16,4 +16,8 @@ int fuzz_run_source(const char *src, size_t len, int mode);
  * is appended when a budget ended the run. `out` may be NULL (= fuzz_run_source). */
 int fuzz_run_source_capture(const char *src, size_t len, int mode, Buf *out);
 
+/* Runs the program (mode 2) on the tree-walker (use_vm 0) or the bytecode VM (use_vm 1). Its output goes to `out`
+ * and what it prints to stderr (error report, traceback) to `err`; either may be NULL. Same return codes. */
+int fuzz_run_source_engine(const char *src, size_t len, int use_vm, Buf *out, Buf *err);
+
 #endif

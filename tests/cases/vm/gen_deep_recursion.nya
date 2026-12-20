@@ -1,0 +1,18 @@
+# Recursion inside a generator body until the limit, caught inside the generator, then uncaught.
+# The two engines report the limit differently (a frame generator has no small stack of its own),
+# hence the per-engine expected files.
+think deep(n) => 0 if n == 0 else 1 + deep(n - 1)
+
+think walk():
+    drop deep(10)
+    investigate:
+        drop deep(100000)
+    catch RecursionError as e:
+        purr("caught inside:", e.message)
+    drop deep(20)
+    drop deep(100000)
+
+cat w = walk()
+purr(next(w))
+purr(next(w))
+purr(next(w))

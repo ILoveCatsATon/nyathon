@@ -1,0 +1,11 @@
+HISS! ZeroDivisionError: Division by zero.
+
+  Line: 68
+  Column: 23
+
+    68 | think boom(n: int = 1 // (base - 2)) => n
+       |                       ^^
+
+  Traceback (most recent call last):
+defaults_annotations.nya:69  in <main>
+defaults_annotations.nya:68  in boom()

@@ -1,0 +1,35 @@
+# A RecursionError and a ZeroDivisionError caught a few hundred times at depth ~2500, then a
+# recursion almost to the limit (2999 calls deep) still works: no frame, defer or stack budget was
+# leaked by the unwinds (the stack the VM charges per call comes back each time).
+cat log = []
+
+think forever(n):
+    bring_back forever(n + 1) + 1
+
+think zero(n):
+    bring_back n // (n - n)
+
+think dive(n, mode):
+    if n == 0:
+        if mode == 0:
+            bring_back forever(0)
+        bring_back zero(1)
+    bring_back dive(n - 1, mode) + 1
+
+think count(n):
+    if n == 0:
+        bring_back 0
+    bring_back count(n - 1) + 1
+
+cat caught = {"RecursionError": 0, "ZeroDivisionError": 0}
+for k in range(300):
+    investigate:
+        dive(2490, k % 2)
+    catch RecursionError as e:
+        caught["RecursionError"] += 1
+    catch ZeroDivisionError as e:
+        caught["ZeroDivisionError"] += 1
+purr(caught)
+purr(count(2997))
+purr(count(2998))
+purr(count(2999))

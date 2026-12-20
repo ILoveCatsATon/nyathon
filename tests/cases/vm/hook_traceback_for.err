@@ -1,0 +1,4 @@
+HISS! NameError: Undefined variable 'nope'.
+  Line: 3
+  Column: 24
+hook_traceback_for.nya:6  in <main>

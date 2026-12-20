@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "arith.h"
 #include "ast.h"
 #include "buf.h"
 #include "call.h"
@@ -29,6 +30,7 @@
 #include "object.h"
 #include "types.h"
 #include "ustr.h"
+#include "vm.h"
 #include "zoom.h"
 
 /* ---- small helpers ---- */
@@ -82,20 +84,20 @@ static bool bin_type_error(Interp *I, int op, Value a, Value b) {
     return r;
 }
 
-static bool overflow(Interp *I, int op) {
+bool arith_overflow(Interp *I, int op) {
     return nya_raise(I, ERR_OVERFLOW, "Integer overflow in %s.", ast_op_text(op));
 }
 
-static bool zero_div(Interp *I) { return nya_raise(I, ERR_ZERO_DIV, "Division by zero."); }
+bool arith_zero_div(Interp *I) { return nya_raise(I, ERR_ZERO_DIV, "Division by zero."); }
 
 /* ---- arithmetic ---- */
 
 static bool int_pow(Interp *I, int op, int64_t base, int64_t e, Value *out) {
     int64_t result = 1;
     while (e > 0) {
-        if (e & 1 && __builtin_mul_overflow(result, base, &result)) return overflow(I, op);
+        if (e & 1 && __builtin_mul_overflow(result, base, &result)) return arith_overflow(I, op);
         e >>= 1;
-        if (e && __builtin_mul_overflow(base, base, &base)) return overflow(I, op);
+        if (e && __builtin_mul_overflow(base, base, &base)) return arith_overflow(I, op);
     }
     *out = V_INT(result);
     return true;
@@ -153,41 +155,6 @@ static bool repeat(Interp *I, Value seq, int64_t n, Value *out) {
     return true;
 }
 
-/* int OP int for + - * // % (a TokenType). The one home of the integer rules: overflow checks,
- * floor division and modulo signs, and their errors. Used by arith() and by the inline int path
- * in N_BINARY, which keeps the error text and type the same. Both operands are plain ints, so
- * nothing here needs a GC root. */
-static inline bool int_arith(Interp *I, int op, int64_t x, int64_t y, Value *out) {
-    int64_t r;
-    switch (op) {
-    case TOK_PLUS:
-        if (__builtin_add_overflow(x, y, &r)) return overflow(I, op);
-        *out = V_INT(r);
-        return true;
-    case TOK_MINUS:
-        if (__builtin_sub_overflow(x, y, &r)) return overflow(I, op);
-        *out = V_INT(r);
-        return true;
-    case TOK_STAR:
-        if (__builtin_mul_overflow(x, y, &r)) return overflow(I, op);
-        *out = V_INT(r);
-        return true;
-    case TOK_SLASH_SLASH:
-        if (y == 0) return zero_div(I);
-        if (x == INT64_MIN && y == -1) return overflow(I, op);
-        r = x / y;
-        if ((x % y != 0) && ((x < 0) != (y < 0))) r--;
-        *out = V_INT(r);
-        return true;
-    default: /* TOK_PERCENT */
-        if (y == 0) return zero_div(I);
-        r = y == -1 ? 0 : x % y;
-        if (r != 0 && ((r < 0) != (y < 0))) r += y;
-        *out = V_INT(r);
-        return true;
-    }
-}
-
 /* Binary arithmetic/bitwise operator `op` (a TokenType). a and b are rooted by
  * the caller. */
 static bool arith(Interp *I, int op, Value a, Value b, Value *out);
@@ -218,10 +185,10 @@ static bool arith(Interp *I, int op, Value a, Value b, Value *out) {
         case TOK_LESS_LESS:
             if (y < 0) return nya_raise(I, ERR_VALUE, "Negative shift count.");
             if (x == 0) { *out = V_INT(0); return true; }
-            if (y >= 64) return overflow(I, op);
+            if (y >= 64) return arith_overflow(I, op);
             {
                 int64_t r = (int64_t)((uint64_t)x << y);
-                if ((r >> y) != x) return overflow(I, op);
+                if ((r >> y) != x) return arith_overflow(I, op);
                 *out = V_INT(r);
             }
             return true;
@@ -249,13 +216,13 @@ static bool arith(Interp *I, int op, Value a, Value b, Value *out) {
         *out = V_FLOAT(p * q);
         return true;
     case TOK_SLASH:
-        if (q == 0) return zero_div(I);
+        if (q == 0) return arith_zero_div(I);
         *out = V_FLOAT(p / q);
         return true;
     case TOK_SLASH_SLASH:
         if (ints) return int_arith(I, op, x, y, out);
         else {
-            if (q == 0) return zero_div(I);
+            if (q == 0) return arith_zero_div(I);
             double mod = fmod(p, q), div = (p - mod) / q, fl;
             if (mod != 0) {
                 if ((q < 0) != (mod < 0)) div -= 1.0;
@@ -270,7 +237,7 @@ static bool arith(Interp *I, int op, Value a, Value b, Value *out) {
     case TOK_PERCENT:
         if (ints) return int_arith(I, op, x, y, out);
         else {
-            if (q == 0) return zero_div(I);
+            if (q == 0) return arith_zero_div(I);
             double r = fmod(p, q);
             if (r == 0) r = copysign(0.0, q);
             else if ((r < 0) != (q < 0)) r += q;
@@ -279,7 +246,7 @@ static bool arith(Interp *I, int op, Value a, Value b, Value *out) {
         return true;
     case TOK_STAR_STAR:
         if (ints && y >= 0) return int_pow(I, op, x, y, out);
-        if (p == 0 && q < 0) return zero_div(I);
+        if (p == 0 && q < 0) return arith_zero_div(I);
         if (p < 0 && q != floor(q))
             return nya_raise(I, ERR_VALUE, "Can't raise a negative number to a fractional power.");
         {
@@ -294,7 +261,7 @@ static bool arith(Interp *I, int op, Value a, Value b, Value *out) {
     }
 }
 
-static bool unary_op(Interp *I, int op, Value a, Value *out) {
+bool unary_value(Interp *I, int op, Value a, Value *out) {
     switch (op) {
     case TOK_MINUS:
         if (IS_INSTANCE(a)) {
@@ -302,7 +269,7 @@ static bool unary_op(Interp *I, int op, Value a, Value *out) {
             if (h) return h > 0;
         }
         if (IS_INT(a)) {
-            if (a.as.i == INT64_MIN) return overflow(I, op);
+            if (a.as.i == INT64_MIN) return arith_overflow(I, op);
             *out = V_INT(-a.as.i);
             return true;
         }
@@ -515,7 +482,7 @@ static bool contains(Interp *I, Value seq, Value item, bool *res) {
                      value_type_name(seq));
 }
 
-static bool compare_op(Interp *I, int op, Value a, Value b, bool *res) {
+bool compare_values(Interp *I, int op, Value a, Value b, bool *res) {
     switch (op) {
     case TOK_EQUAL_EQUAL: return value_equal(I, a, b, res);
     case TOK_BANG_EQUAL:
@@ -602,7 +569,7 @@ static bool type_matches_in(Interp *I, Node *t, Value v, bool *match, bool catch
     default: break;
     }
     Value c;
-    if (!eval_expr(I, t, &c)) return false;
+    if (!vm_eval(I, t, &c)) return false;
     if (IS_BREED(c) && !catching) {
         *match = breed_matches(AS_BREED(c), v);
         return true;
@@ -653,7 +620,7 @@ bool value_brief(Interp *I, Value v, Buf *b) {
 
 /* Checks `v` against the declared type `t` of variable `name`; raises the
  * declared-type TypeError at `at` on a mismatch. */
-static bool check_declared(Interp *I, Node *t, Value v, const char *name, Node *at) {
+bool check_declared(Interp *I, Node *t, Value v, const char *name, Node *at) {
     bool match;
     if (!type_matches(I, t, v, &match)) return false;
     if (match) return true;
@@ -732,7 +699,7 @@ static inline Value *global_lookup(Interp *I, Node *n, bool builtins) {
     return global_lookup_slow(I, n, builtins);
 }
 
-static bool no_value(Interp *I, Node *n) {
+bool name_no_value(Interp *I, Node *n) {
     I->cur_node = n;
     return nya_raise(I, ERR_NAME, "'%s' is declared but has no value yet.", n->as.name.name);
 }
@@ -815,7 +782,7 @@ static bool undefined_global(Interp *I, Node *n) {
             }
         }
     }
-    if (prog && module_declares(prog, name)) return no_value(I, n);
+    if (prog && module_declares(prog, name)) return name_no_value(I, n);
     Table *tabs[2] = {&I->module->globals, &I->builtins};
     size_t total = 0;
     for (int t = 0; t < 2; t++) total += (size_t)tabs[t]->count;
@@ -834,11 +801,11 @@ static bool undefined_global(Interp *I, Node *n) {
     return false;
 }
 
-static bool read_name(Interp *I, Node *n, Value *out) {
+bool eval_read_name(Interp *I, Node *n, Value *out) {
     if (n->as.name.depth >= 0) {
         ObjEnv *e = env_at(I, n->as.name.depth);
         Value v = e->slots[n->as.name.slot];
-        if (IS_UNDEF(v)) return no_value(I, n);
+        if (IS_UNDEF(v)) return name_no_value(I, n);
         *out = v;
         return true;
     }
@@ -848,7 +815,7 @@ static bool read_name(Interp *I, Node *n, Value *out) {
         return true;
     }
     if (!g) return undefined_global(I, n);
-    if (IS_UNDEF(*g)) return no_value(I, n);
+    if (IS_UNDEF(*g)) return name_no_value(I, n);
     *out = *g;
     return true;
 }
@@ -882,7 +849,7 @@ static Node *slot_type(ObjEnv *e, int slot) {
 }
 
 /* Binds v to the name node. v is rooted by the caller. */
-static bool bind_name(Interp *I, Node *n, Value v, const BindCtx *c) {
+bool eval_bind_name(Interp *I, Node *n, Value v, const BindCtx *c) {
     const char *name = n->as.name.name;
     if (n->as.name.depth >= 0) {
         ObjEnv *e = env_at(I, n->as.name.depth);
@@ -940,15 +907,11 @@ static bool bind_name(Interp *I, Node *n, Value v, const BindCtx *c) {
     return true;
 }
 
-/* Unpacks `v` (rooted) into the targets, with one optional *star target. */
-static bool unpack_seq(Interp *I, NodeList *targets, Value v, const BindCtx *c) {
-    int64_t n = seq_length(v);
+/* The checks before unpacking `v` (length n = seq_length(v)) into nt targets, star = the index
+ * of the *star target or -1. */
+static bool unpack_check(Interp *I, Value v, int64_t n, int nt, int star) {
     if (n < 0)
         return nya_raise(I, ERR_TYPE, "Can't unpack a value of type %s.", value_type_name(v));
-    int star = -1;
-    for (int i = 0; i < targets->count; i++)
-        if (targets->items[i]->kind == N_STARRED) { star = i; break; }
-    int nt = targets->count;
     if (star < 0 && n != nt)
         return nya_raise(I, ERR_VALUE, "Expected %d value%s to unpack but got %lld.", nt,
                          nt == 1 ? "" : "s", (long long)n);
@@ -956,6 +919,17 @@ static bool unpack_seq(Interp *I, NodeList *targets, Value v, const BindCtx *c) 
         return nya_raise(I, ERR_VALUE, "Expected at least %d value%s to unpack but got %lld.",
                          nt - 1, nt - 1 == 1 ? "" : "s", (long long)n);
     if (star >= 0 && !too_big(I, (size_t)n)) return false;
+    return true;
+}
+
+/* Unpacks `v` (rooted) into the targets, with one optional *star target. */
+static bool unpack_seq(Interp *I, NodeList *targets, Value v, const BindCtx *c) {
+    int64_t n = seq_length(v);
+    int star = -1;
+    for (int i = 0; i < targets->count; i++)
+        if (targets->items[i]->kind == N_STARRED) { star = i; break; }
+    int nt = targets->count;
+    if (!unpack_check(I, v, n, nt, star)) return false;
     int64_t pos = 0;
     for (int i = 0; i < nt; i++) {
         Node *t = targets->items[i];
@@ -995,6 +969,37 @@ bool unpack_targets(Interp *I, NodeList *targets, Value v, const BindCtx *c) {
     return ok;
 }
 
+bool unpack_values(Interp *I, Value v, int nt, int star, Value *out) {
+    bool snapped = IS_LIST(v) || IS_GENERATOR(v) || IS_INSTANCE(v); /* as unpack_targets */
+    if (snapped) {
+        ObjList *snap;
+        if (!collect_items(I, v, NULL, &snap)) return false;
+        v = V_OBJ(snap);
+        ROOT(I, v);
+    }
+    int64_t n = seq_length(v);
+    bool ok = unpack_check(I, v, n, nt, star);
+    for (int64_t i = 0, pos = 0; ok && i < nt; i++) {
+        if (i == star) {
+            int64_t cnt = n - (nt - 1);
+            ObjList *l = list_new(I, (int)cnt);
+            out[i] = V_OBJ(l); /* out is GC-marked: the list stays alive while it fills */
+            for (int64_t k = 0; k < cnt; k++) {
+                Value e;
+                seq_at(I, v, pos + k, &e);
+                ROOT(I, e);
+                list_push(I, l, e);
+                UNROOT(I, 1);
+            }
+            pos += cnt;
+        } else {
+            seq_at(I, v, pos++, &out[i]);
+        }
+    }
+    if (snapped) UNROOT(I, 1);
+    return ok;
+}
+
 /* cat {name, age} = dict: each name takes the value of the same string key. */
 static bool unpack_dict(Interp *I, NodeList *names, Value v, const BindCtx *c) {
     if (!IS_DICT(v))
@@ -1020,7 +1025,7 @@ bool bind_target(Interp *I, Node *t, Value v, const BindCtx *c) {
     bool ok;
     ROOT(I, v);
     switch (t->kind) {
-    case N_NAME: ok = bind_name(I, t, v, c); break;
+    case N_NAME: ok = eval_bind_name(I, t, v, c); break;
     case N_TUPLE:
     case N_LIST: ok = unpack_targets(I, &t->as.list.items, v, c); break;
     case N_DICT_PATTERN_TARGET: ok = unpack_dict(I, &t->as.list.items, v, c); break;
@@ -1096,7 +1101,7 @@ static bool eval_base(Interp *I, Node *base, Value *out, bool *sc) {
 /* ---- calls ---- */
 
 /* Adds name -> v to the keyword dict (kw is rooted by the caller). */
-static bool kw_add(Interp *I, ObjDict *kw, ObjStr *key, Value v, Node *at) {
+bool call_kw_add(Interp *I, ObjDict *kw, ObjStr *key, Value v, Node *at) {
     bool found;
     ROOT(I, V_OBJ(key));
     ROOT(I, v);
@@ -1108,6 +1113,34 @@ static bool kw_add(Interp *I, ObjDict *kw, ObjStr *key, Value v, Node *at) {
     if (ok) ok = table_set(I, &kw->t, V_OBJ(key), v);
     UNROOT(I, 2);
     return ok;
+}
+
+bool call_kw_merge(Interp *I, Node *a, Value d, ObjDict *kw) {
+    if (!IS_DICT(d)) {
+        I->cur_node = a;
+        return nya_raise(I, ERR_TYPE, "'**' needs a dict, got %s.", value_type_name(d));
+    }
+    bool ok = true;
+    ROOT(I, d);
+    Table *t = &AS_DICT(d)->t;
+    for (int j = 0; j < t->count && ok; j++) {
+        struct Entry *e = &t->entries[j];
+        if (e->deleted) continue;
+        if (!IS_STR(e->key)) {
+            I->cur_node = a;
+            ok = nya_raise(I, ERR_TYPE, "Keyword names must be strings.");
+            break;
+        }
+        ok = call_kw_add(I, kw, AS_STR(e->key), e->value, a);
+    }
+    UNROOT(I, 1);
+    return ok;
+}
+
+bool call_spread_check(Interp *I, Node *a, Value sq) {
+    if (is_iterable(sq)) return true;
+    I->cur_node = a;
+    return nya_raise(I, ERR_TYPE, "Can't spread a value of type %s with '*'.", value_type_name(sq));
 }
 
 static bool eval_call(Interp *I, Node *n, Value callee, Value *out) {
@@ -1140,38 +1173,16 @@ static bool eval_call(Interp *I, Node *n, Value callee, Value *out) {
             if (!(ok = eval_expr(I, a->as.kwarg.value, &v))) break;
             ROOT(I, v);
             ObjStr *key = str_intern(I, a->as.kwarg.name, strlen(a->as.kwarg.name));
-            ok = kw_add(I, kw, key, v, a);
+            ok = call_kw_add(I, kw, key, v, a);
             UNROOT(I, 1);
         } else if (a->kind == N_DOUBLESTARRED) {
             Value d;
             if (!(ok = eval_expr(I, a->as.bin.a, &d))) break;
-            if (!IS_DICT(d)) {
-                I->cur_node = a;
-                ok = nya_raise(I, ERR_TYPE, "'**' needs a dict, got %s.", value_type_name(d));
-                break;
-            }
-            ROOT(I, d);
-            Table *t = &AS_DICT(d)->t;
-            for (int j = 0; j < t->count && ok; j++) {
-                struct Entry *e = &t->entries[j];
-                if (e->deleted) continue;
-                if (!IS_STR(e->key)) {
-                    I->cur_node = a;
-                    ok = nya_raise(I, ERR_TYPE, "Keyword names must be strings.");
-                    break;
-                }
-                ok = kw_add(I, kw, AS_STR(e->key), e->value, a);
-            }
-            UNROOT(I, 1);
+            ok = call_kw_merge(I, a, d, kw);
         } else if (a->kind == N_STARRED) {
             Value sq;
             if (!(ok = eval_expr(I, a->as.bin.a, &sq))) break;
-            if (!is_iterable(sq)) {
-                I->cur_node = a;
-                ok = nya_raise(I, ERR_TYPE, "Can't spread a value of type %s with '*'.",
-                               value_type_name(sq));
-                break;
-            }
+            if (!(ok = call_spread_check(I, a, sq))) break;
             ROOT(I, sq);
             nroot++;
             ObjList *items;
@@ -1313,7 +1324,7 @@ static bool eval_compare(Interp *I, Node *n, Value *out) {
         } else {
             if (!lr) ROOT(I, left);
             ROOT(I, right);
-            ok = compare_op(I, op, left, right, &res);
+            ok = compare_values(I, op, left, right, &res);
             UNROOT(I, 2);
             lr = false;
         }
@@ -1334,10 +1345,7 @@ static bool eval_compare(Interp *I, Node *n, Value *out) {
 
 /* `elder.name`: the method/attribute `name` found from the parent of the clan that defined
  * the running method (ObjEnv.owner), bound to the running method's `myself`. */
-static bool eval_elder(Interp *I, Node *n, Value *out) {
-    ObjEnv *e = env_at(I, n->as.name.depth);
-    ObjClan *owner = e->owner;
-    Value self = e->slots[n->as.name.slot];
+bool elder_get(Interp *I, Node *n, ObjClan *owner, Value self, Value *out) {
     NYA_ASSERT(owner);
     if (!owner->parent) {
         return nya_raise(I, ERR_ATTRIBUTE, "%s has no parent clan, so 'elder' has nothing to call.",
@@ -1350,6 +1358,11 @@ static bool eval_elder(Interp *I, Node *n, Value *out) {
                          owner->name->chars, n->as.name.name);
     }
     return member_read(I, self, where, n->as.name.name, m, out);
+}
+
+static bool eval_elder(Interp *I, Node *n, Value *out) {
+    ObjEnv *e = env_at(I, n->as.name.depth);
+    return elder_get(I, n, e->owner, e->slots[n->as.name.slot], out);
 }
 
 bool eval_expr(Interp *I, Node *n, Value *out) {
@@ -1367,7 +1380,7 @@ bool eval_expr(Interp *I, Node *n, Value *out) {
         *out = V_OBJ(n->as.str.obj);
         return true;
     case N_TEMPLATE: return eval_template(I, n, out);
-    case N_NAME: return read_name(I, n, out);
+    case N_NAME: return eval_read_name(I, n, out);
     case N_MYSELF: *out = env_at(I, n->as.name.depth)->slots[n->as.name.slot]; return true;
     case N_ELDER: return eval_elder(I, n, out);
     case N_WAIT_FOR: {
@@ -1380,7 +1393,7 @@ bool eval_expr(Interp *I, Node *n, Value *out) {
         Value a;
         if (!eval_expr(I, n->as.bin.a, &a)) return false;
         I->cur_node = n;
-        return unary_op(I, n->as.bin.op, a, out);
+        return unary_value(I, n->as.bin.op, a, out);
     }
     case N_NOT: {
         Value a;
@@ -1446,7 +1459,7 @@ bool eval_expr(Interp *I, Node *n, Value *out) {
         if (!eval_expr(I, n->as.bin.b, &v)) return false;
         ROOT(I, v);
         BindCtx c = {.create = true};
-        bool ok = bind_name(I, n->as.bin.a, v, &c);
+        bool ok = eval_bind_name(I, n->as.bin.a, v, &c);
         UNROOT(I, 1);
         *out = v;
         return ok;
@@ -1483,7 +1496,7 @@ static bool bind_func_name(Interp *I, Node *fn, Value v) {
     return bind_decl_name(I, fn, fn->as.func.name, fn->as.func.slot, v);
 }
 
-static bool exec_clan(Interp *I, Node *n) {
+bool exec_clan(Interp *I, Node *n) {
     Value v;
     if (!clan_define(I, n, &v)) return false;
     ROOT(I, v);
@@ -1492,7 +1505,7 @@ static bool exec_clan(Interp *I, Node *n) {
     return ok;
 }
 
-static bool exec_breed(Interp *I, Node *n) {
+bool exec_breed(Interp *I, Node *n) {
     Value v;
     if (!breed_define(I, n, &v)) return false;
     ROOT(I, v);
@@ -1518,7 +1531,7 @@ static bool make_clan(Interp *I, void *arg, Value *out) { return clan_define(I, 
 
 /* `@d1 @d2 think f...` / `@d clan X:`: decorator expressions run top to bottom, then they
  * are applied bottom-up; the result is bound to the name like the undecorated statement. */
-static bool exec_decorated(Interp *I, Node *n) {
+bool exec_decorated(Interp *I, Node *n) {
     Node *t = n->as.deco.target;
     bool is_clan = t->kind == N_CLAN;
     Value v;
@@ -1628,6 +1641,17 @@ static bool exec_aug_index(Interp *I, Node *n) {
     return ok;
 }
 
+bool aug_attr_current(Interp *I, Node *target, Value obj, bool qq, Value *cur) {
+    I->cur_node = target;
+    const char *an = target->as.attr.attr;
+    if (qq && IS_INSTANCE(obj) && clan_field(AS_INSTANCE(obj)->clan, an) &&
+        !table_get_str(&AS_INSTANCE(obj)->fields, an, strlen(an), str_hash_bytes(an, strlen(an)))) {
+        *cur = V_VOID; /* a declared field with no value yet counts as void */
+        return true;
+    }
+    return attr_get(I, obj, an, cur);
+}
+
 /* `x.a += v`: the object is evaluated once. */
 static bool exec_aug_attr(Interp *I, Node *n) {
     Node *target = n->as.bin.a;
@@ -1637,14 +1661,7 @@ static bool exec_aug_attr(Interp *I, Node *n) {
     if (ok) {
         ROOT(I, obj);
         nr++;
-        I->cur_node = target;
-        const char *an = target->as.attr.attr;
-        if (n->as.bin.op == TOK_QUESTION_QUESTION_EQUAL && IS_INSTANCE(obj) &&
-            clan_field(AS_INSTANCE(obj)->clan, an) &&
-            !table_get_str(&AS_INSTANCE(obj)->fields, an, strlen(an),
-                           str_hash_bytes(an, strlen(an))))
-            cur = V_VOID; /* a declared field with no value yet counts as void */
-        else ok = attr_get(I, obj, an, &cur);
+        ok = aug_attr_current(I, target, obj, n->as.bin.op == TOK_QUESTION_QUESTION_EQUAL, &cur);
     }
     if (ok) {
         ROOT(I, cur);
@@ -1684,14 +1701,14 @@ static bool exec_aug_assign(Interp *I, Node *n) {
     if (target->kind == N_ATTR) return exec_aug_attr(I, n);
     if (target->kind != N_NAME) return unimpl(I, target, "augmented assignment to this target");
     Value cur;
-    if (!read_name(I, target, &cur)) return false;
+    if (!eval_read_name(I, target, &cur)) return false;
     BindCtx c = {0};
     if (n->as.bin.op == TOK_QUESTION_QUESTION_EQUAL) {
         if (!IS_VOID(cur)) return true;
         Value v;
         if (!eval_expr(I, n->as.bin.b, &v)) return false;
         ROOT(I, v);
-        bool ok = bind_name(I, target, v, &c);
+        bool ok = eval_bind_name(I, target, v, &c);
         UNROOT(I, 1);
         return ok;
     }
@@ -1706,7 +1723,7 @@ static bool exec_aug_assign(Interp *I, Node *n) {
         ok = arith(I, op, cur, rhs, &res);
         if (ok) {
             ROOT(I, res);
-            ok = bind_name(I, target, res, &c);
+            ok = eval_bind_name(I, target, res, &c);
             UNROOT(I, 1);
         }
         UNROOT(I, 1);
@@ -1752,6 +1769,15 @@ static ExecStatus exec_while(Interp *I, Node *n, Value *ret, const char **label)
     }
 }
 
+bool repeat_count_check(Interp *I, Value c) {
+    if (!IS_INT(c))
+        return nya_raise(I, ERR_TYPE, "repeat needs a whole number, got %s.", value_type_name(c));
+    if (c.as.i < 0)
+        return nya_raise(I, ERR_VALUE, "repeat needs a number that isn't negative, got %lld.",
+                         (long long)c.as.i);
+    return true;
+}
+
 static ExecStatus exec_repeat(Interp *I, Node *n, Value *ret, const char **label) {
     ExecStatus res = EXEC_OK;
     if (!n->as.loop.cond) {
@@ -1760,15 +1786,7 @@ static ExecStatus exec_repeat(Interp *I, Node *n, Value *ret, const char **label
     }
     Value c;
     if (!eval_expr(I, n->as.loop.cond, &c)) return EXEC_ERROR;
-    if (!IS_INT(c)) {
-        nya_raise(I, ERR_TYPE, "repeat needs a whole number, got %s.", value_type_name(c));
-        return EXEC_ERROR;
-    }
-    if (c.as.i < 0) {
-        nya_raise(I, ERR_VALUE, "repeat needs a number that isn't negative, got %lld.",
-                  (long long)c.as.i);
-        return EXEC_ERROR;
-    }
+    if (!repeat_count_check(I, c)) return EXEC_ERROR;
     for (int64_t i = 0; i < c.as.i; i++)
         if (!loop_pass(I, n->as.loop.body, ret, n->as.loop.label, &res, label)) return res;
     return EXEC_OK;
@@ -1797,6 +1815,9 @@ static ExecStatus exec_for(Interp *I, Node *n, Value *ret, const char **label) {
     bool early = true;
     for (;;) {
         Value item;
+        /* errors here (and in unpacking the targets) are at the iterable, not wherever the last
+         * pass left I->cur_node */
+        I->cur_node = n->as.forl.iter;
         int r = iter_next(I, &iter, &item);
         if (r < 0) res = EXEC_ERROR;
         if (r <= 0) {
@@ -1840,16 +1861,18 @@ static ExecStatus exec_drop_from(Interp *I, Node *n) {
 
 /* ---- shoo ---- */
 
-static bool shoo_name(Interp *I, Node *n) {
+bool shoo_slot(Interp *I, Node *n, Value *slot) {
+    I->cur_node = n;
+    if (IS_UNDEF(*slot)) return nya_raise(I, ERR_NAME, "'%s' has no value to remove.", n->as.name.name);
+    *slot = V_UNDEF;
+    return true;
+}
+
+bool shoo_name(Interp *I, Node *n) {
     const char *name = n->as.name.name;
     I->cur_node = n;
-    if (n->as.name.depth >= 0) {
-        ObjEnv *e = env_at(I, n->as.name.depth);
-        if (IS_UNDEF(e->slots[n->as.name.slot]))
-            return nya_raise(I, ERR_NAME, "'%s' has no value to remove.", name);
-        e->slots[n->as.name.slot] = V_UNDEF;
-        return true;
-    }
+    if (n->as.name.depth >= 0)
+        return shoo_slot(I, n, &env_at(I, n->as.name.depth)->slots[n->as.name.slot]);
     if (!global_ref(&I->module->globals, name))
         return nya_raise(I, ERR_NAME, "'%s' has no value to remove.", name);
     if (I->module->nfixed && global_ref(&I->module->global_fixed, name))
@@ -1874,7 +1897,7 @@ static bool exec_shoo(Interp *I, Node *n) {
 /* ---- with: enter/leave protocol ---- */
 
 /* Looks up method `name` on v (value clan or user clan chain). */
-static bool with_method(Interp *I, Value v, const char *name, Value *out) {
+bool eval_with_method(Interp *I, Value v, const char *name, Value *out) {
     if (attr_get(I, v, name, out)) return true;
     if (I->error_kind != ERR_ATTRIBUTE) return false;
     return nya_raise(I, ERR_TYPE,
@@ -1892,12 +1915,12 @@ static ExecStatus with_item(Interp *I, Node *n, int idx, Value *ret, const char 
     Value v, enter, leave, entered;
     if (!eval_expr(I, expr, &v)) return EXEC_ERROR;
     ROOT(I, v);
-    if (!with_method(I, v, "enter", &enter)) {
+    if (!eval_with_method(I, v, "enter", &enter)) {
         UNROOT(I, 1);
         return EXEC_ERROR;
     }
     ROOT(I, enter);
-    if (!with_method(I, v, "leave", &leave)) {
+    if (!eval_with_method(I, v, "leave", &leave)) {
         UNROOT(I, 2);
         return EXEC_ERROR;
     }
@@ -2027,14 +2050,13 @@ static ExecStatus exec_try(Interp *I, Node *n, Value *ret, const char **label) {
     return n->as.try_.always ? run_always(I, n, st, ret, label) : st;
 }
 
-static bool exec_hiss(Interp *I, Node *n) {
-    if (!n->as.ret.value) {
-        I->cur_node = n;
-        if (I->handling_pk) return nya_rethrow(I, I->handling_pk);
-        return nya_throw(I, I->handling);
-    }
-    Value v;
-    if (!eval_expr(I, n->as.ret.value, &v)) return false;
+bool hiss_bare(Interp *I, Node *n) {
+    I->cur_node = n;
+    if (I->handling_pk) return nya_rethrow(I, I->handling_pk);
+    return nya_throw(I, I->handling);
+}
+
+bool hiss_value(Interp *I, Node *n, Value v) {
     I->cur_node = n;
     if (IS_INSTANCE(v) && clan_is_error(I, AS_INSTANCE(v)->clan)) return nya_throw(I, v);
     if (IS_CLAN(v) && clan_is_error(I, AS_CLAN(v))) {
@@ -2044,6 +2066,13 @@ static bool exec_hiss(Interp *I, Node *n) {
         return false;
     }
     return nya_raise(I, ERR_TYPE, "You can only hiss an error, like hiss ValueError(\"\xE2\x80\xA6\").");
+}
+
+static bool exec_hiss(Interp *I, Node *n) {
+    if (!n->as.ret.value) return hiss_bare(I, n);
+    Value v;
+    if (!eval_expr(I, n->as.ret.value, &v)) return false;
+    return hiss_value(I, n, v);
 }
 
 /* Source text of an insist condition: from after `insist` to a top-level
@@ -2074,15 +2103,11 @@ static void insist_text(Interp *I, Node *n, Buf *out) {
     if (e > s) buf_append(out, s, (size_t)(e - s));
 }
 
-static bool exec_insist(Interp *I, Node *n) {
-    Value c;
-    if (!eval_expr(I, n->as.insist.cond, &c)) return false;
-    if (value_truthy(c)) return true;
+bool insist_fail(Interp *I, Node *n, const Value *msg) {
     Buf b;
     buf_init(&b);
-    if (n->as.insist.msg) {
-        Value m;
-        if (!eval_expr(I, n->as.insist.msg, &m) || !value_str(I, m, &b)) {
+    if (msg) {
+        if (!value_str(I, *msg, &b)) {
             buf_free(&b);
             return false;
         }
@@ -2098,6 +2123,22 @@ static bool exec_insist(Interp *I, Node *n) {
     nya_raise(I, ERR_INSIST, "%.*s", (int)b.len, b.data ? b.data : "");
     buf_free(&b);
     return false;
+}
+
+static bool exec_insist(Interp *I, Node *n) {
+    Value c, m = V_VOID;
+    if (!eval_expr(I, n->as.insist.cond, &c)) return false;
+    if (value_truthy(c)) return true;
+    if (n->as.insist.msg && !eval_expr(I, n->as.insist.msg, &m)) return false;
+    return insist_fail(I, n, n->as.insist.msg ? &m : NULL);
+}
+
+void expr_stmt_done(Value v) {
+    if (IS_ZOOM(v) && AS_ZOOM(v)->state == ZOOM_NEW) { /* forgot wait_for */
+        const char *nm = AS_ZOOM(v)->fn->decl->as.func.name;
+        fflush(stdout);
+        fprintf(stderr, "Warning: %s(...) makes a zoom call but nothing runs it. Did you mean wait_for %s(...)?\n", nm, nm);
+    }
 }
 
 ExecStatus exec_stmt(Interp *I, Node *n, Value *ret, const char **label) {
@@ -2123,11 +2164,7 @@ ExecStatus exec_stmt(Interp *I, Node *n, Value *ret, const char **label) {
         case N_EXPR_STMT: {
             Value v;
             if (!eval_expr(I, n->as.ret.value, &v)) return EXEC_ERROR;
-            if (IS_ZOOM(v) && AS_ZOOM(v)->state == ZOOM_NEW) { /* forgot wait_for */
-                const char *nm = AS_ZOOM(v)->fn->decl->as.func.name;
-                fflush(stdout);
-                fprintf(stderr, "Warning: %s(...) makes a zoom call but nothing runs it. Did you mean wait_for %s(...)?\n", nm, nm);
-            }
+            expr_stmt_done(v);
             return EXEC_OK;
         }
         case N_DECL: return exec_decl(I, n) ? EXEC_OK : EXEC_ERROR;
@@ -2205,7 +2242,7 @@ bool bind_capture(Interp *I, const Node *at, const char *name, int depth, int sl
     tmp.as.name.slot = slot;
     BindCtx c = {.create = true};
     Node *saved = I->cur_node;
-    bool ok = bind_name(I, &tmp, v, &c);
+    bool ok = eval_bind_name(I, &tmp, v, &c);
     I->cur_node = ok ? saved : (Node *)at; /* never leave a pointer to the stack node */
     return ok;
 }

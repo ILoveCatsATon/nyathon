@@ -1,0 +1,12 @@
+HISS! ValueError: boom at the bottom
+
+  Line: 22
+  Column: 9
+
+    22 |         hiss ValueError("boom at the bottom")
+       |         ^^^^
+
+  Traceback (most recent call last):
+methods_inline.nya:66  in <main>
+methods_inline.nya:21  in boom()
+methods_inline.nya:22  in boom()

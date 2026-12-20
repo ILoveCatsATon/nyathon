@@ -25,19 +25,19 @@ First you need that folder on your disk. Nyathon comes packed into one `.zip` fi
 
 ### On Windows
 
-**Step 1: download.** Get the file named `nyathon-<version>-windows-x64.zip` from the [Nyathon releases page](https://github.com/ILoveCatsATon/nyathon/releases/latest), where `<version>` is the version number. (To **download** means to copy a file from the internet onto your computer.) At the time of writing the real name is `nyathon-1.1.0-windows-x64.zip`; if yours has a newer version number in it, that is fine. Everything on this page works the same. `x64` only says that it is for an ordinary 64-bit PC, which is nearly every Windows computer today.
+**Step 1: download.** Get the file named `nyathon-<version>-windows-x64.zip` from the [Nyathon releases page](https://github.com/ILoveCatsATon/nyathon/releases/latest), where `<version>` is the version number. (To **download** means to copy a file from the internet onto your computer.) At the time of writing the real name is `nyathon-1.2.0-windows-x64.zip`; if yours has a newer version number in it, that is fine. Everything on this page works the same. `x64` only says that it is for an ordinary 64-bit PC, which is nearly every Windows computer today.
 
-**Step 2: unpack.** Right-click the `.zip` file, choose `Extract All...` and pick your home folder (your personal folder, named after you, such as `C:\Users\YourName`) as the place to put it. Afterwards, open the new folder (it is called `nyathon-1.1.0` or similar) and check that `README.md` is directly inside it, next to a file called `install.cmd`. Often Windows puts it one level deeper, inside a folder named like the zip file: `nyathon-1.1.0-windows-x64\nyathon-1.1.0`. If so, the inner one is the right one; you can move it up to your home folder, or remember the longer path for `cd` later.
+**Step 2: unpack.** Right-click the `.zip` file, choose `Extract All...` and pick your home folder (your personal folder, named after you, such as `C:\Users\YourName`) as the place to put it. Afterwards, open the new folder (it is called `nyathon-1.2.0` or similar) and check that `README.md` is directly inside it, next to a file called `install.cmd`. Often Windows puts it one level deeper, inside a folder named like the zip file: `nyathon-1.2.0-windows-x64\nyathon-1.2.0`. If so, the inner one is the right one; you can move it up to your home folder, or remember the longer path for `cd` later.
 
 **Step 3: check the download (recommended).** On the same page as the zip there is a small text file called `SHA256SUMS.txt`; download it too, into the same folder as the zip. It lists a **checksum** for each zip: a short fingerprint made from the whole file. If even one letter of the file changes, the fingerprint changes, so you can tell whether your copy is exactly the one that was published. Do this before you install, and always if Windows shows the warning described in step 4. Open PowerShell in the folder that holds the zip (for example `cd Downloads`) and type:
 
 ```powershell
-Get-FileHash .\nyathon-1.1.0-windows-x64.zip
+Get-FileHash .\nyathon-1.2.0-windows-x64.zip
 ```
 
 (Change the name to your real file name.) It prints a long line of letters and digits under `Hash`. Open `SHA256SUMS.txt` in Notepad and look at the line with the same file name: the two should be the same, ignoring the difference between capital and small letters. If they differ, download the file again. One honest limit: the checksums come from the same page as the zip, so this check catches a broken or incomplete download, but not a file that someone changed on purpose together with its checksum line.
 
-**Step 4: install.** Double-click `install.cmd` in the unpacked folder. A black window opens and prints a few lines about what it is doing. When it says `Nyathon installed.`, press any key to close it. (If you prefer a terminal: open one in that folder, for example `cd nyathon-1.1.0` if you extracted into your home folder, and type the line below. The `.\` means "the file in this folder", which PowerShell asks for.)
+**Step 4: install.** Double-click `install.cmd` in the unpacked folder. A black window opens and prints a few lines about what it is doing. When it says `Nyathon installed.`, press any key to close it. (If you prefer a terminal: open one in that folder, for example `cd nyathon-1.2.0` if you extracted into your home folder, and type the line below. The `.\` means "the file in this folder", which PowerShell asks for.)
 
 ```powershell
 .\install.cmd
@@ -53,11 +53,11 @@ Some computers show a smaller box instead, called **"Open File - Security Warnin
 
 ### On Linux
 
-On Linux you build the program from its **source**, which is only one command. (The source is the text that programmers wrote Nyathon in; building turns it into a program you can run, as explained below.) Download `nyathon-<version>-source.zip` (at the time of writing, `nyathon-1.1.0-source.zip`) and unpack it: use your file manager's `Extract` entry, or type this in a terminal in the folder that holds the file (change the name to the real one):
+On Linux you build the program from its **source**, which is only one command. (The source is the text that programmers wrote Nyathon in; building turns it into a program you can run, as explained below.) Download `nyathon-<version>-source.zip` (at the time of writing, `nyathon-1.2.0-source.zip`) and unpack it: use your file manager's `Extract` entry, or type this in a terminal in the folder that holds the file (change the name to the real one):
 
 ```sh
-unzip nyathon-1.1.0-source.zip
-cd nyathon-1.1.0-source
+unzip nyathon-1.2.0-source.zip
+cd nyathon-1.2.0-source
 ```
 
 Check that `README.md` and a file called `Makefile` are directly inside that folder. **Building** a program means turning its text into a program the computer can run, and it needs a **compiler** (a tool that does that). The compiler is called `gcc`, and `make` is a tool that runs it for you. Install both with your system's **package manager** (the Linux tool that downloads and installs programs for you), for example `sudo apt install gcc make unzip` on Debian or Ubuntu. (`sudo` means "do this as the administrator", and it asks for your password.) Then, in a terminal that is inside the Nyathon folder:
@@ -83,7 +83,7 @@ In a new terminal type this and press Enter:
 nyathon --version
 ```
 
-It should answer with the word `Nyathon` and a version number, for example `Nyathon 1.1.0`. If the terminal says it cannot find `nyathon`, close it, open a new one and try again.
+It should answer with the word `Nyathon` and a version number, for example `Nyathon 1.2.0`. If the terminal says it cannot find `nyathon`, close it, open a new one and try again.
 
 ## Writing a file
 

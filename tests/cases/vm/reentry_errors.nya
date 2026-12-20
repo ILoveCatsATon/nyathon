@@ -1,0 +1,84 @@
+# C code calling back into Nyathon (sort keys, operator hooks, a to_string hook) while errors and
+# os.exit cross the nested loops, with frames, defers and the call depth staying balanced.
+adopt os
+
+clan Picky:
+    cat n = 0
+    think key(x):
+        myself.n += 1
+        if myself.n == 3:
+            hiss ValueError("third item {x}")
+        bring_back x
+
+cat p = Picky()
+investigate:
+    purr(sorted([5, 3, 9, 1], key=p.key))
+catch ValueError as e:
+    purr("caught:", e.message)
+purr(p.n)
+p.n = 100
+purr(sorted([5, 3, 9, 1], key=p.key))
+
+clan Money:
+    cat cents: int
+    think operator +(o):
+        if o.cents < 0:
+            hiss ValueError("no negative money: {o.cents}")
+        bring_back Money(myself.cents + o.cents)
+    think operator <(o) => myself.cents < o.cents
+    think to_string():
+        if myself.cents == 13:
+            hiss KeyError("unlucky")
+        bring_back "{myself.cents} cents"
+
+investigate:
+    purr(Money(1) + Money(-5))
+catch ValueError as e:
+    purr("caught:", e.message)
+purr(Money(1) + Money(2))
+investigate:
+    purr(sorted([Money(2), Money(1)]))
+    purr(Money(13))
+catch KeyError as e:
+    purr("caught:", e.message)
+investigate:
+    purr(sorted([Money(2), 5, Money(1)]))
+catch TypeError as e:
+    purr("caught a TypeError")
+
+# a deferred call and an always block run while the error leaves the nested loops
+think inner(x):
+    defer purr("inner defer", x)
+    if x == 2:
+        hiss ValueError("two")
+    bring_back x
+
+think wrapper():
+    defer purr("outer defer")
+    investigate:
+        bring_back sorted([3, 2, 1], key=inner)
+    always:
+        purr("outer always")
+
+investigate:
+    wrapper()
+catch ValueError as e:
+    purr("caught:", e.message)
+
+# the stack still works after all of that
+think fact(n) => 1 if n <= 1 else n * fact(n - 1)
+purr(fact(10), sorted([3, 1, 2], key=fact))
+
+think exiter(x):
+    defer purr("exiter defer", x)
+    if x == 2:
+        os.exit(4)
+    bring_back x
+
+investigate:
+    sorted([3, 2, 1], key=exiter)
+catch Hairball as e:
+    purr("WRONG: exit was caught")
+always:
+    purr("always ran")
+purr("WRONG: after exit")

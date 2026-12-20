@@ -1,0 +1,17 @@
+# A whole program stopped by an error deep inside nested calls: line, column, caret and every
+# frame of the traceback are the same in both engines.
+think scale(v, k) => v * k
+
+think norm(xs, i, k):
+    cat base = xs[i]
+    bring_back base + scale(xs[i + 1], k) // (k - 2)
+
+think walk(xs, k):
+    cat out = []
+    for i in 0..(len(xs) - 2):
+        out.append(norm(xs, i,
+                        k))
+    bring_back out
+
+purr(walk([4, 5, 6], 3))
+purr(walk([4, 5, 6], 2))

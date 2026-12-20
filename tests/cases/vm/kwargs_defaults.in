@@ -1,0 +1,48 @@
+cat calls = 0
+think tick():
+    pride calls
+    calls += 1
+    bring_back calls
+
+think two(a, b) => a * 10 + b
+
+think opt(a, b = 2, c = a + b) => [a, b, c]
+
+think fresh(x, seen = []):
+    seen.append(x)
+    bring_back seen
+
+think counted(a, n = tick()) => [a, n]
+
+think rest(a, *more) => [a, more]
+
+think named(a, *, key = "k", **extra) => [a, key, extra]
+
+think typed(n: int, s: str = "s") -> str => s * n
+
+think late(a, b = a // 0) => a
+
+think badret(n) -> str => n
+
+purr(two(1, 2), two(b=1, a=2), two(3, b=4))
+purr(opt(1), opt(1, 5), opt(1, c=0), opt(b=7, a=1), opt(1, 2, 3))
+purr(fresh(1), fresh(2), fresh(3, []))
+purr(counted(1), counted(2), counted(3, 0), counted(4), calls)
+purr(rest(1), rest(1, 2, 3), rest(*[4, 5, 6]))
+purr(named(1), named(1, key="z"), named(1, q=2, r=3), named(**{"a": 9, "key": 8}))
+purr(typed(3), typed(2, "ab"), typed(n=1, s="z"))
+purr(late(1, 2))
+two(1)
+two(1, 2, 3)
+two(1, a=2)
+two(1, c=2)
+two(1, bb=2)
+opt()
+opt(1, 2, 3, 4)
+rest()
+named(1, 2)
+typed("3")
+typed(3, 4)
+late(1)
+purr(badret("ok"))
+badret(1)

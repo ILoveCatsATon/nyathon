@@ -1,0 +1,183 @@
+cat xs = [1]
+cat ys = [[1, 2], [3]]
+cat flag = asleep
+cat a = 0
+cat o = 1
+cat v = void
+cat empty = []
+cat s = "cat"
+cat n = "x"
+cat p = 0
+cat q = 0
+cat r = 0
+purr("module level")
+cat p, q = xs
+cat p, *q, r = xs
+cat p, q = (1, 2, 3)
+p, q = [1, 2, 3]
+p, (q, r) = 1, (2,)
+cat p, q = xs if flag else [7, 8, 9]
+for p, q in [[1]]: purr(p)
+
+for p, q in ys: purr(p)
+
+for (p, q) in ys: purr(p)
+
+repeat n: purr(1)
+
+repeat -1: purr(1)
+
+repeat (v ?? "y"): purr(1)
+
+[a, 2].nope
+{"k": a}.nope
+(a, 2).nope
+(a if a else 3).nope
+(a and 3).nope
+(a or 3).nope
+(v ?? 3).nope
+[1, v ?? 2].nope()
+[1, *empty].nope
+[*xs].nope
+s?.upper().nope
+"x{a}y".nope
+(not a).nope
+(w := [1, 2]).nope
+xs.nope.more
+o.z += 1
+o.z ??= 1
+purr("in functions")
+think unpack1(xs):
+    cat p, q = xs
+
+think unpack2(xs):
+    cat p, *q, r = xs
+
+think unpack3():
+    cat p, q = (1, 2, 3)
+
+think unpack4():
+    cat p = 0
+    cat q = 0
+    p, q = [1, 2, 3]
+
+think unpack5():
+    cat p = 0
+    cat q = 0
+    cat r = 0
+    p, (q, r) = 1, (2,)
+
+think unpack6(xs, flag):
+    cat p, q = xs if flag else [7, 8, 9]
+
+think loop1():
+    for p, q in [[1]]:
+        purr(p)
+
+think loop2(ys):
+    for p, q in ys:
+        purr(p)
+
+think loop3(ys):
+    for (p, q) in ys:
+        purr(p)
+
+think rep1(n):
+    repeat n:
+        purr(1)
+
+think rep2():
+    repeat -1:
+        purr(1)
+
+think rep3(v):
+    repeat (v ?? "y"):
+        purr(1)
+
+think attr1(a):
+    bring_back [a, 2].nope
+
+think attr2(a):
+    bring_back {"k": a}.nope
+
+think attr3(a):
+    bring_back (a, 2).nope
+
+think attr4(a):
+    bring_back (a if a else 3).nope
+
+think attr5(a):
+    bring_back (a and 3).nope
+
+think attr6(a):
+    bring_back (a or 3).nope
+
+think attr7(v):
+    bring_back (v ?? 3).nope
+
+think attr8(v):
+    bring_back [1, v ?? 2].nope()
+
+think attr9(empty):
+    bring_back [1, *empty].nope
+
+think attr10(xs):
+    bring_back [*xs].nope
+
+think attr11(s):
+    bring_back s?.upper().nope
+
+think attr12(a):
+    bring_back "x{a}y".nope
+
+think attr13(a):
+    bring_back (not a).nope
+
+think attr14():
+    cat w = 0
+    bring_back (w := [1, 2]).nope
+
+think attr15(xs):
+    bring_back xs.nope.more
+
+think aug1(o):
+    o.z += 1
+
+think aug2(o):
+    o.z ??= 1
+
+think loop_ret(ys):
+    for p in ys:
+        bring_back p.nope
+
+unpack1(xs)
+unpack2(xs)
+unpack3()
+unpack4()
+unpack5()
+unpack6(xs, flag)
+loop1()
+loop2(ys)
+loop3(ys)
+rep1(n)
+rep2()
+rep3(v)
+attr1(a)
+attr2(a)
+attr3(a)
+attr4(a)
+attr5(a)
+attr6(a)
+attr7(v)
+attr8(v)
+attr9(empty)
+attr10(xs)
+attr11(s)
+attr12(a)
+attr13(a)
+attr14()
+attr15(xs)
+aug1(o)
+aug2(o)
+loop_ret(ys)
+purr("done")

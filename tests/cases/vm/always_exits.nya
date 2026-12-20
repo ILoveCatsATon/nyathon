@@ -1,0 +1,141 @@
+# Leaving an always block with scratch, leap or bring_back, and leaving a try with an always block
+# by bring_back, scratch or leap; then os.exit(3) through catch, always and defer (the exit code is 3).
+adopt os
+
+think swallow_scratch():
+    cat out = []
+    for i in range(5):
+        investigate:
+            if i == 1:
+                hiss ValueError("one")
+            if i == 3:
+                hiss KeyError("three")
+            out.append("body " + str(i))
+        always:
+            out.append("always " + str(i))
+            if i == 1:
+                leap
+            if i == 3:
+                scratch
+    bring_back out
+
+think swallow_return():
+    investigate:
+        hiss ValueError("lost")
+    always:
+        bring_back "always wins"
+    bring_back "not here"
+
+think return_replaced():
+    investigate:
+        bring_back "body value"
+    always:
+        bring_back "always value"
+    bring_back "not here"
+
+think return_kept(x):
+    investigate:
+        bring_back x
+    always:
+        x = 99          # the value was taken before the block ran
+        purr("always sees", x)
+    bring_back "not here"
+
+# bring_back out of two tries and a for loop: iterator closed, always blocks run innermost first
+think nested_return():
+    for i in range(3):
+        investigate:
+            investigate:
+                for j in range(3):
+                    if j == 1:
+                        bring_back i * 10 + j
+            always:
+                purr("inner always")
+        always:
+            purr("outer always")
+    bring_back "not here"
+
+# scratch and leap out of a catch and across always blocks
+think loop_exits():
+    cat n = 0
+    while n < 6:
+        n += 1
+        investigate:
+            if n == 2:
+                hiss ValueError("two")
+            if n == 4:
+                scratch
+            purr("n", n)
+        catch ValueError as e:
+            purr("caught", e.message)
+            leap
+        always:
+            purr("always", n)
+    bring_back n
+
+# an always block that raises while a catch body is running its own error out
+think nested_errors():
+    investigate:
+        investigate:
+            hiss ValueError("a")
+        catch ValueError:
+            hiss KeyError("b")
+        always:
+            purr("inner always")
+    catch KeyError as k:
+        purr("outer caught", k.message)
+
+purr(swallow_scratch())
+purr(swallow_return())
+purr(return_replaced())
+purr(return_kept(5))
+purr(nested_return())
+purr(loop_exits())
+nested_errors()
+
+# drop from an always block of a generator body (a paused frame on the VM), and a compiled
+# function leaving a try early while it iterates a generator: the generator closes before always
+think gen(tag):
+    for i in range(3):
+        investigate:
+            if i == 1:
+                hiss ValueError("one")
+            drop tag + " body " + str(i)
+        catch ValueError:
+            drop tag + " caught"
+        always:
+            drop tag + " always " + str(i)
+
+think early():
+    investigate:
+        for v in gen("early"):
+            purr(v)
+            if v == "early caught":
+                bring_back "left at " + v
+    always:
+        purr("early always")
+
+for v in gen("all"):
+    purr(v)
+investigate:
+    purr(early())
+catch ValueError as e:
+    purr("early failed:", e.message)
+
+think quit():
+    defer purr("quit defer")
+    investigate:
+        investigate:
+            os.exit(3)
+        catch Error:
+            purr("never: exit is not an error")
+        always:
+            purr("quit always")
+    catch:
+        purr("never either")
+    always:
+        purr("outer quit always")
+    purr("not reached")
+
+quit()
+purr("not reached")

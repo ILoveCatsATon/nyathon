@@ -1,0 +1,6 @@
+purr("left top level")
+think twice(n) => n * 2
+cat before = twice(21)
+purr("left sees", before)
+adopt right
+purr("left after right")

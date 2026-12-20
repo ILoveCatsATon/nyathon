@@ -1,0 +1,32 @@
+["body 0", "always 0", "always 1", "body 2", "always 2", "always 3"]
+always wins
+always value
+always sees 99
+5
+inner always
+outer always
+1
+n 1
+always 1
+caught two
+always 2
+n 3
+always 3
+always 4
+4
+inner always
+outer caught b
+all body 0
+all always 0
+all caught
+all always 1
+all body 2
+all always 2
+early body 0
+early always 0
+early caught
+early always
+early failed: A generator can't drop a value while it's being closed.
+quit always
+outer quit always
+quit defer

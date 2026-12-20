@@ -119,7 +119,7 @@ static void cleanup_tmp(void) {
 #endif
 
 /* Runs one program; returns its exit code (or -1 on launch failure). */
-static int run_program(const char *exe, int stress, const char *args, int add_file,
+static int run_program(const char *exe, int vm, int stress, const char *args, int add_file,
                        const char *nya_path, int has_in, const char *in_path) {
     if (!has_in) {
         FILE *f = fopen(TMP_IN, "wb");
@@ -127,8 +127,8 @@ static int run_program(const char *exe, int stress, const char *args, int add_fi
         in_path = TMP_IN;
     }
     char cmd[4096];
-    int n = snprintf(cmd, sizeof cmd, "\"%s\"%s%s%s%s%s%s < \"%s\" > \"%s\" 2> \"%s\"",
-                     exe, stress ? " --gc-stress" : "", args[0] ? " " : "", args,
+    int n = snprintf(cmd, sizeof cmd, "\"%s\"%s%s%s%s%s%s%s < \"%s\" > \"%s\" 2> \"%s\"",
+                     exe, vm ? "" : " --tree", stress ? " --gc-stress" : "", args[0] ? " " : "", args,
                      add_file ? " \"" : "", add_file ? nya_path : "", add_file ? "\"" : "", in_path,
                      TMP_OUT, TMP_ERR);
     if (n < 0 || (size_t)n >= sizeof cmd) return -1;
@@ -148,10 +148,76 @@ static int run_program(const char *exe, int stress, const char *args, int add_fi
 
 static int passed = 0, failed = 0, pending = 0, skipped = 0;
 
+/* The expected NAME.ext, or NAME.ext.vm / NAME.ext.tree for the engine that ran when the case has
+ * one: per-engine expectations exist only for programs that hit a recursion limit inside a
+ * generator, which the two engines report differently. NULL if there is none. */
+static char *read_expected(const char *base, const char *ext, int vm) {
+    char path[2200];
+    snprintf(path, sizeof path, "%s.%s.%s", base, ext, vm ? "vm" : "tree");
+    char *s = read_file(path);
+    if (s) return s;
+    snprintf(path, sizeof path, "%s.%s", base, ext);
+    return read_file(path);
+}
+
+/* 1 if every line of a and b is the same, or differs only where both lines carry the RecursionError text. */
+static int differ_only_in_recursion(char *a, char *b) {
+    normalize(a);
+    normalize(b);
+    for (;;) {
+        char *na = strchr(a, '\n'), *nb = strchr(b, '\n');
+        size_t la = na ? (size_t)(na - a) : strlen(a), lb = nb ? (size_t)(nb - b) : strlen(b);
+        if (la != lb || strncmp(a, b, la) != 0) {
+            char sa = a[la], sb = b[lb];
+            a[la] = b[lb] = '\0';
+            int ok = strstr(a, "Too much recursion") && strstr(b, "Too much recursion");
+            a[la] = sa;
+            b[lb] = sb;
+            if (!ok) return 0;
+        }
+        if (!na || !nb) return !na && !nb;
+        a = na + 1;
+        b = nb + 1;
+    }
+}
+
+/* Per-engine expected files may only pin how a recursion limit is reported (see read_expected):
+ * each of out/err/code has both NAME.ext.vm and NAME.ext.tree or neither, an err variant names a
+ * RecursionError, the code variants are equal, and the out/err variants differ only on lines that
+ * carry the "Too much recursion" text. NULL if the case is fine (or has none), else what is wrong. */
+static const char *per_engine_problem(const char *base) {
+    static const char *const exts[] = {"out", "err", "code"};
+    int any = 0, recursion = 0;
+    const char *bad = NULL;
+    for (int i = 0; i < 3 && !bad; i++) {
+        char path[2200];
+        snprintf(path, sizeof path, "%s.%s.vm", base, exts[i]);
+        char *v = read_file(path);
+        snprintf(path, sizeof path, "%s.%s.tree", base, exts[i]);
+        char *t = read_file(path);
+        if (v || t) any = 1;
+        snprintf(path, sizeof path, "%s.%s", base, exts[i]);
+        if (!v != !t) bad = "a per-engine file without its other engine's variant";
+        else if (v && file_exists(path)) bad = "both a shared and per-engine expected file";
+        else if (v && i == 2 && atoi(v) != atoi(t)) bad = "the per-engine exit codes differ";
+        else if (v && i < 2 && !differ_only_in_recursion(v, t)) bad = "the per-engine files differ on a line that is not about recursion";
+        if (v && i == 1 && (strstr(v, "RecursionError") || strstr(t, "RecursionError"))) recursion = 1;
+        free(v);
+        free(t);
+    }
+    if (!bad && any && !recursion) bad = "per-engine files, but no RecursionError in an err variant";
+    return bad;
+}
+
 /* Returns 1 if the run passed. */
-static int check_run(const char *name, const char *exe, int stress, const char *base,
+static int check_run(const char *name, const char *exe, int vm, int stress, const char *base,
                      const char *nya_path) {
     char path[2200];
+    const char *problem = per_engine_problem(base);
+    if (problem) {
+        say("FAIL %s [%s%s]\n    %s\n", name, vm ? "vm" : "tree", stress ? " --gc-stress" : "", problem);
+        return 0;
+    }
     snprintf(path, sizeof path, "%s.args", base);
     char *args = read_file(path);
     int add_file = 1;
@@ -172,7 +238,7 @@ static int check_run(const char *name, const char *exe, int stress, const char *
     char in_path[2200];
     snprintf(in_path, sizeof in_path, "%s", path);
 
-    int code = run_program(exe, stress, args_text, add_file, nya_path, has_in, in_path);
+    int code = run_program(exe, vm, stress, args_text, add_file, nya_path, has_in, in_path);
     free(args_text);
 
     char *got_out = read_file(TMP_OUT);
@@ -182,28 +248,28 @@ static int check_run(const char *name, const char *exe, int stress, const char *
     normalize(got_out);
     normalize(got_err);
 
-    snprintf(path, sizeof path, "%s.out", base);
-    char *exp_out = read_file(path);
+    char *exp_out = read_expected(base, "out", vm);
     if (!exp_out) exp_out = strdup("");
     normalize(exp_out);
 
-    snprintf(path, sizeof path, "%s.code", base);
-    char *code_text = read_file(path);
+    char *code_text = read_expected(base, "code", vm);
     int exp_code = code_text ? atoi(code_text) : 0;
     free(code_text);
 
-    snprintf(path, sizeof path, "%s.err", base);
-    char *exp_err = read_file(path);
+    char *exp_err = read_expected(base, "err", vm);
+
+    char tag[40];
+    snprintf(tag, sizeof tag, " [%s%s%s]", vm ? "vm" : "tree", stress ? " " : "", stress ? "--gc-stress" : "");
 
     int ok = 1;
 
     if (code != exp_code) {
         ok = 0;
-        say("FAIL %s%s\n    exit code: expected %d, got %d\n", name, stress ? " [stress]" : "",
+        say("FAIL %s%s\n    exit code: expected %d, got %d\n", name, tag,
                exp_code, code);
     }
     if (strcmp(exp_out, got_out) != 0) {
-        if (ok) say("FAIL %s%s\n", name, stress ? " [stress]" : "");
+        if (ok) say("FAIL %s%s\n", name, tag);
         ok = 0;
         diff_hint("stdout", exp_out, got_out);
     }
@@ -214,7 +280,7 @@ static int check_run(const char *name, const char *exe, int stress, const char *
             char *nl = strchr(line, '\n');
             if (nl) *nl = '\0';
             if (line[0] != '\0' && strstr(got_err, line) == NULL) {
-                if (ok) say("FAIL %s%s\n", name, stress ? " [stress]" : "");
+                if (ok) say("FAIL %s%s\n", name, tag);
                 ok = 0;
                 say("    stderr is missing: %s\n    stderr was: %s\n", line,
                        got_err[0] ? got_err : "(empty)");
@@ -223,7 +289,7 @@ static int check_run(const char *name, const char *exe, int stress, const char *
             line = nl + 1;
         }
     }
-    if (ok) say("PASS %s%s\n", name, stress ? " [stress]" : "");
+    if (ok) say("PASS %s%s\n", name, tag);
 
     free(got_out);
     free(got_err);
@@ -259,13 +325,25 @@ static int needs_gui(const char *base, const char *nya_path) {
 }
 
 int main(int argc, char **argv) {
+    /* --engines tree|vm|both (default both) may stand anywhere after the exe; take it out of argv. */
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--engines") != 0) continue;
+        const char *w = i + 1 < argc ? argv[i + 1] : "";
+        if (strcmp(w, "tree") == 0) runner_engines = ENGINE_TREE;
+        else if (strcmp(w, "vm") == 0) runner_engines = ENGINE_VM;
+        else if (strcmp(w, "both") == 0) runner_engines = ENGINE_TREE | ENGINE_VM;
+        else { fprintf(stderr, "runner: --engines needs tree, vm or both\n"); return 2; }
+        for (int j = i; j + 2 < argc + 1; j++) argv[j] = argv[j + 2];
+        argc -= 2;
+        break;
+    }
     if (argc < 3) {
-        fprintf(stderr, "usage: runner <exe> <cases_dir> [filter | --shard K/N]\n");
+        fprintf(stderr, "usage: runner <exe> <cases_dir> [filter | --shard K/N] [--engines tree|vm|both]\n");
         return 2;
     }
     if (strcmp(argv[2], "--docs") == 0) {
         if (argc < 4 || argc > 5) {
-            fprintf(stderr, "usage: runner <exe> --docs <docs_dir> [<reference_dir>]\n");
+            fprintf(stderr, "usage: runner <exe> --docs <docs_dir> [<reference_dir>] [--engines tree|vm|both]\n");
             return 2;
         }
         return docs_main(argv[1], argv[3], argc > 4 ? argv[4] : NULL);
@@ -359,7 +437,7 @@ int main(int argc, char **argv) {
             snprintf(pend, sizeof pend, "%s.pending", base);
             if (file_exists(pend)) {
                 quiet = 1;
-                int now_passes = check_run(name, exe, 0, base, nya_path);
+                int now_passes = check_run(name, exe, (runner_engines & ENGINE_TREE) == 0, 0, base, nya_path);
                 quiet = 0;
                 if (now_passes) {
                     printf("PENDING-NOW-PASSES %s\n", name);
@@ -369,9 +447,12 @@ int main(int argc, char **argv) {
                 pending++;
                 continue;
             }
-            for (int stress = 0; stress < 2; stress++) {
-                if (check_run(name, exe, stress, base, nya_path)) passed++;
-                else failed++;
+            for (int vm = 0; vm < 2; vm++) {
+                if (!(runner_engines & (vm ? ENGINE_VM : ENGINE_TREE))) continue;
+                for (int stress = 0; stress < 2; stress++) {
+                    if (check_run(name, exe, vm, stress, base, nya_path)) passed++;
+                    else failed++;
+                }
             }
         }
         list_free(&files);

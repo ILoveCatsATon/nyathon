@@ -1,0 +1,11 @@
+{"file":"<input 4>","line":1,"col":33,"span":1,"severity":"error","kind":"IndexError","message":"Index 2 is out of range for a list of length 2.","hint":"","stage":"run"}
+{"file":"<input 4>","line":1,"col":38,"span":1,"severity":"error","kind":"TypeError","message":"Can't use '*' with str and float.","hint":"","stage":"run"}
+{"file":"<input 4>","line":1,"col":40,"span":1,"severity":"error","kind":"AttributeError","message":"list has no attribute 'tau'.","hint":"","stage":"run"}
+{"file":"<input 5>","line":1,"col":32,"span":1,"severity":"error","kind":"IndexError","message":"Index 3 is out of range for a list of length 3.","hint":"","stage":"run"}
+{"file":"<input 5>","line":1,"col":35,"span":1,"severity":"error","kind":"TypeError","message":"Can't use '+' with str and int.","hint":"","stage":"run"}
+{"file":"<input 6>","line":1,"col":28,"span":1,"severity":"error","kind":"AttributeError","message":"list has no attribute 'nope'.","hint":"","stage":"run"}
+{"file":"<input 7>","line":1,"col":30,"span":2,"severity":"error","kind":"ZeroDivisionError","message":"Division by zero.","hint":"","stage":"run"}
+{"file":"<input 8>","line":1,"col":31,"span":4,"severity":"error","kind":"TypeError","message":"half() argument 'x' should be int but got str \"x\".","hint":"","stage":"run"}
+{"file":"<input 8>","line":1,"col":31,"span":4,"severity":"error","kind":"TypeError","message":"half() argument 'x' should be int but got str \"\".","hint":"","stage":"run"}
+{"file":"<input 10>","line":4,"col":22,"span":2,"severity":"error","kind":"ZeroDivisionError","message":"Division by zero.","hint":"","stage":"run"}
+{"file":"<input 11>","line":1,"col":4121,"span":1,"severity":"error","kind":"TypeError","message":"Can't use '+' with str and int.","hint":"","stage":"run"}

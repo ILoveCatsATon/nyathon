@@ -1,0 +1,7 @@
+pass 0 1
+NameError: 'x' is declared but has no value yet.
+pass 0 1
+NameError: 'x' is declared but has no value yet.
+NameError: 'x' is declared but has no value yet.
+repeat 1
+NameError: 'x' is declared but has no value yet.

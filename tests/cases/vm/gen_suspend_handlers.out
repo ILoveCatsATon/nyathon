@@ -1,0 +1,16 @@
+x 1 y 1 x 2 y 2
+from x
+from y
+z 1
+main still handles outer
+z 2
+z re-raised z
+main handles again outer
+in always
+always resumed
+after always parked
+paused in catch
+closing always
+closed
+0 0! 1
+done 2000

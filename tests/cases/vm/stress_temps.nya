@@ -1,0 +1,29 @@
+# Temporaries that hold fresh objects while other calls allocate (pins GC marking of VM registers).
+think f(x):
+    cat a = [x, x + 1, x * 2]
+    bring_back a
+
+think g(y):
+    cat b = [y] * 3
+    bring_back len(b) + y
+
+think h(z):
+    cat c = []
+    for i in 0..<z % 5:
+        c.append(i * z)
+    bring_back c
+
+cat total = 0
+cat keep = []
+for n in 0..<200:
+    cat row = [f(n), g(n + 1), {"k" + str(n % 7): h(n)}]
+    total = (total + row[0][2] + row[1] + len(row[2]["k" + str(n % 7)])) % 1000003
+    keep.append(row) if n % 50 == 0
+purr(total)
+purr(len(keep), keep[1][0], keep[3][2])
+cat s = 0
+cat i = 0
+while i < 200:
+    s += len([i, [i, i], {i: [i]}, (i, str(i))]) * (i % 3)
+    i += 1
+purr(s)

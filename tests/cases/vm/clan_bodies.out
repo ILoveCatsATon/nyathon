@@ -1,0 +1,8 @@
+yes 7
+20 [0, 2, 4] 3 {"a": 1, "bb": 2} 102 meow!
+50 [0, 2, 4] 6 102
+21 50
+5 10 100 Level.HIGH(x=3)
+defined
+caught: Index 5 is out of range for a list of length 3.
+1

@@ -783,6 +783,7 @@ typedef struct {
     int total, failed, skipped; /* skipped: gui examples on a build without a gui backend */
     FILE *report;
     bool gc_stress;
+    bool use_vm;
 } ExState;
 
 static void report_fail(FILE *report, int *failed, const char *key, const char *input, const char *want,
@@ -812,11 +813,12 @@ static char *indent4(const char *s) {
     return r;
 }
 
-int help_check_repl_text(FILE *report, const char *name, const char *text, bool gc_stress, int *total) {
+int help_check_repl_text(FILE *report, const char *name, const char *text, bool gc_stress, bool use_vm, int *total) {
     int failed = 0;
     Interp I;
     interp_init(&I);
     I.gc_stress = gc_stress;
+    I.use_vm = use_vm;
     char marker;
     I.stack_base = PLAT_STACK_HERE(marker); /* runs on the 64 MB interpreter thread (main.c) */
     I.stack_limit = (size_t)56 * 1024 * 1024;
@@ -898,11 +900,11 @@ static void run_entry_examples(ExState *st, const HelpEntry *e) {
             if (strncmp(p, "nya> ", 5) == 0) st->skipped++;
         return;
     }
-    st->failed += help_check_repl_text(st->report, e->key, e->text, st->gc_stress, &st->total);
+    st->failed += help_check_repl_text(st->report, e->key, e->text, st->gc_stress, st->use_vm, &st->total);
 }
 
-int help_run_examples_ex(FILE *report, bool gc_stress) {
-    ExState st = {0, 0, 0, report, gc_stress};
+int help_run_examples_ex(FILE *report, bool gc_stress, bool use_vm) {
+    ExState st = {0, 0, 0, report, gc_stress, use_vm};
     const HelpEntry *const tabs[] = {help_core, help_methods, help_topics, help_mods1, help_mods2};
     for (size_t t = 0; t < sizeof tabs / sizeof tabs[0]; t++)
         for (const HelpEntry *e = tabs[t]; e->key; e++) run_entry_examples(&st, e);
@@ -915,7 +917,7 @@ int help_run_examples_ex(FILE *report, bool gc_stress) {
     return st.failed;
 }
 
-int help_run_examples(FILE *report) { return help_run_examples_ex(report, false); }
+int help_run_examples(FILE *report) { return help_run_examples_ex(report, false, false); }
 
 /* --help-json: the keyword list, the module names and every table entry, for the VS Code extension. */
 void help_export_json(FILE *out) {

@@ -1,0 +1,4 @@
+HISS! TypeError: Can't compare str and int with '>'.
+  Line: 3
+  Column: 54
+comprehension_error_position.nya:3  in <main>

@@ -1,0 +1,7 @@
+HISS! ValueError: Expected 2 values to unpack but got 1.
+  Line: 7
+  Column: 17
+    7 |     for a, b in rows:
+      |                 ^^^^
+error_positions_main.nya:12  in <main>
+error_positions_main.nya:7  in total()

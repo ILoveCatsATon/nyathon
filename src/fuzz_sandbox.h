@@ -19,7 +19,7 @@
  *
  * Budgets: Interp.fuzz_steps_left counts eval_expr/exec_stmt/call entries down; Interp.fuzz_bytes_left is
  * the most live GC bytes. Running out raises the uncatchable ERR_INTERRUPT (like Ctrl+C), so investigate/catch
- * in a loop cannot keep the program alive. 0 means unlimited. */
+ * in a loop cannot keep the program alive. 0 means unlimited. A task stack costs 250 steps per MB reserved (fuzz_charge in zoom.c). */
 #ifndef NYA_FUZZ_SANDBOX_H
 #define NYA_FUZZ_SANDBOX_H
 
@@ -59,6 +59,15 @@ static inline bool fuzz_step(Interp *I) {
     if (I->fuzz_steps_left > 0 && --I->fuzz_steps_left == 0) return fuzz_budget_raise(I);
     if (I->fuzz_bytes_left && I->bytes > I->fuzz_bytes_left) return fuzz_budget_raise(I);
     return true;
+}
+
+/* Costs `n` steps at once (a task's stack reserve, a big copy): the budget ends at the next safe point. Both engines
+ * create tasks through the same code, so they are charged alike. */
+static inline void fuzz_charge(Interp *I, int64_t n) {
+    if (I->fuzz_steps_left > 0 && !I->fuzz_over) {
+        if (n >= I->fuzz_steps_left) I->fuzz_over = true;
+        else I->fuzz_steps_left -= n;
+    }
 }
 
 #define FUZZ_REFUSE(I, what) return fuzz_refuse((I), (what))

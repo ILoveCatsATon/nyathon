@@ -902,38 +902,33 @@ static bool sink_set(Interp *I, Value dst, Value v) {
     return table_set(I, &AS_SET(dst)->t, v, V_VOID);
 }
 
-/* Evaluates the operand of a `*x` item and checks it can be walked. */
-static bool spread_source(Interp *I, Node *star, Value *sq) {
-    if (!eval_expr(I, star->as.bin.a, sq)) return false;
-    if (!is_iterable(*sq)) {
+/* `*v` in a list/tuple/set literal: checks v can be walked and adds its items to dst (rooted by
+ * the caller). */
+bool spread_into(Interp *I, Node *star, Value v, Value dst, bool to_set) {
+    if (!call_spread_check(I, star, v)) return false;
+    Sink sink = to_set ? sink_set : sink_list;
+    Iter iter;
+    if (!iter_begin(I, v, star, &iter)) return false;
+    bool ok = true;
+    Value item;
+    int r = 0;
+    while (ok && (r = iter_next(I, &iter, &item)) == 1) {
         I->cur_node = star;
-        return nya_raise(I, ERR_TYPE, "Can't spread a value of type %s with '*'.",
-                         value_type_name(*sq));
+        ok = sink(I, dst, item);
     }
-    return true;
+    bool early = !(ok && r <= 0);
+    if (ok && r < 0) ok = false;
+    if (!iter_end(I, &iter, early)) ok = false;
+    return ok;
 }
 
-/* Adds every item of a list/tuple/set literal (with *spreads) to dst. dst is
- * rooted by the caller. */
 static bool fill_items(Interp *I, NodeList *items, Value dst, Sink sink) {
     for (int i = 0; i < items->count; i++) {
         Node *it = items->items[i];
         Value v;
         if (it->kind == N_STARRED) {
-            if (!spread_source(I, it, &v)) return false;
-            Iter iter;
-            if (!iter_begin(I, v, it, &iter)) return false;
-            bool ok = true;
-            Value item;
-            int r = 0;
-            while (ok && (r = iter_next(I, &iter, &item)) == 1) {
-                I->cur_node = it;
-                ok = sink(I, dst, item);
-            }
-            bool early = !(ok && r <= 0);
-            if (ok && r < 0) ok = false;
-            if (!iter_end(I, &iter, early)) ok = false;
-            if (!ok) return false;
+            if (!eval_expr(I, it->as.bin.a, &v)) return false;
+            if (!spread_into(I, it, v, dst, sink == sink_set)) return false;
         } else {
             if (!eval_expr(I, it, &v)) return false;
             I->cur_node = it;
@@ -941,6 +936,20 @@ static bool fill_items(Interp *I, NodeList *items, Value dst, Sink sink) {
         }
     }
     return true;
+}
+
+bool dict_merge_into(Interp *I, Node *kn, Value m, ObjDict *d) {
+    if (!IS_DICT(m)) {
+        I->cur_node = kn;
+        return nya_raise(I, ERR_TYPE, "'**' needs a dict, got %s.", value_type_name(m));
+    }
+    bool ok = true;
+    ROOT(I, m);
+    Table *t = &AS_DICT(m)->t;
+    for (int j = 0; j < t->count && ok; j++)
+        if (!t->entries[j].deleted) ok = table_set(I, &d->t, t->entries[j].key, t->entries[j].value);
+    UNROOT(I, 1);
+    return ok;
 }
 
 static bool eval_dict_literal(Interp *I, Node *n, Value *out) {
@@ -953,17 +962,7 @@ static bool eval_dict_literal(Interp *I, Node *n, Value *out) {
         if (!vn) { /* **mapping */
             Value m;
             if (!(ok = eval_expr(I, kn->as.bin.a, &m))) break;
-            if (!IS_DICT(m)) {
-                I->cur_node = kn;
-                ok = nya_raise(I, ERR_TYPE, "'**' needs a dict, got %s.", value_type_name(m));
-                break;
-            }
-            ROOT(I, m);
-            Table *t = &AS_DICT(m)->t;
-            for (int j = 0; j < t->count && ok; j++)
-                if (!t->entries[j].deleted)
-                    ok = table_set(I, &d->t, t->entries[j].key, t->entries[j].value);
-            UNROOT(I, 1);
+            ok = dict_merge_into(I, kn, m, d);
         } else {
             Value k, v;
             if (!(ok = eval_expr(I, kn, &k))) break;
@@ -1068,7 +1067,7 @@ static bool eval_comp(Interp *I, Node *n, Value *out) {
             return nya_raise(I, ERR_TYPE, "Can't loop over %s.", value_type_name(first));
         }
         ROOT(I, first);
-        bool ok = genexp_new(I, n, first, out);
+        bool ok = genexp_new(I, n, NULL, first, out);
         UNROOT(I, 1);
         return ok;
     }

@@ -1,0 +1,6 @@
+cat rounds = 0
+for i in range(3):
+    investigate:
+        adopt flaky
+    catch ZeroDivisionError:
+        purr("failed", i)

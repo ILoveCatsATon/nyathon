@@ -220,6 +220,8 @@ static void run_program_block(const char *path, const Block *b, const char *inpu
     int is_error = b->kind == B_ERROR;
     char *want = xstrdup(expect);
     trim_nl(want);
+    for (int vm = 0; vm < 2; vm++) {
+    if (!(runner_engines & (vm ? ENGINE_VM : ENGINE_TREE))) continue;
     int ok = 1;
     for (int stress = 0; stress < 2 && ok; stress++) {
         /* every run gets its own fresh working folder */
@@ -231,10 +233,14 @@ static void run_program_block(const char *path, const Block *b, const char *inpu
             ok = 0;
             break;
         }
-        const char *plain[] = { "example.nya", NULL };
-        const char *gcs[] = { "--gc-stress", "example.nya", NULL };
+        const char *av[5];
+        int na = 0;
+        if (!vm) av[na++] = "--tree";
+        if (stress) av[na++] = "--gc-stress";
+        av[na++] = "example.nya";
+        av[na] = NULL;
         char *out, *err;
-        RunResult rr = run_in(&sb, stress ? gcs : plain, input, &out, &err);
+        RunResult rr = run_in(&sb, av, input, &out, &err);
         int code = rr.exit_code;
         sandbox_destroy(&sb);
         char why[2200] = "";
@@ -246,7 +252,7 @@ static void run_program_block(const char *path, const Block *b, const char *inpu
         trim_nl(got);
         if (!why[0] && strcmp(want, got) != 0) {
             ok = 0;
-            fail_block(path, b, stress ? "(under --gc-stress)" : NULL);
+            fail_block(path, b, stress ? (vm ? "(vm, under --gc-stress)" : "(under --gc-stress)") : (vm ? "(vm)" : NULL));
             diff_hint(is_error ? "stderr" : "stdout", want, got);
         } else if (why[0]) {
             ok = 0;
@@ -258,6 +264,7 @@ static void run_program_block(const char *path, const Block *b, const char *inpu
         free(err);
     }
     if (ok) passed++;
+    }
     free(want);
 }
 
@@ -286,6 +293,8 @@ static void run_check_block(const char *path, const Block *b) {
 }
 
 static void run_repl_block(const char *path, const Block *b) {
+    for (int vm = 0; vm < 2; vm++) {
+    if (!(runner_engines & (vm ? ENGINE_VM : ENGINE_TREE))) continue;
     int ok = 1;
     for (int stress = 0; stress < 2 && ok; stress++) {
         Sandbox sb;
@@ -296,10 +305,15 @@ static void run_repl_block(const char *path, const Block *b) {
             ok = 0;
             break;
         }
-        const char *plain[] = { "--repl-check", "example.repl", NULL };
-        const char *gcs[] = { "--gc-stress", "--repl-check", "example.repl", NULL };
+        const char *av[6];
+        int na = 0;
+        if (!vm) av[na++] = "--tree";
+        if (stress) av[na++] = "--gc-stress";
+        av[na++] = "--repl-check";
+        av[na++] = "example.repl";
+        av[na] = NULL;
         char *out, *err;
-        RunResult rr = run_in(&sb, stress ? gcs : plain, "", &out, &err);
+        RunResult rr = run_in(&sb, av, "", &out, &err);
         sandbox_destroy(&sb);
         if (!rr.started || rr.timed_out || rr.exit_code != 0) {
             ok = 0;
@@ -312,6 +326,7 @@ static void run_repl_block(const char *path, const Block *b) {
         free(err);
     }
     if (ok) passed++;
+    }
 }
 
 static int adjacent_kind(Block *bl, int n, int i, Kind k) {

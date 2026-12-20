@@ -1,0 +1,14 @@
+2 3 3
+3 1
+[23, 23, 23]
+5
+42
+outer(inner(3))
+8 [4, 4]
+74
+Mochi 3
+6
+15
+3
+missing KeyError: Key "second" isn't in the dict.
+TypeError: Can't unpack a value of type list by key.

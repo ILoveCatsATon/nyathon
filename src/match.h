@@ -17,4 +17,8 @@ ExecStatus exec_match(Interp *I, Node *n, Value *ret, const char **label);
 /* N_MATCH as an expression: the value of the chosen `=>` arm, or MatchError. *out unrooted. */
 bool eval_match(Interp *I, Node *n, Value *out);
 
+
+/* MatchError "No case matched <subject>." at the match expression n; always false. */
+bool match_no_case(Interp *I, Node *n, Value subj);
+
 #endif

@@ -1,0 +1,11 @@
+HISS! IndexError: Index 9 is out of range for a list of length 3.
+
+  Line: 48
+  Column: 29
+
+    48 |     cat bad: int = [1, 2, 3][scale]
+       |                             ^
+
+  Traceback (most recent call last):
+clan_bodies.nya:58  in <main>
+clan_bodies.nya:48  in <field default>

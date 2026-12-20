@@ -36,7 +36,7 @@ typedef struct Value {
 typedef enum {
     OBJ_STR, OBJ_LIST, OBJ_TUPLE, OBJ_DICT, OBJ_SET, OBJ_RANGE, OBJ_FUNCTION,
     OBJ_NATIVE, OBJ_BOUND, OBJ_CLAN, OBJ_INSTANCE, OBJ_ENV, OBJ_ITER, OBJ_FILE, OBJ_GENERATOR, OBJ_PROPERTY,
-    OBJ_BREED, OBJ_VARIANT, OBJ_MODULE, OBJ_HANDLE, OBJ_ZOOM
+    OBJ_BREED, OBJ_VARIANT, OBJ_MODULE, OBJ_HANDLE, OBJ_ZOOM, OBJ_CODE
 } ObjType;
 
 struct Obj {
@@ -68,6 +68,7 @@ typedef struct ObjGenerator ObjGenerator;
 typedef struct ObjModule ObjModule;
 typedef struct ObjHandle ObjHandle;   /* handle.h */
 typedef struct ObjZoom ObjZoom;       /* zoom.h */
+typedef struct ObjCode ObjCode;       /* code.h */
 typedef struct HandleType HandleType; /* handle.h */
 typedef struct Arena Arena;
 
@@ -136,6 +137,7 @@ struct ObjFunction {
     size_t src_len;
     ObjClan *owner; /* the clan whose body defined this method (NULL for plain functions) */
     ObjModule *module; /* the module whose code this is (NULL before the first module exists) */
+    ObjCode *code;     /* bytecode, compiled on first call (NULL until then; always NULL under --tree) */
 };
 
 struct ObjNative {

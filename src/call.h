@@ -3,6 +3,7 @@
 #define NYA_CALL_H
 
 #include "interp.h"
+#include "modules.h"
 
 /* Calls any callable. argv is rooted by the caller; kwargs may be NULL.
  * The call site (frame line/col, error position) is I->cur_node. false = error raised. */
@@ -20,6 +21,16 @@ ObjFunction *function_new(Interp *I, Node *decl, ObjEnv *closure);
  * one call frame named after f at `site`, runs the body in f's module and file, then the frame's defers
  * and the `-> T` check, pops the frame. *out is unrooted. Used by call_function and by zoom calls. */
 bool call_function_body(Interp *I, ObjFunction *f, ObjEnv *env, Node *site, Value *out);
+
+/* Binds the arguments of a call of f into `slots` (the call env's slots, or a VM register window
+ * for a function whose env does not escape); I->env is already the call's env. Errors are raised at
+ * `site`. */
+bool bind_args(Interp *I, ObjFunction *f, Value *slots, const char *fname, int argc, Value *argv,
+               ObjDict *kwargs, Node *site);
+
+/* run_body's halves around the body (call.c describes them); the VM runs the body in between. */
+void call_body_enter(Interp *I, ObjFunction *f, Node *site, ModuleSwap *sw);
+bool call_body_leave(Interp *I, ObjFunction *f, bool ok, Value *ret, const ModuleSwap *sw);
 
 /* Pushes a CallFrame (grows the array); the caller pops it by restoring I->nframes. `name` and
  * `file` must outlive the call. */

@@ -1,0 +1,110 @@
+# The order everything runs in when errors unwind: defers (at the end of their call), catch
+# blocks, always blocks, and an error raised by an always block replacing the one in flight.
+cat trace = []
+think mark(name):
+    trace.append(name)
+    purr("  " + name)
+
+think inner(n):
+    defer mark("inner defer " + str(n))
+    investigate:
+        mark("inner body " + str(n))
+        if n == 1:
+            hiss ValueError("from inner " + str(n))
+        mark("inner body done " + str(n))
+    always:
+        mark("inner always " + str(n))
+    mark("inner after " + str(n))
+    bring_back n
+
+think middle(n):
+    defer mark("middle defer " + str(n))
+    investigate:
+        mark("middle body " + str(n))
+        cat v = inner(n)
+        mark("middle got " + str(v))
+    catch ValueError as e:
+        mark("middle caught " + e.message)
+        hiss KeyError("rethrown")
+    always:
+        mark("middle always " + str(n))
+        investigate:
+            hiss IndexError("inside always")
+        catch IndexError as ie:
+            mark("always caught " + ie.message)
+    bring_back "middle done"
+
+think top(n):
+    investigate:
+        mark("outer body " + str(n))
+        bring_back middle(n)
+    catch KeyError as k:
+        mark("outer caught " + k.message)
+        bring_back "recovered"
+    always:
+        mark("outer always " + str(n))
+
+purr("no error:")
+purr(top(0))
+purr("error:")
+purr(top(1))
+
+# a hiss in an always replaces the error in flight; a bare hiss re-raises the handled one
+think replace():
+    investigate:
+        investigate:
+            hiss ValueError("first")
+        always:
+            mark("replace always")
+            hiss KeyError("second")
+    catch ValueError as v:
+        mark("wrong: " + v.message)
+    catch KeyError as k:
+        mark("right: " + k.message)
+
+think reraise():
+    investigate:
+        investigate:
+            hiss ValueError("original")
+        catch ValueError:
+            mark("reraise catch")
+            hiss
+        always:
+            mark("reraise always")
+    catch Error as e:
+        mark("reraise outer " + e.message)
+
+purr("replace:")
+replace()
+purr("reraise:")
+reraise()
+
+# the catch type is evaluated only when the earlier clauses did not take the error
+think pick(kind):
+    investigate:
+        if kind == 0:
+            hiss ValueError("v")
+        if kind == 1:
+            hiss KeyError("k")
+        hiss IndexError("i")
+    catch ValueError | KeyError as e:
+        bring_back "vk " + e.message
+    catch IndexError as e:
+        bring_back "i " + e.message
+    always:
+        mark("pick always " + str(kind))
+
+purr(pick(0))
+purr(pick(1))
+purr(pick(2))
+purr(len(trace))
+
+# an error nothing catches, out of a function with a defer and an always: same traceback in both
+think boom(n):
+    defer mark("boom defer")
+    investigate:
+        hiss ValueError("uncaught " + str(n))
+    always:
+        mark("boom always")
+
+boom(7)

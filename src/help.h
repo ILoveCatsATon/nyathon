@@ -30,12 +30,12 @@ bool help_native(Interp *I, int argc, Value *argv, ObjDict *kwargs, Value *out);
  * Interp, through repl_eval; prints each failure and `N examples, F failed` to `report`.
  * Returns F. Must run on a big C stack (main.c runs it on the interpreter thread). */
 int help_run_examples(FILE *report);
-int help_run_examples_ex(FILE *report, bool gc_stress);
+int help_run_examples_ex(FILE *report, bool gc_stress, bool use_vm);
 
 /* Runs every `nya> ` example of `text` in ONE fresh Interp (shared state, same parsing and comparison rules as
  * the help examples). Failure lines read `FAIL <name>: nya> <first input line>`; adds the number checked to
  * *total and returns the number failed. Must run on a big C stack. Used by --help-examples and --repl-check. */
-int help_check_repl_text(FILE *report, const char *name, const char *text, bool gc_stress, int *total);
+int help_check_repl_text(FILE *report, const char *name, const char *text, bool gc_stress, bool use_vm, int *total);
 
 /* --help-json: {"keywords":[..],"modules":[..],"entries":[{"key","sig" or null,"text"},..]} + newline. */
 void help_export_json(FILE *out);

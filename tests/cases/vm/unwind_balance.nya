@@ -1,0 +1,45 @@
+# Errors that unwind a stack full of half-built temporaries, pending defers and a sort key
+# callback, many times over, leave the interpreter exactly as before: a fresh recursion to the
+# limit reaches the same depth afterwards, and every defer ran in order.
+cat log = []
+
+think good(x):
+    bring_back x
+
+think bad(y):
+    hiss ValueError("bad " + str(y))
+
+think note(n):
+    log.append(n)
+
+think level(n):
+    defer note(n)
+    if n == 0:
+        # the failing call is inside a sort key, which a native called back into
+        bring_back sorted([3, 1, 2], key=kitten(v): 10 + [good(v), bad(v)][1])
+    bring_back n + [level(n - 1), good(n)][0]
+
+think run():
+    investigate:
+        level(40)
+    catch ValueError as e:
+        bring_back e.message
+    bring_back "no error"
+
+think depth(n):
+    investigate:
+        bring_back depth(n + 1)
+    catch RecursionError:
+        bring_back n
+
+cat before = depth(1)
+cat last = ""
+for k in range(5000):
+    log = []
+    last = run()
+cat after = depth(1)
+
+purr(last)
+purr(log)
+purr(before == after)
+purr(after)

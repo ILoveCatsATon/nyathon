@@ -1,0 +1,35 @@
+1
+inner always a
+outer always a
+defer a
+closed
+never started
+got 1
+inner always c
+outer always c
+defer c
+after c
+inner always e
+outer always e
+defer e
+inner always d
+outer always d
+defer d
+[1, 1]
+f again 2
+inner always f
+outer always f
+defer f
+i1
+["o1", "o2"]
+o1 i1
+["o2"]
+start 1
+noisy closed
+o2 closed nothing
+genexp 10
+noisy closed
+after genexp
+h0 h1
+g0
+allocated 3000

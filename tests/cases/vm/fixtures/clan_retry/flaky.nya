@@ -1,0 +1,11 @@
+cat base = 10
+
+think twice(n: int = base * 2) -> int:
+    bring_back n * 2
+
+clan Pet:
+    cat age: int = base + 1
+    cat tags: list = [t for t in ["a", "b"]]
+
+purr("flaky running", Pet().age, twice())
+purr(1 // 0)

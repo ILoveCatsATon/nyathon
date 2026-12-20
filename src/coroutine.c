@@ -17,7 +17,9 @@
 #include "errors.h"
 #include "gc.h"
 #include "methods.h"
+#include "object.h"
 #include "types.h"
+#include "vm.h"
 
 static Interp *g_resume_interp; /* the interpreter being resumed (single thread) */
 
@@ -63,8 +65,15 @@ void coro_ctx_mark(Interp *I, const CoroCtx *c) {
 }
 
 bool gen_new(Interp *I, ObjFunction *fn, ObjEnv *env, Value *out) {
+    ObjCode *code = vm_enabled(I) ? vm_code_for(I, fn) : NULL; /* compiling may collect: before g exists */
+    if (vm_enabled(I) && !code) return false; /* the stack ran out while compiling: RecursionError raised */
     ObjGenerator *g = (ObjGenerator *)gc_alloc_obj(I, sizeof(ObjGenerator), OBJ_GENERATOR);
     g->state = GEN_NEW;
+    if (code) {
+        g->code = code;
+        g->win = vm_window_new(code);
+        g->ip = -1;
+    }
     g->name = fn->decl->as.func.name;
     g->fn = fn;
     g->file = fn->file;
@@ -82,16 +91,27 @@ bool gen_new(Interp *I, ObjFunction *fn, ObjEnv *env, Value *out) {
     return true;
 }
 
-bool genexp_new(Interp *I, Node *n, Value first_iter, Value *out) {
+bool genexp_new(Interp *I, Node *n, ObjCode *code, Value first_iter, Value *out) {
+    /* a frame generator runs in its comprehension env from the start (genexp_run makes it on the
+     * first resume): a child of the enclosing env */
+    ObjEnv *env = code ? env_new(I, I->env, n->as.comp.local_count) : I->env;
+    ROOT(I, V_OBJ(env));
     ObjGenerator *g = (ObjGenerator *)gc_alloc_obj(I, sizeof(ObjGenerator), OBJ_GENERATOR);
+    UNROOT(I, 1);
     g->state = GEN_NEW;
     g->name = "<genexp>";
     g->file = I->cur_file;
     g->genexp = n;
-    g->env = I->env; /* the enclosing env (kept alive by the env chain until g marks it) */
+    g->env = env; /* fiber: the enclosing env (kept alive by the env chain until g marks it) */
     g->first_iter = first_iter;
+    if (code) {
+        g->code = code;
+        g->win = vm_window_new(code);
+        g->win[0] = first_iter; /* the code's register 0 */
+        g->ip = -1;
+    }
     g->dropped = V_VOID;
-    g->own.env = I->env;
+    g->own.env = env;
     g->own.handling = V_VOID;
     g->own.cur_file = I->cur_file;
     g->own.cur_src = I->cur_src;
@@ -143,7 +163,7 @@ bool gen_drop(Interp *I, Value v) {
     return true;
 }
 
-int gen_next(Interp *I, ObjGenerator *g, Value *out) {
+int gen_resume_begin(Interp *I, ObjGenerator *g) {
     Node *site = I->cur_node;
     if (g->state == GEN_DONE) return 0;
     if (g->state == GEN_RUNNING) {
@@ -154,7 +174,7 @@ int gen_next(Interp *I, ObjGenerator *g, Value *out) {
         recursion_error(I);
         return -1;
     }
-    if (!g->coro) {
+    if (!g->code && !g->coro) {
         /* abandoned generators hold stacks until a collection frees them */
         if (I->gen_live >= (I->next_gen_gc > 128 ? I->next_gen_gc : 128)) {
             gc_collect(I);
@@ -197,21 +217,13 @@ int gen_next(Interp *I, ObjGenerator *g, Value *out) {
     }
     g->ndefers = 0;
     g->dropped = V_VOID;
-
-    coro_ctx_save(I, &g->caller);
-    coro_ctx_load(I, &g->own);
-    g->caller_gen = I->running_gen;
-    I->running_gen = g;
     g->state = GEN_RUNNING;
-    g_resume_interp = I;
-    plat_coro_resume(g->coro);
+    return 1;
+}
 
-    /* back on the resumer's stack */
-    bool finished = plat_coro_finished(g->coro);
-    coro_ctx_save(I, &g->own);
-    coro_ctx_load(I, &g->caller);
-    I->running_gen = g->caller_gen;
-    g->caller_gen = NULL;
+int gen_resume_end(Interp *I, ObjGenerator *g, int status, Value *out) {
+    g->status = status;
+    bool finished = status != 1;
     if (!finished) { /* the entries above this generator's frame are its own defers */
         int base = I->ndefers;
         while (base > 0 && I->defers[base - 1].frame >= I->nframes) base--;
@@ -232,15 +244,44 @@ int gen_next(Interp *I, ObjGenerator *g, Value *out) {
         free(g->defers);
         g->defers = NULL;
         g->ndefers = 0;
-        plat_coro_free(g->coro);
-        g->coro = NULL;
-        I->gen_live--;
+        if (g->coro) {
+            plat_coro_free(g->coro);
+            g->coro = NULL;
+            I->gen_live--;
+        }
+        free(g->win); /* every slot in it was closed on the way out */
+        g->win = NULL;
         g->state = GEN_DONE;
-        return g->status == 0 ? 0 : -1;
+        return status == 0 ? 0 : -1;
     }
     g->state = GEN_PAUSED;
     *out = g->dropped;
     return 1;
+}
+
+/* Switches to a fiber generator's stack until its body drops a value or ends: its outcome (as g->status). */
+static int gen_fiber_run(Interp *I, ObjGenerator *g) {
+    coro_ctx_save(I, &g->caller);
+    coro_ctx_load(I, &g->own);
+    g->caller_gen = I->running_gen;
+    I->running_gen = g;
+    g_resume_interp = I;
+    plat_coro_resume(g->coro);
+
+    /* back on the resumer's stack */
+    bool finished = plat_coro_finished(g->coro);
+    coro_ctx_save(I, &g->own);
+    coro_ctx_load(I, &g->caller);
+    I->running_gen = g->caller_gen;
+    g->caller_gen = NULL;
+    return finished ? g->status : 1;
+}
+
+int gen_next(Interp *I, ObjGenerator *g, Value *out) {
+    int r = gen_resume_begin(I, g);
+    if (r <= 0) return r;
+    /* a frame generator runs right here, on the resumer's stack (VM code resumes it in its own loop) */
+    return gen_resume_end(I, g, g->code ? vm_gen_resume(I, g) : gen_fiber_run(I, g), out);
 }
 
 void gen_mark(Interp *I, ObjGenerator *g) {
@@ -255,18 +296,24 @@ void gen_mark(Interp *I, ObjGenerator *g) {
         coro_ctx_mark(I, &g->own);
     }
     for (int i = 0; i < g->ndefers; i++) gc_mark_obj(I, (Obj *)g->defers[i].env);
+    gc_mark_obj(I, (Obj *)g->code);
+    if (g->win && g->state != GEN_RUNNING) /* while running, its VM frame marks the window */
+        for (int r = 0; r < g->code->nregs; r++) gc_mark_value(I, g->win[r]);
 }
 
 void gen_kill(Interp *I, ObjGenerator *g) {
     NYA_ASSERT(g->state != GEN_RUNNING);
+    /* ParkedErrors live on the stack (or in the window) about to be freed: read them first */
+    for (ParkedError *p = g->own.parked; p;) {
+        ParkedError *next = p->next;
+        nya_free_tb(p->tb, p->ntb);
+        I->parked_live--;
+        p = next;
+    }
+    g->own.parked = NULL;
+    free(g->win);
+    g->win = NULL;
     if (g->coro) {
-        /* ParkedErrors live on the stack about to be freed: read them first */
-        for (ParkedError *p = g->own.parked; p;) {
-            ParkedError *next = p->next;
-            nya_free_tb(p->tb, p->ntb);
-            I->parked_live--;
-            p = next;
-        }
         plat_coro_free(g->coro);
         g->coro = NULL;
         I->gen_live--;

@@ -53,6 +53,7 @@ static void leaks_after_collect(bool stress) {
 static void free_all_kills(void) {
     Interp I;
     interp_init(&I);
+    I.use_vm = false; /* fiber generators: the VM keeps its generators in registers, not parked fibers */
     const char *src =
         "think held():\n    investigate:\n        hiss ValueError(\"x\")\n    catch ValueError:\n"
         "        drop 1\n        drop 2\n"

@@ -1,0 +1,3 @@
+10
+caught inside: Too much recursion inside the generator 'walk'.
+20

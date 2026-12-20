@@ -1,0 +1,4 @@
+TypeError: f() takes 1 argument but got 2.
+NameError: 'boom' was never declared.
+Undefined variable 'f'.
+Undefined variable 'g'.

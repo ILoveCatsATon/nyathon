@@ -1,0 +1,47 @@
+# Generators driven inside zoomies tasks: one made outside every task and shared by two tasks,
+# one paused across each wait_for of its loop, a generator expression, and one left by scratch.
+adopt zoomies
+
+think squares(n):
+    for i in range(n):
+        drop i * i
+
+cat shared = squares(6)
+
+zoom think worker(secs):
+    cat got = []
+    repeat 3:
+        got.append(next(shared))
+        wait_for zoomies.sleep(secs)
+    bring_back got
+
+zoom think local(n):
+    cat total = 0
+    for s in squares(n):
+        wait_for zoomies.sleep(0.005)
+        total += s
+    bring_back total
+
+think noisy():
+    investigate:
+        drop 1
+        drop 2
+    always:
+        purr("noisy closed")
+
+zoom think early():
+    for x in noisy():
+        wait_for zoomies.sleep(0.001)
+        purr("early got", x)
+        scratch
+    bring_back "early done"
+
+zoom think main():
+    cat r = wait_for zoomies.gather(worker(0.01), worker(0.05), local(4))
+    purr(r)
+    purr(list(x * 10 for x in squares(3)))
+    purr(wait_for early())
+    bring_back "main done"
+
+purr(zoomies.run(main()))
+purr(next(shared, "shared used up"))

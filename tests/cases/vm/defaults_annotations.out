@@ -1,0 +1,14 @@
+11
+21 6
+[1, 2, 4] [2, 3, 5]
+caught: Index 2 is out of range for a list of length 2.
+7
+xx ab
+caught: typed() argument 'n' should be int but got str "2".
+caught: typed() argument 's' should be str but got int 5.
+caught: wrong_return() should bring back int but brought back str "text".
+1 0
+caught: pick() argument 'c' should be Oops | Fine but got int 5.
+caught: Oops() argument 'code' should be int but got str "x".
+app error: app
+value error: value

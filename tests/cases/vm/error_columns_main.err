@@ -1,0 +1,12 @@
+HISS! ZeroDivisionError: Division by zero.
+
+  Line: 7
+  Column: 43
+
+    7 |     bring_back base + scale(xs[i + 1], k) // (k - 2)
+      |                                           ^^
+
+  Traceback (most recent call last):
+error_columns_main.nya:17  in <main>
+error_columns_main.nya:12  in walk()
+error_columns_main.nya:7  in norm()

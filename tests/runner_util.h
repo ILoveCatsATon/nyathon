@@ -64,6 +64,11 @@ void abs_path(const char *path, char *out, size_t cap);
 RunResult run_process(const char *exe, const char *const *args, const char *cwd, const char *in_path,
                       const char *out_path, const char *err_path, int timeout_sec);
 
+/* Which engines a run covers (--engines): bit 1 the tree-walker, bit 2 the VM (the default engine; the tree-walker runs with --tree). Default both. */
+#define ENGINE_TREE 1
+#define ENGINE_VM 2
+extern int runner_engines;
+
 /* Docs mode: runner EXE --docs DOCS_DIR [REFERENCE_DIR]. Returns the process exit code. */
 int docs_main(const char *exe, const char *docs_dir, const char *reference_dir);
 

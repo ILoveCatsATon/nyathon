@@ -596,7 +596,8 @@ const char *value_type_name(Value v) {
     case OBJ_FILE: return "file";
     case OBJ_ITER: return "iterator";
     case OBJ_GENERATOR: return "generator";
-    case OBJ_ENV: return "internal";
+    case OBJ_ENV:
+    case OBJ_CODE: return "internal";
     }
     return "object";
 }
@@ -860,6 +861,7 @@ static bool repr_rec(Interp *I, Value v, Buf *out, ReprCtx *c) {
         buf_appendf(out, "<generator %s>", ((ObjGenerator *)o)->name);
         return true;
     case OBJ_ENV:
+    case OBJ_CODE:
     case OBJ_ITER: buf_append(out, "<iterator>", 10); return true;
     }
     return true;

@@ -1,0 +1,6 @@
+HISS! ValueError: boom 2
+  Line: 69
+  Column: 9
+    69 |         hiss ValueError("boom {i}")
+comprehension_scoping.nya:71  in <main>
+comprehension_scoping.nya:69  in boom()

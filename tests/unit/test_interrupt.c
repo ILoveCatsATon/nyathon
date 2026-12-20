@@ -48,19 +48,28 @@ static ReplStatus go(Interp *I, const char *src) {
     return repl_eval(I, src, strlen(src), &code);
 }
 
+static uintptr_t top_stack_base; /* I->stack_base at the top level (each in-loop VM frame charges it) */
+
 /* After every case: the interpreter is back at a clean top level and still works. */
 static void clean_after(Interp *I) {
     CHECK_INT(g_nya_interrupt, 0);
     CHECK(!I->has_error);
     CHECK_INT(I->nframes, 0);
+    CHECK_INT(I->vm_nframes, 0);
+    CHECK_INT(I->nroots, 0);
+    CHECK_INT(I->ndefers, 0);
+    CHECK_INT(I->parked_live, 0);
+    CHECK_INT((long long)I->stack_base, (long long)top_stack_base);
     CHECK_INT(go(I, "1 + 1\n"), REPL_OK);
 }
 
-static void run(bool stress) {
+static void run(bool stress, bool vm) {
     Interp I;
     interp_init(&I);
     I.gc_stress = stress;
+    I.use_vm = vm;
     interp_ensure_init(&I);
+    top_stack_base = I.stack_base;
     setg(&I, "_ctrl_c", V_OBJ(native_new(&I, "_ctrl_c", nat_ctrl_c, 0, 0)));
     setg(&I, "_log", V_OBJ(native_new(&I, "_log", nat_log, 1, 1)));
 
@@ -186,6 +195,28 @@ static void run(bool stress) {
     CHECK_INT(go(&I, "_log(next(g2))\n_log(next(g2))\n"), REPL_OK);
     CHECK_STR(logbuf, "2|3");
 
+    /* through a chain of generators resuming each other (on the VM: frames in one loop), paused
+     * inside catch and always blocks: every level's always runs, innermost first */
+    const char *chain = "think g(n):\n    investigate:\n        if n == 0:\n            investigate:\n"
+                        "                hiss ValueError(\"x\")\n            catch ValueError:\n"
+                        "                drop 0\n                while awake:\n                    _ctrl_c()\n"
+                        "        else:\n            drop from g(n - 1)\n    always:\n        _log(n)\n";
+    char src[1024];
+    snprintf(src, sizeof src, "%sfor x in g(3):\n    _log(\"got\")\n", chain);
+    CHECK_INT(go(&I, src), REPL_INTERRUPTED);
+    CHECK_STR(logbuf, "got|0|1|2|3");
+    clean_after(&I);
+    /* the interrupt in the loop body while the chain is paused: closing it unwinds every level */
+    snprintf(src, sizeof src, "%sfor x in g(3):\n    _ctrl_c()\n", chain);
+    CHECK_INT(go(&I, src), REPL_INTERRUPTED);
+    CHECK_STR(logbuf, "0|1|2|3");
+    clean_after(&I);
+    /* the same driven by next() from a function with a defer */
+    snprintf(src, sizeof src, "%sthink f():\n    defer _log(\"d\")\n    cat it = g(2)\n    next(it)\n    next(it)\nf()\n", chain);
+    CHECK_INT(go(&I, src), REPL_INTERRUPTED);
+    CHECK_STR(logbuf, "0|1|2|d");
+    clean_after(&I);
+
     /* a clan hook called back from a native is a safe point too */
     /* `cnt += 1` makes no call, so only the entry poll of the second hook call can stop the sort at 1 */
     CHECK_INT(go(&I, "cat cnt = 0\nclan K:\n    cat n: int\n    think operator <(o):\n        pride cnt\n"
@@ -195,6 +226,37 @@ static void run(bool stress) {
     CHECK_STR(logbuf, "");
     CHECK_INT(go(&I, "_log(cnt)\n"), REPL_OK);
     CHECK_STR(logbuf, "1");
+    clean_after(&I);
+
+    /* an interrupt in a loop under a stack of calls with defers, always blocks and a sort key
+     * callback pending: everything unwinds in order and the interpreter is back where it was */
+    CHECK_INT(go(&I, "1 + 1\n"), REPL_OK);
+    int nframes = I.nframes, nroots = I.nroots, ndefers = I.ndefers;
+    uintptr_t stack_base = I.stack_base; /* each in-loop VM frame charges it, unwinding gives it back */
+    CHECK_INT(go(&I, "think f(n):\n    defer _log(\"d\" + str(n))\n    investigate:\n"
+                     "        if n == 0:\n            while awake:\n                _ctrl_c()\n"
+                     "        f(n - 1)\n    always:\n        _log(\"a\" + str(n))\n"
+                     "cat r = sorted([1], key=kitten(x): f(3))\n"),
+              REPL_INTERRUPTED);
+    CHECK_STR(logbuf, "a0|d0|a1|d1|a2|d2|a3|d3");
+    CHECK_INT(I.nframes, nframes);
+    CHECK_INT(I.nroots, nroots);
+    CHECK_INT(I.ndefers, ndefers);
+    CHECK_INT((long long)I.stack_base, (long long)stack_base);
+    clean_after(&I);
+
+    /* the same with a catch around it that must not take the interrupt, and a catch body that was
+     * running when the next interrupt arrives */
+    CHECK_INT(go(&I, "think g(n):\n    investigate:\n        investigate:\n            hiss ValueError(\"x\")\n"
+                     "        catch ValueError:\n            while awake:\n                _ctrl_c()\n"
+                     "        always:\n            _log(\"a\" + str(n))\n    catch Error:\n        _log(\"never\")\n"
+                     "g(1)\n"),
+              REPL_INTERRUPTED);
+    CHECK_STR(logbuf, "a1");
+    CHECK_INT(I.nframes, nframes);
+    CHECK_INT(I.nroots, nroots);
+    CHECK_INT(I.ndefers, ndefers);
+    CHECK_INT((long long)I.stack_base, (long long)stack_base);
     clean_after(&I);
 
     /* two interrupts in a row each work */
@@ -207,8 +269,10 @@ static void run(bool stress) {
 }
 
 static void run_tests(void) {
-    run(false);
-    run(true);
+    run(false, false);
+    run(true, false);
+    run(false, true);
+    run(true, true);
 }
 
 UNIT_MAIN()

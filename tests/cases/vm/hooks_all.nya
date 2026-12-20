@@ -1,0 +1,81 @@
+# Every hook a clan can have, once each, called from VM code and from C (len, in, for, sort, dict keys).
+clan Bag:
+    cat items = []
+    think born(*xs):
+        myself.items = list(xs)
+    think to_string() => "Bag{myself.items}"
+    think length() => len(myself.items)
+    think contains(x) => x in myself.items
+    think hash() => len(myself.items)
+    think iterate():
+        for x in myself.items:
+            drop x
+    think call(x, *rest):
+        myself.items.append(x)
+        bring_back len(myself.items)
+    think operator +(o) => Bag(*myself.items, *o.items)
+    think operator -(o) => Bag(*[x for x in myself.items if x not in o.items])
+    think operator *(k) => Bag(*(myself.items * k))
+    think operator /(k) => len(myself.items) / k
+    think operator //(k) => len(myself.items) // k
+    think operator %(k) => len(myself.items) % k
+    think operator **(k) => len(myself.items) ** k
+    think operator ==(o) => myself.items == o.items
+    think operator <(o) => len(myself.items) < len(o.items)
+    think operator -() => Bag(*myself.items[::-1])
+    think operator [](i) => myself.items[i]
+    think operator []=(i, v):
+        myself.items[i] = v
+
+    @property
+    think size() => len(myself.items)
+
+    @size.setter
+    think size(n):
+        myself.items = myself.items[:n]
+
+cat a = Bag(1, 2, 3)
+cat b = Bag(3, 4)
+purr(a, str(b), repr(a))
+purr(len(a), 2 in a, 9 in a, 9 not in a)
+purr(hash(a) == hash(Bag(7, 8, 9)))
+purr([x * 2 for x in a], list(b), sum(a), max(a))
+purr(a(10), a.size)
+purr(a + b)
+purr(a - b)
+purr(b * 2)
+purr(a / 2, a // 2, a % 3, a ** 2)
+purr(a == a, a == b, a != b)
+purr(b < a, a < b, a > b, a <= b, a >= b)
+purr(-b)
+purr(a[0], a[-1])
+a[0] = 99
+purr(a)
+a.size = 2
+purr(a.size, a)
+a += b
+purr(a)
+purr(sorted([a, b, Bag()]))
+purr({a: "a"}[a])
+cat s = {Bag(1), Bag(2)}
+purr(len(s))
+
+clan Countdown:
+    cat n = 0
+    think born(n):
+        myself.n = n
+    think next():
+        if myself.n == 0:
+            hiss StopIteration()
+        myself.n -= 1
+        bring_back myself.n + 1
+purr(list(Countdown(3)), next(Countdown(2)))
+
+clan Base:
+    think hello() => "base hello"
+    think twice(x) => x * 2
+clan Derived(Base):
+    think hello() => "derived and " + elder.hello()
+    think twice(x) => elder.twice(x) + 1
+    think who() => [myself.hello(), myself.twice(4), [elder.twice(y) for y in [1, 2]]]
+purr(Derived().who())

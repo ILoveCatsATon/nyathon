@@ -499,3 +499,43 @@ buf_reserve realloc (f-string, join), list item arrays, value_repr's 1608-byte R
 | strings | 4.28 | 1.25 | 3.41 |
 
 worst ratio: 3.61 (generators)
+
+## 2026-12-20 1.2.0 final
+
+| benchmark | nyathon s | python s | ratio |
+|---|---|---|---|
+| closures | 1.90 | 1.18 | 1.60 |
+| dicts | 3.24 | 1.49 | 2.17 |
+| fib | 3.13 | 1.97 | 1.59 |
+| generators | 1.68 | 1.37 | 1.22 |
+| lists | 0.98 | 1.49 | 0.65 |
+| loop_global | 1.03 | 2.36 | 0.43 |
+| loop_local | 1.77 | 2.70 | 0.65 |
+| methods | 5.56 | 1.92 | 2.90 |
+| nbody | 5.04 | 2.13 | 2.37 |
+| sort | 2.76 | 1.88 | 1.47 |
+| strings | 3.13 | 1.34 | 2.33 |
+
+worst ratio: 2.90 (methods)
+
+## 2026-12-20 Speed 2: the bytecode VM (analysis)
+
+The VM is the default engine in 1.2.0; the 1.1.0 tree-walker (`--tree`) is the baseline here. Same machine and method as the 1.1.0 final run (best of 5, nothing else running). The table compares the two engines on the same build in alternating runs (tree, VM, tree, VM; best of 5 each), so both columns come from one session; each cell is the lower of the two rounds. The Python ratios are not from these runs: they are the "1.2.0 final" record above.
+
+| benchmark | tree-walker s | VM s |
+|---|---|---|
+| closures | 2.17 | 1.79 |
+| dicts | 4.16 | 3.13 |
+| fib | 4.90 | 2.99 |
+| generators | 4.69 | 1.62 |
+| lists | 2.15 | 0.94 |
+| loop_global | 1.48 | 1.01 |
+| loop_local | 3.56 | 1.75 |
+| methods | 6.15 | 5.33 |
+| nbody | 6.18 | 4.85 |
+| sort | 2.73 | 2.69 |
+| strings | 4.69 | 3.03 |
+
+Reading the numbers: the VM is no slower than the tree-walker on any of the 11 and clearly faster on 10. On sort it is ahead by only about 2 percent (2.69 s in both rounds against 2.73 and 2.76 s), inside the 3 percent noise rule, so sort is level. The biggest wins are generators (4.69 s to 1.62 s; a generator is now a paused frame, so there is no stack switch) and loops and calls over local names (registers instead of environment slots). Start-up is 9.1 ms against Python's 37.8 ms (the tree-walker: 9.5 ms).
+
+Against Python (the ratios of the "1.2.0 final" record), still slower: closures 1.60, dicts 2.17, fib 1.59, generators 1.22, methods 2.90, nbody 2.37, sort 1.47, strings 2.33; faster: lists 0.65, loop_global 0.43, loop_local 0.65. These are the Speed 3 targets: string building (the per-`{i}` `ReprCtx` allocation and result buffers), dictionary operations, method calls and calls into C builtins from compiled code, and specialised instructions for the common integer and float operations. The goal for Speed 3 is every benchmark under 1.0x Python.

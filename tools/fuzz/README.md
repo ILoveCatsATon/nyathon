@@ -1,12 +1,13 @@
 # Nyathon fuzzing
 
-Three libFuzzer targets around the `NYA_FUZZ` sandbox build (see `src/fuzz_sandbox.h`):
+Four libFuzzer targets around the `NYA_FUZZ` sandbox build (see `src/fuzz_sandbox.h`):
 
 | target       | what it does with each input                              |
 | ------------ | --------------------------------------------------------- |
 | `fuzz_parse` | lex + parse (`fuzz_run_source` mode 0)                     |
 | `fuzz_check` | lex + parse + resolve, the `--check` pipeline (mode 1)     |
 | `fuzz_run`   | runs the program (mode 2), output discarded                |
+| `fuzz_diff`  | runs the program on a fresh tree-walker and a fresh VM interpreter; aborts if stdout, stderr or the exit code differ |
 
 The sandbox makes every outside-world function (files, network, processes, ...) refuse and ends runaway
 programs with step and byte budgets. Even so, **generated programs run only in the Linux VM, as the
@@ -17,11 +18,12 @@ unprivileged user `fuzz`, in a throw-away folder. Never run a fuzz binary on Win
 In the Linux VM (Arch, clang with compiler-rt, 1 CPU), as the user `nya` (passwordless `sudo`), from the repo folder:
 
 ```sh
-sh tools/fuzz/build.sh                       # build-libfuzzer/fuzz_parse, fuzz_check, fuzz_run (clang, ASan+UBSan, -Werror)
+sh tools/fuzz/build.sh                       # build-libfuzzer/fuzz_parse, fuzz_check, fuzz_run, fuzz_diff (clang, ASan+UBSan, -Werror)
 C=$(sh tools/fuzz/make_corpus.sh)            # seed corpus into a fresh folder, printed as the last line
 sh tools/fuzz/hunt.sh parse 7200 "$C"        # 2 h
 sh tools/fuzz/hunt.sh check 10800 "$C"       # 3 h
 sh tools/fuzz/hunt.sh run 28800 "$C"         # 8 h
+sh tools/fuzz/hunt.sh diff 1800 "$C/run"     # engine differences, from the run corpus (a corpus folder from tar -xJf corpus-1.0.tar.xz)
 ```
 
 One target at a time (one CPU). Each hunt prints its folder, `/home/fuzz/hunt/hunt.XXXXXX`, which holds the
@@ -76,3 +78,23 @@ sh tools/fuzz/hunt.sh run 3600 "$C/run"
   Everything else (heap, globals, stack-buffer-overflow, UBSan) is still checked.
 - `nyathon.dict` holds every keyword of the lexer table (`KEYWORDS` in `src/lexer.c`), every operator, and some
   literals and layout snippets. libFuzzer dictionaries only know `\\`, `\"` and `\xNN` escapes.
+
+## The differential target (`fuzz_diff`)
+
+`fuzz_diff.c` runs each input twice in one process, on a fresh tree-walker `Interp` and then a fresh VM `Interp`,
+and calls `abort()` naming the first differing stream (exit code, stdout, stderr). The interpreter keeps no
+process-global state that carries over between the two runs (the file header lists each global and why); so there
+is no fork. Not counted as a difference: two stderr texts that both are a RecursionError report (`HISS! RecursionError`)
+with the same text before it (the engines word the report, its hint and its traceback repeat count differently; stdout
+and the exit code must still match); a run that a step or byte budget ended (the engines count steps differently; a run
+where only one engine hit the budget is logged); the one generator case where the tree-walker stops at its generator stack and the VM goes on, if the tree stdout is a prefix of the VM stdout; a program whose tree-walker output differs from run to
+run (none expected: the fuzz build fixes the random seed and the clock).
+
+`make fuzz-check` builds `build-fuzz/fuzz_diff_selftest` (the same file with `-DFUZZ_DIFF_SELFTEST`: fifteen fixed
+checks, printing `selftest: 15/15`; totals of compared and skipped inputs print at exit) and runs it after the sandbox cases.
+Like every fuzz binary, run it only in the Linux VM as the user `fuzz`:
+
+```sh
+make FUZZ=1 build-fuzz/fuzz_diff_selftest   # ASan+UBSan, same flags as fuzz-check
+sudo -u fuzz ./build-fuzz/fuzz_diff_selftest </dev/null
+```

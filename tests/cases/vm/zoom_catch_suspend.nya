@@ -1,0 +1,51 @@
+# A zoom task that pauses inside a catch body (and inside an always block) keeps the error it
+# handles while another task runs, raises and catches errors of its own; resumed, its bare hiss
+# re-raises its own error, and its registers are still its own. The waiting is task against task
+# (no timing), so the order is the same every run.
+adopt zoomies
+
+zoom think waiter(tag, gate):
+    cat local = tag * 2
+    investigate:
+        hiss ValueError(tag)
+    catch ValueError as e:
+        wait_for gate
+        purr(tag, "resumed in catch with", e.message, local)
+        investigate:
+            hiss
+        catch ValueError as again:
+            purr(tag, "bare hiss gave", again.message)
+        hiss
+    always:
+        wait_for zoomies.sleep(0.001)
+        purr(tag, "always runs after a second pause")
+
+zoom think noisy(n):
+    for i in range(n):
+        investigate:
+            hiss KeyError("k" + str(i))
+        catch KeyError as e:
+            wait_for zoomies.sleep(0.001)
+            purr("noisy caught", e.message)
+    investigate:
+        investigate:
+            hiss IndexError("deep")
+        always:
+            wait_for zoomies.sleep(0.001)
+            purr("noisy inner always")
+    catch IndexError as e:
+        purr("noisy outer caught", e.message)
+    bring_back "noisy done"
+
+zoom think main():
+    cat gate = zoomies.spawn(noisy(3))
+    cat a = zoomies.spawn(waiter("a", gate))
+    cat c = zoomies.spawn(waiter("c", gate))
+    for t in [a, c]:
+        investigate:
+            wait_for t
+        catch ValueError as e:
+            purr("main got", e.message)
+    bring_back wait_for gate
+
+purr(zoomies.run(main()))

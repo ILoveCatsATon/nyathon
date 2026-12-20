@@ -1,0 +1,49 @@
+HISS! RecursionError: Too much recursion (more than 3000 calls deep).
+  Check that your recursive function has a case where it stops.
+
+  Line: 12
+  Column: 13
+
+    12 |     cat t = twelve(n, a, b, c, d, e, f, g, h, i, j, k)
+       |             ^^^^^^
+
+  Traceback (most recent call last):
+nested_frames.nya:25  in <main>
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+    ... (the line above repeats 6 more times)
+nested_frames.nya:14  in level()
+nested_frames.nya:9  in by_level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+    ... (the line above repeats 6 more times)
+nested_frames.nya:14  in level()
+nested_frames.nya:9  in by_level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+    ... (the line above repeats 6 more times)
+nested_frames.nya:14  in level()
+nested_frames.nya:9  in by_level()
+    ... 2935 more calls ...
+nested_frames.nya:14  in level()
+nested_frames.nya:9  in by_level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+    ... (the line above repeats 6 more times)
+nested_frames.nya:14  in level()
+nested_frames.nya:9  in by_level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+    ... (the line above repeats 6 more times)
+nested_frames.nya:14  in level()
+nested_frames.nya:9  in by_level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+nested_frames.nya:15  in level()
+    ... (the line above repeats 4 more times)
+nested_frames.nya:12  in level()

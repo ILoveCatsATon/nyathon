@@ -21,6 +21,15 @@
 #include "ustr.h"
 #include "fuzz_sandbox.h"
 
+/* The fuzz build reads fixed clocks (wall and monotonic), so two runs of one program print the same times (the differential target). */
+#ifdef NYA_FUZZ
+#define nya_now() 1700000000.0
+#define nya_monotonic() 1000.0
+#else
+#define nya_now() plat_now()
+#define nya_monotonic() plat_monotonic()
+#endif
+
 #define FN(name) \
     static bool name(Interp *I, Value self, int argc, Value *argv, ObjDict *kwargs, Value *out)
 
@@ -117,7 +126,7 @@ static bool resolve_time(Interp *I, const char *fq, const char *pname, Value tv,
                          int64_t *secs, TimeInfo *ti) {
     int64_t t;
     if (IS_UNDEF(tv) || IS_VOID(tv)) {
-        t = (int64_t)floor(plat_now());
+        t = (int64_t)floor(nya_now());
     } else if (IS_INT(tv)) {
         t = tv.as.i;
     } else {
@@ -175,25 +184,25 @@ FN(t_utc) {
 
 FN(t_now) {
     BIND0("time.now");
-    *out = V_FLOAT(plat_now());
+    *out = V_FLOAT(nya_now());
     return true;
 }
 
 FN(t_now_ms) {
     BIND0("time.now_ms");
-    *out = V_INT((int64_t)floor(plat_now() * 1000.0));
+    *out = V_INT((int64_t)floor(nya_now() * 1000.0));
     return true;
 }
 
 FN(t_monotonic) {
     BIND0("time.monotonic");
-    *out = V_FLOAT(plat_monotonic());
+    *out = V_FLOAT(nya_monotonic());
     return true;
 }
 
 FN(t_perf_counter) {
     BIND0("time.perf_counter");
-    *out = V_FLOAT(plat_monotonic());
+    *out = V_FLOAT(nya_monotonic());
     return true;
 }
 
@@ -220,7 +229,7 @@ FN(t_elapsed) {
     BIND("time.elapsed", 1, "start");
     double s;
     if (!arg_num(I, "time.elapsed", "start", a[0], &s)) return false;
-    *out = V_FLOAT(plat_now() - s);
+    *out = V_FLOAT(nya_now() - s);
     return true;
 }
 
@@ -478,7 +487,7 @@ static const HandleType STOPWATCH_TYPE;
 FN(sw_elapsed) {
     SW_SELF("Stopwatch.elapsed");
     BIND0("Stopwatch.elapsed");
-    *out = V_FLOAT(plat_monotonic() - sw_of(self)->start);
+    *out = V_FLOAT(nya_monotonic() - sw_of(self)->start);
     return true;
 }
 
@@ -486,7 +495,7 @@ FN(sw_lap) {
     SW_SELF("Stopwatch.lap");
     BIND0("Stopwatch.lap");
     Stopwatch *w = sw_of(self);
-    double now = plat_monotonic();
+    double now = nya_monotonic();
     *out = V_FLOAT(now - w->lap);
     w->lap = now;
     return true;
@@ -496,13 +505,13 @@ FN(sw_reset) {
     SW_SELF("Stopwatch.reset");
     BIND0("Stopwatch.reset");
     Stopwatch *w = sw_of(self);
-    w->start = w->lap = plat_monotonic();
+    w->start = w->lap = nya_monotonic();
     *out = V_VOID;
     return true;
 }
 
 static bool sw_repr(Interp *I, Value self, Buf *out) {
-    buf_appendf(out, "<Stopwatch %.2fs>", plat_monotonic() - sw_of(self)->start);
+    buf_appendf(out, "<Stopwatch %.2fs>", nya_monotonic() - sw_of(self)->start);
     return true;
 }
 
@@ -516,7 +525,7 @@ FN(t_stopwatch) {
     NYA_ASSERT(c);
     Stopwatch *w = malloc(sizeof *w);
     if (!w) buf_oom();
-    w->start = w->lap = plat_monotonic();
+    w->start = w->lap = nya_monotonic();
     return handle_new(I, c, w, out);
 }
 

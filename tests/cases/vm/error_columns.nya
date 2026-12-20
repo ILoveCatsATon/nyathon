@@ -1,0 +1,2 @@
+# REPL session (stdin): runtime errors inside nested expressions in called functions, each
+# reported with its line and column (one JSON record per error in the .err).

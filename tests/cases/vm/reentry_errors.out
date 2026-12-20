@@ -1,0 +1,17 @@
+caught: third item 9
+3
+[1, 3, 5, 9]
+caught: no negative money: -5
+3 cents
+[1 cents, 2 cents]
+caught: unlucky
+caught a TypeError
+inner defer 3
+inner defer 2
+outer always
+outer defer
+caught: two
+3628800 [1, 2, 3]
+exiter defer 3
+exiter defer 2
+always ran

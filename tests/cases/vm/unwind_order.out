@@ -1,0 +1,43 @@
+no error:
+  outer body 0
+  middle body 0
+  inner body 0
+  inner body done 0
+  inner always 0
+  inner after 0
+  inner defer 0
+  middle got 0
+  middle always 0
+  always caught inside always
+  middle defer 0
+  outer always 0
+middle done
+error:
+  outer body 1
+  middle body 1
+  inner body 1
+  inner always 1
+  inner defer 1
+  middle caught from inner 1
+  middle always 1
+  always caught inside always
+  middle defer 1
+  outer caught rethrown
+  outer always 1
+recovered
+replace:
+  replace always
+  right: second
+reraise:
+  reraise catch
+  reraise always
+  reraise outer original
+  pick always 0
+vk v
+  pick always 1
+vk k
+  pick always 2
+i i
+31
+  boom always
+  boom defer

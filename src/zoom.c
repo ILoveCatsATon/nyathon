@@ -21,12 +21,14 @@
 #include "common.h"
 #include "coroutine.h"
 #include "errors.h"
+#include "fuzz_sandbox.h"
 #include "gc.h"
 #include "handle.h"
 #include "methods.h"
 #include "modules.h"
 #include "object.h"
 #include "platform.h"
+#include "vm.h"
 
 void (*zoom_test_hook)(Interp *I, ZoomEvent ev, const ZoomTask *t);
 
@@ -78,6 +80,7 @@ struct ZoomTask {
     DeferEntry *defers;             /* its pending defers while paused; `frame` is relative to frame_base */
     int ndefers, defers_cap;
     int frame_base, defer_base;     /* where its frames/defers start on the shared lists while it runs */
+    VMStack vm;                     /* paused: its own VM frame and register stacks; running: the loop's (vm_stack_swap) */
     int cancel_kind;                /* 0, ERR_CANCEL, ERR_INTERRUPT or ERR_EXIT; sticky once set */
     int cancel_code;                /* the exit code for ERR_EXIT */
     TaskOutcome oc;                 /* DONE: how it ended */
@@ -238,6 +241,7 @@ static ZoomTask *task_new(Interp *I, ZoomLoop *L, ObjZoom *z, Node *site) {
     ObjFunction *fn = z->fn;
     t->own.env = z->env;
     t->own.handling = V_VOID;
+    t->vm.first_cap = 2048; /* a small first chunk of registers: most tasks are shallow */
     t->own.cur_file = fn->file;
     t->own.cur_src = fn->src;
     t->own.cur_src_len = fn->src_len;
@@ -310,11 +314,13 @@ static void task_cancel(ZoomLoop *L, ZoomTask *t, int kind, int code) {
     }
 }
 
+/* Every task gets the signal once per strength: a task created or started after this pass copies stop_kind (task_new),
+ * so a signal that is not stronger than stop_kind adds nothing and must not rescan (each cancelled task finishing
+ * with the signal calls here again: a rescan each time made cancelling N tasks quadratic). */
 static void loop_cancel_all(ZoomLoop *L, int kind, int code) {
-    if (signal_rank(kind) > signal_rank(L->stop_kind)) {
-        L->stop_kind = kind;
-        L->stop_code = code;
-    }
+    if (signal_rank(kind) <= signal_rank(L->stop_kind)) return;
+    L->stop_kind = kind;
+    L->stop_code = code;
     for (int i = 0; i < L->ntasks; i++) task_cancel(L, L->tasks[i], kind, code);
 }
 
@@ -412,8 +418,27 @@ static size_t task_reserve(const ZoomLoop *L, const ZoomTask *t) {
     return t == L->main ? MAIN_TASK_RESERVE : PLAT_CORO_RESERVE;
 }
 
+/* On the VM a spawned task gets the main task's big C stack: a generator chain that a builtin drives
+ * (`sum(walk(n - 1))`) recurses in C on the VM, where the tree-walker gives every generator a stack of
+ * its own, so only a big stack lets it go as deep inside a task (the 3000-call limit) as on the tree.
+ * The stack is address space, committed on demand. A frame the loop pushes is charged that much more
+ * (vm_call_scale), so plain recursion still stops where the small stack would have stopped it. */
 static bool task_stack_new(Interp *I, ZoomTask *t) {
     size_t reserve = task_reserve(I->loop, t);
+    t->vm.call_scale = 1;
+    if (I->use_vm && reserve < MAIN_TASK_RESERVE) {
+        t->vm.call_scale = MAIN_TASK_RESERVE / reserve;
+        reserve = MAIN_TASK_RESERVE;
+    }
+#ifdef NYA_FUZZ
+    /* The coroutine stack is the expensive part of a task (address space the sanitizers track: ~1 ms for a 16 MB VM
+     * stack). Charge 250 steps per MB reserved, and once the budget is spent reserve nothing: the program is
+     * ending anyway, and thousands of queued tasks would each pay for a stack before reaching a safe point. */
+    if (I->fuzz_over) return false;
+    fuzz_charge(I, (int64_t)(reserve * 250 / ((size_t)1024 * 1024)));
+#endif
+    /* ASan frames are bigger: a VM task needs twice the room for the same 3000-call depth. */
+    if (NYA_ASAN && I->use_vm) reserve *= 2;
     t->coro = plat_coro_new(task_entry, t, reserve);
     if (!t->coro) { /* out of stacks: free the abandoned generator stacks once and retry */
         gc_collect(I);
@@ -464,6 +489,7 @@ static void task_finalize(Interp *I, ZoomLoop *L, ZoomTask *t) {
     free(t->own.roots);
     t->own = (CoroCtx){0};
     t->caller = (CoroCtx){0};
+    vm_stack_free(&t->vm);
     free(t->frames);
     t->frames = NULL;
     t->nframes = t->frames_cap = 0;
@@ -513,9 +539,16 @@ static void task_resume(Interp *I, ZoomLoop *L, ZoomTask *t) {
             return;
         }
         if (!task_stack_new(I, t)) {
-            I->cur_node = t->site;
-            nya_raise(I, ERR_VALUE, "Couldn't start the task '%s': too many tasks are running.",
-                      zoom_name(t->zoom));
+#ifdef NYA_FUZZ
+            if (I->fuzz_over) /* a spent budget ends the run like fuzz_step: uncatchable; loop_signal then cancels the other tasks before they reserve a stack */
+                raise_signal(I, ERR_INTERRUPT, 0);
+            else
+#endif
+            {
+                I->cur_node = t->site;
+                nya_raise(I, ERR_VALUE, "Couldn't start the task '%s': too many tasks are running.",
+                          zoom_name(t->zoom));
+            }
             t->oc.ok = false;
             t->frame_base = I->nframes;
             t->defer_base = I->ndefers;
@@ -527,6 +560,7 @@ static void task_resume(Interp *I, ZoomLoop *L, ZoomTask *t) {
     frames_restore(I, t);
     coro_ctx_save(I, &t->caller);
     coro_ctx_load(I, &t->own);
+    vm_stack_swap(I, &t->vm);
     t->saved_gen = I->running_gen;
     I->running_gen = NULL;
     t->state = TASK_RUNNING;
@@ -538,6 +572,7 @@ static void task_resume(Interp *I, ZoomLoop *L, ZoomTask *t) {
     bool finished = plat_coro_finished(t->coro);
     coro_ctx_save(I, &t->own);
     coro_ctx_load(I, &t->caller);
+    vm_stack_swap(I, &t->vm);
     I->running_gen = t->saved_gen;
     t->saved_gen = NULL;
     L->current = NULL;
@@ -602,6 +637,7 @@ void zoom_loop_mark(Interp *I) {
         gc_mark_obj(I, (Obj *)t->zoom);
         gc_mark_value(I, t->oc.result);
         if (t->oc.has_err) gc_mark_value(I, t->oc.err.error);
+        vm_stack_mark(I, &t->vm); /* the task's own while paused, the loop's while it runs */
         if (t->state == TASK_DONE) continue;
         if (t->state == TASK_RUNNING) { /* its own state is live in the interpreter */
             coro_ctx_mark(I, &t->caller);

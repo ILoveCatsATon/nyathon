@@ -22,6 +22,7 @@
 #include "modules.h"
 #include "object.h"
 #include "types.h"
+#include "vm.h"
 #include "fuzz_sandbox.h"
 
 /* ---- function objects ---- */
@@ -245,12 +246,18 @@ static bool check_param(Interp *I, ObjFunction *f, Node *t, Value v, const char 
     return type_error(I, t, v, fname, pname, site);
 }
 
-static bool check_annotations(Interp *I, ObjFunction *f, ObjEnv *env, const char *fname,
+static bool check_annotations(Interp *I, ObjFunction *f, Value *slots, const char *fname,
                               Node *site);
 
-/* Binds args into the new env (I->env is already the env). */
-static bool bind_args(Interp *I, ObjFunction *f, ObjEnv *env, const char *fname, int argc,
-                      Value *argv, ObjDict *kwargs, Node *site) {
+/* The VM binds a register-mode call straight into its registers (slots is not I->env->slots).
+ * Defaults and annotations are evaluated by the tree-walker against the env, so the env gets a
+ * copy of the bound values first (and the registers get back what a default wrote). */
+static void slots_sync(Interp *I, Value *from, Value *to, int n) {
+    if (from != to) memcpy(to, from, (size_t)n * sizeof(Value));
+}
+
+bool bind_args(Interp *I, ObjFunction *f, Value *slots, const char *fname, int argc, Value *argv,
+               ObjDict *kwargs, Node *site) {
     Node *d = f->decl;
     NodeList *ps = &d->as.func.params;
     if (!kwargs && argc == ps->count) { /* plain `f(a, b)` into `think f(x, y)`: every parameter is a
@@ -261,11 +268,11 @@ static bool bind_args(Interp *I, ObjFunction *f, ObjEnv *env, const char *fname,
         for (k = 0; k < argc; k++) {
             Node *p = ps->items[k];
             if (p->as.param.kind != 0) break;
-            env->slots[p->as.param.slot] = argv[k];
+            slots[p->as.param.slot] = argv[k];
         }
         if (k == argc) {
             I->cur_node = site;
-            return check_annotations(I, f, env, fname, site);
+            return check_annotations(I, f, slots, fname, site);
         }
     }
     int npos = 0, required = 0;
@@ -290,7 +297,7 @@ static bool bind_args(Interp *I, ObjFunction *f, ObjEnv *env, const char *fname,
     for (int i = 0; i < ps->count && bound < argc; i++) {
         Node *p = ps->items[i];
         if (p->as.param.kind != 0) break;
-        env->slots[p->as.param.slot] = argv[bound++];
+        slots[p->as.param.slot] = argv[bound++];
     }
     if (bound < argc && !varp) {
         if (required == npos)
@@ -301,13 +308,13 @@ static bool bind_args(Interp *I, ObjFunction *f, ObjEnv *env, const char *fname,
     }
     if (varp) {
         ObjTuple *t = tuple_new(I, argc - bound); /* items start void */
-        env->slots[varp->as.param.slot] = V_OBJ(t);
+        slots[varp->as.param.slot] = V_OBJ(t);
         for (int i = bound; i < argc; i++) t->items[i - bound] = argv[i];
     }
     ObjDict *extra = NULL;
     if (kwp) {
         extra = dict_new(I);
-        env->slots[kwp->as.param.slot] = V_OBJ(extra);
+        slots[kwp->as.param.slot] = V_OBJ(extra);
     }
     if (kwargs) {
         for (int j = 0; j < kwargs->t.count; j++) {
@@ -323,10 +330,10 @@ static bool bind_args(Interp *I, ObjFunction *f, ObjEnv *env, const char *fname,
                 }
             }
             if (hit) {
-                if (!IS_UNDEF(env->slots[hit->as.param.slot]))
+                if (!IS_UNDEF(slots[hit->as.param.slot]))
                     return nya_raise(I, ERR_TYPE, "%s() got multiple values for argument '%s'.",
                                      fname, key);
-                env->slots[hit->as.param.slot] = e->value;
+                slots[hit->as.param.slot] = e->value;
             } else if (extra) {
                 if (!table_set(I, &extra->t, e->key, e->value)) return false;
             } else {
@@ -349,7 +356,7 @@ static bool bind_args(Interp *I, ObjFunction *f, ObjEnv *env, const char *fname,
     /* missing arguments: defaults are evaluated now, in this call's env */
     for (int i = 0; i < ps->count; i++) {
         Node *p = ps->items[i];
-        if (p->as.param.kind != 0 || !IS_UNDEF(env->slots[p->as.param.slot])) continue;
+        if (p->as.param.kind != 0 || !IS_UNDEF(slots[p->as.param.slot])) continue;
         if (!p->as.param.def) {
             I->cur_node = site;
             return nya_raise(I, ERR_TYPE, "%s() is missing argument '%s'.", fname,
@@ -364,23 +371,30 @@ static bool bind_args(Interp *I, ObjFunction *f, ObjEnv *env, const char *fname,
             I->cur_src_len = f->src_len;
         }
         call_frame_push(I, fname, f->file, site); /* errors in a default show the callee frame */
-        bool dok = eval_expr(I, p->as.param.def, &v);
+        slots_sync(I, slots, I->env->slots, d->as.func.local_count);
+        bool dok = vm_eval(I, p->as.param.def, &v);
+        slots_sync(I, I->env->slots, slots, d->as.func.local_count);
         I->nframes--;
         module_leave(I, &sw);
         if (!dok) return false;
-        env->slots[p->as.param.slot] = v;
+        slots[p->as.param.slot] = v;
     }
-    return check_annotations(I, f, env, fname, site);
+    return check_annotations(I, f, slots, fname, site);
 }
 
-static bool check_annotations(Interp *I, ObjFunction *f, ObjEnv *env, const char *fname,
+static bool check_annotations(Interp *I, ObjFunction *f, Value *slots, const char *fname,
                               Node *site) {
     NodeList *ps = &f->decl->as.func.params;
+    bool synced = false;
     for (int i = 0; i < ps->count; i++) {
         Node *p = ps->items[i];
         Node *t = p->as.param.type;
         if (!t || p->as.param.kind == 3) continue;
-        Value v = env->slots[p->as.param.slot];
+        if (!synced) { /* an annotation may read a parameter */
+            slots_sync(I, slots, I->env->slots, f->decl->as.func.local_count);
+            synced = true;
+        }
+        Value v = slots[p->as.param.slot];
         if (p->as.param.kind == 0) {
             if (!check_param(I, f, t, v, fname, p->as.param.name, site)) return false;
         } else if (p->as.param.kind == 1) {
@@ -399,50 +413,71 @@ static bool check_annotations(Interp *I, ObjFunction *f, ObjEnv *env, const char
     return true;
 }
 
-/* Runs the body of `f` with its arguments already bound in `env`: a call frame at `site`, the
- * function's module and file, the body, the frame's defers and the `-> T` check. The shared tail of
- * call_function and of a zoom call's body (zoom.c). f and env are rooted by the caller. Forced inline
- * into call_function: every Nyathon call costs C stack, and generator stacks are small (stack_margin). */
-#if defined(__GNUC__)
-__attribute__((always_inline))
-#endif
-static inline bool run_body(Interp *I, ObjFunction *f, ObjEnv *env, Node *site, Value *out) {
+/* The two halves of a call around its body, shared by run_body and the VM's calls in its own loop
+ * (vm.c): enter pushes the call frame named after f at `site` and switches to f's module and file
+ * (saving the old ones in *sw); leave runs the frame's defers and the `-> T` check, switches back
+ * and pops the frame. The function runs in the module (and file) it was defined in: module_enter
+ * followed by the file/text override, with the module store skipped in the common case that the
+ * callee lives in the module that is already running. leave roots *ret while it runs code and
+ * sets it to void on an error. I->env must be the call's env for both. */
+void call_body_enter(Interp *I, ObjFunction *f, Node *site, ModuleSwap *sw) {
     Node *d = f->decl;
-    const char *fname = d->as.func.is_lambda ? "<kitten>" : d->as.func.name;
-    ObjEnv *prev = I->env;
-    ROOT(I, prev ? V_OBJ(prev) : V_VOID);
-    I->env = env;
-    call_frame_push(I, fname, f->file, site);
-    /* The function runs in the module (and file) it was defined in. This is module_enter followed
-     * by the file/text override, with the module store skipped in the common case that the callee
-     * lives in the module that is already running (I->module == f->module): then only the file
-     * and text are saved and set, and module_leave below restores all four exactly as before. */
-    ModuleSwap sw = {I->module, I->cur_file, I->cur_src, I->cur_src_len};
+    call_frame_push(I, d->as.func.is_lambda ? "<kitten>" : d->as.func.name, f->file, site);
+    *sw = (ModuleSwap){I->module, I->cur_file, I->cur_src, I->cur_src_len};
     if (f->module && f->module != I->module) I->module = f->module;
     I->cur_file = f->file;
     I->cur_src = f->src;
     I->cur_src_len = f->src_len;
-    Value ret = V_VOID;
-    bool ok;
-    if (d->as.func.expr_body) {
-        ok = eval_expr(I, d->as.func.body, &ret);
-    } else {
-        const char *label = NULL;
-        ok = exec_stmt(I, d->as.func.body, &ret, &label) != EXEC_ERROR;
-    }
-    if (!ok) ret = V_VOID;
-    ROOT(I, ret);
+}
+
+bool call_body_leave(Interp *I, ObjFunction *f, bool ok, Value *ret, const ModuleSwap *sw) {
+    Node *d = f->decl;
+    if (!ok) *ret = V_VOID;
+    ROOT(I, *ret);
     if (I->ndefers > 0 && I->defers[I->ndefers - 1].frame >= I->nframes)
         ok = defers_run(I, I->nframes, !ok) && ok;
     if (ok && d->as.func.ret_type) {
         Node *t = d->as.func.ret_type;
         bool match;
-        ok = type_matches(I, t, ret, &match);
-        if (ok && !match) ok = type_error(I, t, ret, fname, NULL, t);
+        ok = type_matches(I, t, *ret, &match);
+        if (ok && !match)
+            ok = type_error(I, t, *ret, d->as.func.is_lambda ? "<kitten>" : d->as.func.name, NULL, t);
     }
-    module_leave(I, &sw);
+    module_leave(I, sw);
     I->nframes--;
-    UNROOT(I, 2);
+    UNROOT(I, 1);
+    return ok;
+}
+
+/* Runs the body of `f` with its arguments already bound in `env`: call_body_enter, the body,
+ * call_body_leave. The shared tail of call_function and of a zoom call's body (zoom.c). f and env
+ * are rooted by the caller. Forced inline into call_function: every Nyathon call costs C stack,
+ * and generator stacks are small (stack_margin). */
+#if defined(__GNUC__)
+__attribute__((always_inline))
+#endif
+static inline bool run_body(Interp *I, ObjFunction *f, ObjEnv *env, Node *site, Value *out) {
+    Node *d = f->decl;
+    ObjEnv *prev = I->env;
+    ROOT(I, prev ? V_OBJ(prev) : V_VOID);
+    I->env = env;
+    ModuleSwap sw;
+    call_body_enter(I, f, site, &sw);
+    Value ret = V_VOID;
+    bool ok;
+    ObjCode *vc = vm_enabled(I) ? vm_code_for(I, f) : NULL;
+    if (vc) {
+        ok = vm_call(I, f, vc, env, NULL, site, &ret);
+    } else if (vm_enabled(I)) {
+        ok = false; /* vm_code_for raised the RecursionError */
+    } else if (d->as.func.expr_body) {
+        ok = eval_expr(I, d->as.func.body, &ret);
+    } else {
+        const char *label = NULL;
+        ok = exec_stmt(I, d->as.func.body, &ret, &label) != EXEC_ERROR;
+    }
+    ok = call_body_leave(I, f, ok, &ret, &sw);
+    UNROOT(I, 1);
     I->env = prev;
     if (ok) {
         I->cur_node = site;
@@ -504,7 +539,7 @@ static bool call_function(Interp *I, Value callee, int argc, Value *argv, ObjDic
         env->owner = f->owner;
     }
     Value ret = V_VOID;
-    bool ok = bind_args(I, f, env, fname, argc, argv, kwargs, site);
+    bool ok = bind_args(I, f, env->slots, fname, argc, argv, kwargs, site);
     if (ok && d->as.func.is_generator) {
         ok = gen_new(I, f, env, &ret); /* nothing runs until the first next */
     } else if (ok && d->as.func.is_zoom) {

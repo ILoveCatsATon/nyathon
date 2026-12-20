@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L /* open_memstream */
 /* fuzz_run_source: one program through the NYA_FUZZ build (see fuzz_core.h and src/fuzz_sandbox.h). */
 #ifndef NYA_FUZZ
 #error "tools/fuzz/fuzz_core.c is only for the NYA_FUZZ build"
@@ -27,6 +28,7 @@ typedef struct {
     int mode;
     Buf *out;
     int code;
+    int use_vm;
 } FuzzJob;
 
 static int check_job(const FuzzJob *j) {
@@ -51,6 +53,7 @@ static int job_run(void *p) {
     if (j->mode != 2) return j->code = check_job(j);
     Interp I;
     interp_init(&I);
+    I.use_vm = j->use_vm != 0;
     I.max_depth = 3000;
     char stack_marker;
     I.stack_base = PLAT_STACK_HERE(stack_marker);
@@ -121,7 +124,9 @@ static int run_on_worker(FuzzJob *job) {
     return job->code;
 }
 
-int fuzz_run_source_capture(const char *src, size_t len, int mode, Buf *out) {
+/* Runs one program; its own output goes to `out`, stdout is discarded, and stderr is appended to `err` when
+ * that is not NULL (else discarded). */
+static int run_capture(const char *src, size_t len, int mode, Buf *out, Buf *err, int use_vm) {
     static FILE *sink;
     if (!sink) sink = fopen("/dev/null", "w");
     char *copy = malloc(len + 1);
@@ -130,19 +135,38 @@ int fuzz_run_source_capture(const char *src, size_t len, int mode, Buf *out) {
     copy[len] = '\0';
     Buf scratch;
     buf_init(&scratch);
-    FuzzJob job = {copy, len, mode, out ? out : &scratch, 0};
+    FuzzJob job = {copy, len, mode, out ? out : &scratch, 0, use_vm};
     /* Swap the stdio streams, not the descriptors: a sanitizer or libFuzzer report still reaches fd 2. */
     FILE *old_out = stdout, *old_err = stderr;
+    FILE *mem = NULL;
+    char *mem_data = NULL;
+    size_t mem_len = 0;
+    if (err) mem = open_memstream(&mem_data, &mem_len);
+    if (err && !mem) abort(); /* a silent empty stderr would make every comparison vacuous */
     fflush(stdout);
     fflush(stderr);
     if (sink) stdout = stderr = sink;
+    if (mem) stderr = mem;
     int rc = run_on_worker(&job);
     if (sink) fflush(sink);
+    if (mem) {
+        fclose(mem);
+        if (mem_data) buf_append(err, mem_data, mem_len);
+        free(mem_data);
+    }
     stdout = old_out;
     stderr = old_err;
     buf_free(&scratch);
     free(copy);
     return rc;
+}
+
+int fuzz_run_source_capture(const char *src, size_t len, int mode, Buf *out) {
+    return run_capture(src, len, mode, out, NULL, 1);
+}
+
+int fuzz_run_source_engine(const char *src, size_t len, int use_vm, Buf *out, Buf *err) {
+    return run_capture(src, len, 2, out, err, use_vm);
 }
 
 int fuzz_run_source(const char *src, size_t len, int mode) {

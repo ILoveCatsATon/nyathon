@@ -1,0 +1,88 @@
+# A generator paused inside a catch body or an always block keeps the error it handles: resumed
+# later (while its resumer handles another error, or after other generators ran), a bare hiss
+# re-raises its own error, and the resumer's handled error is untouched.
+
+think catcher(tag):
+    investigate:
+        hiss ValueError(tag)
+    catch ValueError:
+        drop tag + " 1"
+        drop tag + " 2"
+        hiss
+
+cat x = catcher("x")
+cat y = catcher("y")
+purr(next(x), next(y), next(x), next(y))
+for gen in [x, y]:
+    investigate:
+        next(gen)
+    catch ValueError as e:
+        purr("from", e.message)
+
+# resumed while the main program handles its own error
+investigate:
+    hiss KeyError("outer")
+catch KeyError:
+    cat z = catcher("z")
+    purr(next(z))
+    investigate:
+        hiss
+    catch KeyError as e:
+        purr("main still handles", e.message)
+    purr(next(z))
+    investigate:
+        next(z)
+    catch ValueError as e:
+        purr("z re-raised", e.message)
+    investigate:
+        hiss
+    catch KeyError as e:
+        purr("main handles again", e.message)
+
+# paused in an always block that runs for an error: the error goes on after the block
+think in_always():
+    investigate:
+        hiss ValueError("parked")
+    always:
+        drop "in always"
+        purr("always resumed")
+
+cat h = in_always()
+purr(next(h))
+investigate:
+    next(h)
+catch ValueError as e:
+    purr("after always", e.message)
+
+# closed while paused in a catch body: the handled error is forgotten, the always block runs
+think closing():
+    investigate:
+        investigate:
+            hiss ValueError("handled")
+        catch ValueError:
+            drop "paused in catch"
+            purr("not reached")
+    always:
+        purr("closing always")
+
+cat c = closing()
+purr(next(c))
+c.close()
+purr(next(c, "closed"))
+
+# paused in a catch inside a loop, collected later
+think looping():
+    for i in range(3):
+        investigate:
+            hiss ValueError(str(i))
+        catch ValueError as e:
+            drop e.message
+            drop e.message + "!"
+
+cat l = looping()
+purr(next(l), next(l), next(l))
+l = void
+cat junk = []
+repeat 2000:
+    junk.append([i for i in range(3)])
+purr("done", len(junk))
